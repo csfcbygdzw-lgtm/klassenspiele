@@ -64,3 +64,20 @@ body {
   .karte { background: #2c2e33; box-shadow: none; }
   .zurueck { background: #e9ecef; color: #1a1b1e; }
 }
+
+/* QR-Code-Seite der Gruppen */
+.qr-seite { max-width: 520px; margin: 0 auto; padding: 32px 16px; text-align: center; }
+.qr-seite h1 { font-size: clamp(1.5rem, 5vw, 2rem); }
+.qr-seite .hinweis { color: #868e96; }
+.qr-bild { width: min(80vw, 360px); margin: 24px auto; }
+.qr-bild svg { display: block; width: 100%; height: auto; border-radius: 12px; }
+.adresse { word-break: break-all; color: inherit; font-size: .95rem; }
+.knoepfe { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 16px; }
+.knoepfe button {
+  min-height: 48px; padding: 0 22px; border: 0; border-radius: 999px;
+  background: #1c7ed6; color: #fff; font-size: 1.05rem; cursor: pointer;
+}
+@media print {
+  body { background: #fff; color: #000; }
+  .knoepfe, .hinweis { display: none; }
+}

@@ -1,14 +1,15 @@
 # klassenspiele
 Browserspiele unserer Klasse
 
-**Spielen:** https://csfcbygdzw-lgtm.github.io/klassenspiele/
+Jede Gruppe hat ihren eigenen Ordner. Die Startseite verlinkt keine Spiele:
+Man erreicht ein Spiel nur über den QR-Code der jeweiligen Gruppe.
 
-| Gruppe | Ordner |
-|---|---|
-| Gruppe 1 | [gruppe-1](gruppe-1/) |
-| Gruppe 2 | [gruppe-2](gruppe-2/) |
-| Gruppe 3 | [gruppe-3](gruppe-3/) |
-| Gruppe 4 | [gruppe-4](gruppe-4/) |
-| Gruppe 5 | [gruppe-5](gruppe-5/) |
+| Gruppe | Spiel | QR-Code erstellen |
+|---|---|---|
+| Gruppe 1 | [Spiel](https://csfcbygdzw-lgtm.github.io/klassenspiele/gruppe-1-8v41fl7n/) | [qr.html](https://csfcbygdzw-lgtm.github.io/klassenspiele/gruppe-1-8v41fl7n/qr.html) |
+| Gruppe 2 | [Spiel](https://csfcbygdzw-lgtm.github.io/klassenspiele/gruppe-2-iiowtawi/) | [qr.html](https://csfcbygdzw-lgtm.github.io/klassenspiele/gruppe-2-iiowtawi/qr.html) |
+| Gruppe 3 | [Spiel](https://csfcbygdzw-lgtm.github.io/klassenspiele/gruppe-3-e0puac2h/) | [qr.html](https://csfcbygdzw-lgtm.github.io/klassenspiele/gruppe-3-e0puac2h/qr.html) |
+| Gruppe 4 | [Spiel](https://csfcbygdzw-lgtm.github.io/klassenspiele/gruppe-4-wnwvvg8j/) | [qr.html](https://csfcbygdzw-lgtm.github.io/klassenspiele/gruppe-4-wnwvvg8j/qr.html) |
+| Gruppe 5 | [Spiel](https://csfcbygdzw-lgtm.github.io/klassenspiele/gruppe-5-f3og9847/) | [qr.html](https://csfcbygdzw-lgtm.github.io/klassenspiele/gruppe-5-f3og9847/qr.html) |
 
 Regeln für die Arbeit mit Claude stehen in [CLAUDE.md](CLAUDE.md).
