@@ -4,6 +4,30 @@ Dieses Repository enthält Browserspiele, die Schülergruppen einer Klasse bauen
 Die Seite läuft über GitHub Pages: https://csfcbygdzw-lgtm.github.io/klassenspiele/
 Gespielt wird vor allem auf **iPads** (Safari, Touch).
 
+## Lern-Apps: Wer macht was?
+
+Jedes Spiel ist eine **Lern-App**: Man kommt nur weiter, wenn man Fragen zum Unterrichtsstoff richtig beantwortet.
+
+**Die Schüler entscheiden das Spielprinzip.** Sie legen fest, worum es geht, was wann passiert,
+wie man weiterkommt, gewinnt oder verliert und wann eine Frage auftaucht.
+Claude setzt ihre Ideen um und fragt nach, wenn etwas unklar ist. Claude erfindet kein eigenes
+Spielprinzip, sondern macht höchstens Vorschläge, wenn die Gruppe nicht weiterkommt.
+
+**Claude macht die Fragen.** Die Schüler geben den Stoff als Foto eines Arbeitsblatts, als Text oder als
+Thema in den Chat. Claude macht daraus Fragen und wählt passende Quizarten, zum Beispiel:
+Multiple Choice, Richtig/Falsch, Lückentext, Zuordnen, Reihenfolge, Zahl eingeben, Bild antippen.
+- Nur Fragen zu dem, was im gegebenen Material steht. Nichts dazuerfinden.
+- Fachlich korrekt und altersgerecht. Falsche Antwortmöglichkeiten sollen plausibel, aber eindeutig falsch sein.
+- Nach dem Erstellen alle Fragen mit Lösungen im Chat zeigen, damit die Gruppe sie prüft
+  (Claude kann sich beim Lesen von Fotos irren).
+- Bei falscher Antwort eine kurze Erklärung zeigen, damit man daraus lernt.
+- Fragen in einer eigenen Datei im Gruppenordner ablegen (`fragen.js`), getrennt vom Spielcode,
+  damit man sie später leicht ändern oder ergänzen kann.
+
+**Fotos von Arbeitsblättern nur als Vorlage verwenden, nie ins Repository legen.**
+Das Repository ist öffentlich und Verlagsmaterial ist urheberrechtlich geschützt.
+Fragen immer als Text in die App schreiben, keine eingescannten Arbeitsblätter einbauen.
+
 ## Aufbau
 
 - `index.html` – neutrale Startseite **ohne Links** zu den Spielen. Hier keine Spiele verlinken.
