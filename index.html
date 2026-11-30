@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Klassenspiele</title>
+  <link rel="stylesheet" href="gemeinsam/stil.css">
+</head>
+<body>
+  <header class="kopf">
+    <h1>🎮 Klassenspiele</h1>
+    <p>Wähle das Spiel deiner Gruppe.</p>
+  </header>
+
+  <main class="raster" id="spiele"></main>
+
+  <footer class="fuss">Gebaut von unserer Klasse</footer>
+
+  <script>
+    // Hier tragen die Gruppen Titel und Symbol ihres Spiels ein.
+    const GRUPPEN = [
+      { ordner: "gruppe-1", titel: "Gruppe 1", spiel: "Spiel folgt", symbol: "🚀", farbe: "#e8590c" },
+      { ordner: "gruppe-2", titel: "Gruppe 2", spiel: "Spiel folgt", symbol: "🧩", farbe: "#1c7ed6" },
+      { ordner: "gruppe-3", titel: "Gruppe 3", spiel: "Spiel folgt", symbol: "🐉", farbe: "#2f9e44" },
+      { ordner: "gruppe-4", titel: "Gruppe 4", spiel: "Spiel folgt", symbol: "⚡", farbe: "#9c36b5" },
+      { ordner: "gruppe-5", titel: "Gruppe 5", spiel: "Spiel folgt", symbol: "🎯", farbe: "#c2255c" }
+    ];
+
+    const ziel = document.getElementById("spiele");
+    for (const g of GRUPPEN) {
+      const a = document.createElement("a");
+      a.className = "karte";
+      a.href = g.ordner + "/";
+      a.style.setProperty("--farbe", g.farbe);
+      a.innerHTML =
+        '<span class="symbol"></span><span class="titel"></span><span class="spiel"></span>';
+      a.querySelector(".symbol").textContent = g.symbol;
+      a.querySelector(".titel").textContent = g.titel;
+      a.querySelector(".spiel").textContent = g.spiel;
+      ziel.appendChild(a);
+    }
+  </script>
+</body>
+</html>
