@@ -2,9 +2,9 @@
 
 Projektordner von Gruppe 2.
 
-- **Spielname:** _noch offen_
-- **Idee:** _Worum geht es? Wie gewinnt man?_
-- **Steuerung:** _Was tippt oder wischt man auf dem iPad?_
+- **Spielname:** Jump and Wurm
+- **Idee:** Wurmi kriecht durch 12 Level. Am Ende jedes Levels kommt eine Frage zum Regenwurm. Richtig = nächstes Level, falsch = ein Leben weniger (3 Leben).
+- **Steuerung:** Pfeil-Knöpfe ◀ ▶ zum Kriechen, Knopf „Springen“. Die Fragen stehen in `fragen.js`.
 
 Das Spiel startet mit `index.html` in diesem Ordner.
 

@@ -1,17 +1,468 @@
 <!doctype html>
 <html lang="de">
 <head>
-  <meta charset="utf-8">
+  <meta charset="UTF-8">
   <meta name="robots" content="noindex">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Gruppe 2 – Klassenspiele</title>
-  <link rel="stylesheet" href="../gemeinsam/stil.css">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1,
+        maximum-scale=1, user-scalable=no">
+
+  <title>Jump and Wurm</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      touch-action: manipulation;
+    }
+
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: #182b38;
+      font-family: Arial, sans-serif;
+    }
+
+    #spiel {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh; /* auf dem iPad: Höhe ohne die Safari-Leiste */
+      overflow: hidden;
+      background: linear-gradient(#8bdcf5 0 42%, #8b572f 42%);
+    }
+
+    #anzeige {
+      position: absolute;
+      z-index: 10;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px;
+      border-radius: 12px;
+      background: rgba(255,255,255,.9);
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    #erde {
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+      height: 58%;
+      background:
+        radial-gradient(#56341f 2px, transparent 2px),
+        #8b572f;
+      background-size: 30px 25px;
+      border-top: 10px solid #5b351e;
+    }
+
+    #wurm {
+      position: absolute;
+      z-index: 5;
+      left: 50px;
+      bottom: 30%;
+      width: 105px;
+      height: 43px;
+      border: 4px solid #9c493b;
+      border-radius: 50%;
+      background: #e58b73;
+      font-size: 24px;
+      text-align: right;
+      padding: 6px;
+    }
+
+    #wurm::before {
+      content: "🎉";
+      position: absolute;
+      top: -38px;
+      right: 15px;
+      font-size: 30px;
+    }
+
+    .hindernis {
+      position: absolute;
+      z-index: 3;
+      bottom: 30%;
+      padding: 12px;
+      border: 4px solid #432918;
+      border-radius: 8px;
+      background: #6e4b2d;
+      font-size: 30px;
+    }
+
+    #stift {
+      left: 45%;
+      transform: rotate(-8deg);
+      background: #efbd43;
+    }
+
+    #stein {
+      left: 70%;
+      bottom: 24%;
+    }
+
+    #frau {
+      position: absolute;
+      z-index: 4;
+      right: 5%;
+      bottom: 31%;
+      font-size: 60px;
+      text-align: center;
+    }
+
+    #frau span {
+      display: block;
+      padding: 5px;
+      border-radius: 8px;
+      background: white;
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    #steuerung {
+      position: absolute;
+      z-index: 20;
+      bottom: 15px;
+      left: 15px;
+      right: 15px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    button {
+      min-width: 60px;
+      min-height: 44px;
+      margin: 4px;
+      padding: 14px;
+      border: 0;
+      border-radius: 14px;
+      background: white;
+      color: #3e2718;
+      font-size: 18px;
+      font-weight: bold;
+      box-shadow: 0 4px #63432b;
+    }
+
+    #frageBox,
+    #startBox,
+    #endeBox {
+      position: absolute;
+      z-index: 50;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(0,0,0,.65);
+    }
+
+    .karte {
+      width: 100%;
+      max-width: 570px;
+      padding: 22px;
+      border: 5px solid #744623;
+      border-radius: 20px;
+      background: #fff4d6;
+      text-align: center;
+    }
+
+    .antworten {
+      display: grid;
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    .antworten button {
+      width: 100%;
+      background: #ffd979;
+    }
+
+    #rueckmeldung {
+      font-weight: bold;
+    }
+
+    @media (orientation: portrait) {
+      #anzeige {
+        font-size: 11px;
+      }
+
+      #wurm {
+        width: 85px;
+        height: 38px;
+      }
+
+      #frau {
+        font-size: 48px;
+      }
+    }
+  </style>
 </head>
+
 <body>
-  <main class="platzhalter">
-    <div class="symbol">🧩</div>
-    <h1>Gruppe 2</h1>
-    <p>Hier entsteht bald unser Spiel. Schau später wieder vorbei!</p>
-  </main>
+
+<div id="spiel">
+
+  <div id="erde"></div>
+
+  <div id="anzeige">
+    <span>🪱 Jump and Wurm</span>
+    <span id="levelAnzeige">Level 1</span>
+    <span>⭐ <b id="punkte">0</b></span>
+    <span>❤️ <b id="leben">3</b></span>
+  </div>
+
+  <div id="wurm">👀🙂</div>
+
+  <div id="stift" class="hindernis">✏️</div>
+  <div id="stein" class="hindernis">🪨</div>
+
+  <div id="frau">
+    👩‍🏫
+    <span>Lehrerin</span>
+  </div>
+
+  <div id="steuerung">
+    <div>
+      <button onclick="bewegen(-20)">◀</button>
+      <button onclick="bewegen(20)">▶</button>
+    </div>
+
+    <div>
+      <button onclick="springen()">⬆ Springen</button>
+    </div>
+  </div>
+
+  <div id="startBox" style="display:flex">
+    <div class="karte">
+      <h1>🪱 Jump and Wurm</h1>
+      <p>
+        Hilf Wurmi durch 12 Lernlevel.
+        Springe über Hindernisse und beantworte die Fragen der Lehrerin.
+      </p>
+      <button onclick="starten()">Spiel starten</button>
+    </div>
+  </div>
+
+  <div id="frageBox">
+    <div class="karte">
+      <h2>Die Lehrerin fragt:</h2>
+      <p id="frage"></p>
+      <div id="antworten" class="antworten"></div>
+      <p id="rueckmeldung"></p>
+    </div>
+  </div>
+
+  <div id="endeBox">
+    <div class="karte">
+      <h1>🎉 Geschafft!</h1>
+      <p>Du bist ein Regenwurm-Profi!</p>
+      <p>Deine Punkte: <b id="endPunkte">0</b></p>
+      <button onclick="location.reload()">Nochmal spielen</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- Die Fragen stehen in einer eigenen Datei, damit man sie leicht ändern kann -->
+<script src="fragen.js"></script>
+
+<script>
+  let level = 0;
+  let punkte = 0;
+  let leben = 3;
+  let x = 50;
+  let y = 0;
+  let geschwindigkeit = 0;
+  let amBoden = true;
+  let spielLaeuft = false;
+  let frageOffen = false;
+
+  const wurm = document.getElementById("wurm");
+
+  function starten() {
+    document.getElementById("startBox").style.display = "none";
+    spielLaeuft = true;
+    anzeigen();
+  }
+
+  function bewegen(richtung) {
+    if (!spielLaeuft || frageOffen) return;
+
+    x += richtung;
+
+    if (x < 5) x = 5;
+    if (x > window.innerWidth - 120) {
+      x = window.innerWidth - 120;
+    }
+
+    anzeigen();
+
+    // Hat Wurmi drei Viertel des Weges geschafft, kommt die Frage
+    if (x > window.innerWidth * 0.75) {
+      frageAnzeigen();
+    }
+  }
+
+  function springen() {
+    if (!spielLaeuft || frageOffen || !amBoden) return;
+
+    amBoden = false;
+    geschwindigkeit = 15;
+    springenAnimation();
+  }
+
+  function springenAnimation() {
+    y += geschwindigkeit;
+    geschwindigkeit -= 0.8;
+
+    if (y <= 0) {
+      y = 0;
+      geschwindigkeit = 0;
+      amBoden = true;
+    }
+
+    anzeigen();
+
+    if (!amBoden) {
+      requestAnimationFrame(springenAnimation);
+    }
+  }
+
+  function anzeigen() {
+    wurm.style.left = x + "px";
+    wurm.style.bottom =
+      "calc(30% + " + y + "px)";
+
+    // fragen.length = so viele Fragen stehen in fragen.js
+    document.getElementById("levelAnzeige").textContent =
+      "Level " + Math.min(level + 1, fragen.length) + "/" + fragen.length;
+
+    document.getElementById("punkte").textContent = punkte;
+    document.getElementById("leben").textContent = leben;
+  }
+
+  function frageAnzeigen() {
+    if (frageOffen || level >= fragen.length) return;
+
+    frageOffen = true;
+
+    const aktuelleFrage = fragen[level];
+
+    document.getElementById("frage").textContent =
+      aktuelleFrage.frage;
+
+    document.getElementById("rueckmeldung").textContent = "";
+
+    const antworten =
+      document.getElementById("antworten");
+
+    antworten.innerHTML = "";
+
+    // Reihenfolge mischen, damit die richtige Antwort nicht immer oben steht
+    const reihenfolge = aktuelleFrage.antworten.map(function(a, i) { return i; });
+    reihenfolge.sort(function() { return Math.random() - 0.5; });
+
+    reihenfolge.forEach(function(index) {
+      const button = document.createElement("button");
+
+      button.textContent = aktuelleFrage.antworten[index];
+
+      button.onclick = function() {
+        antwortPruefen(index);
+      };
+
+      antworten.appendChild(button);
+    });
+
+    document.getElementById("frageBox").style.display = "flex";
+  }
+
+  function antwortPruefen(antwort) {
+    const aktuelleFrage = fragen[level];
+    const rueckmeldung =
+      document.getElementById("rueckmeldung");
+
+    const buttons =
+      document.querySelectorAll("#antworten button");
+
+    buttons.forEach(function(button) {
+      button.disabled = true;
+    });
+
+    if (antwort === aktuelleFrage.richtig) {
+      punkte += 10;
+      rueckmeldung.textContent =
+        "Richtig! Wurmi darf weiter.";
+      rueckmeldung.style.color = "green";
+
+      setTimeout(function() {
+        level++;
+        x = 30;
+        frageOffen = false;
+
+        document.getElementById("frageBox").style.display =
+          "none";
+
+        if (level >= fragen.length) {
+          spielLaeuft = false;
+          document.getElementById("endPunkte").textContent =
+            punkte;
+          document.getElementById("endeBox").style.display =
+            "flex";
+        }
+
+        anzeigen();
+      }, 900);
+
+    } else {
+      leben--;
+
+      // Die richtige Antwort zeigen, damit man daraus lernt
+      rueckmeldung.textContent =
+        "Leider falsch. Richtig ist: " +
+        aktuelleFrage.antworten[aktuelleFrage.richtig];
+      rueckmeldung.style.color = "red";
+
+      // Etwas länger warten, damit man die Lösung lesen kann
+      setTimeout(function() {
+        document.getElementById("frageBox").style.display =
+          "none";
+
+        frageOffen = false;
+        x = 30;
+
+        if (leben <= 0) {
+          alert("Du hast leider keine Leben mehr.");
+          location.reload();
+        }
+
+        anzeigen();
+      }, 2500);
+    }
+  }
+
+  window.addEventListener("keydown", function(event) {
+    if (event.key === "ArrowLeft") {
+      bewegen(-20);
+    }
+
+    if (event.key === "ArrowRight") {
+      bewegen(20);
+    }
+
+    if (event.key === " " ||
+        event.key === "ArrowUp") {
+      springen();
+    }
+  });
+
+  window.addEventListener("resize", anzeigen);
+
+  anzeigen();
+</script>
+
 </body>
 </html>
