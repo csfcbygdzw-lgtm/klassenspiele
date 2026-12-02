@@ -1,17 +1,429 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="de">
 <head>
-  <meta charset="utf-8">
+  <meta charset="UTF-8">
   <meta name="robots" content="noindex">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Gruppe 4 – Klassenspiele</title>
-  <link rel="stylesheet" href="../gemeinsam/stil.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Luna und das Medienwissen</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(#172554, #312e81);
+      color: white;
+      text-align: center;
+      min-height: 100vh;
+    }
+
+    h1 {
+      margin: 20px 0 5px;
+      color: #facc15;
+    }
+
+    .beschreibung {
+      margin: 5px auto 15px;
+      max-width: 700px;
+      font-size: 18px;
+    }
+
+    #spielbereich {
+      position: relative;
+      width: 800px;
+      max-width: 95%;
+      height: 450px;
+      margin: 20px auto;
+      overflow: hidden;
+      border: 5px solid #facc15;
+      border-radius: 15px;
+      background:
+        linear-gradient(#60a5fa 0 65%, #65a30d 65% 100%);
+    }
+
+    .mond {
+      position: absolute;
+      top: 20px;
+      right: 40px;
+      font-size: 65px;
+    }
+
+    .boden {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 35px;
+      background: #166534;
+    }
+
+    #luna {
+      position: absolute;
+      left: 50px;
+      bottom: 35px;
+      width: 50px;
+      height: 60px;
+      font-size: 48px;
+      transition: left 0.1s, bottom 0.1s;
+      z-index: 2;
+    }
+
+    .buchstabe {
+      position: absolute;
+      width: 45px;
+      height: 45px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #facc15;
+      color: #172554;
+      font-weight: bold;
+      font-size: 28px;
+      border-radius: 50%;
+      box-shadow: 0 0 12px #fff;
+    }
+
+    #buchstabe1 {
+      left: 220px;
+      bottom: 80px;
+    }
+
+    #buchstabe2 {
+      left: 440px;
+      bottom: 160px;
+    }
+
+    #buchstabe3 {
+      left: 650px;
+      bottom: 90px;
+    }
+
+    .hindernis {
+      position: absolute;
+      bottom: 35px;
+      width: 45px;
+      height: 55px;
+      background: #7c2d12;
+      border: 4px solid #431407;
+      border-radius: 8px;
+    }
+
+    #hindernis1 {
+      left: 330px;
+    }
+
+    #hindernis2 {
+      left: 550px;
+      height: 75px;
+    }
+
+    #informationen {
+      margin: 10px auto;
+      font-size: 18px;
+    }
+
+    button {
+      padding: 12px 22px;
+      margin: 6px;
+      border: none;
+      border-radius: 10px;
+      background: #facc15;
+      color: #172554;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      /* iPad: kein Zoomen bei schnellem Doppel-Tippen */
+      touch-action: manipulation;
+    }
+
+    button:hover {
+      background: #fde68a;
+    }
+
+    #startbildschirm,
+    #fragebereich,
+    #ende {
+      max-width: 650px;
+      margin: 20px auto;
+      padding: 20px;
+      background: rgba(0, 0, 0, 0.35);
+      border-radius: 15px;
+    }
+
+    /* Frage und Ende erscheinen als Fenster in der Mitte,
+       damit man auf dem iPad nicht nach unten scrollen muss */
+    #fragebereich,
+    #ende {
+      display: none;
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 90%;
+      margin: 0;
+      background: rgba(23, 37, 84, 0.97);
+      border: 4px solid #facc15;
+      z-index: 10;
+    }
+
+    .antwort {
+      display: block;
+      width: 90%;
+      max-width: 450px;
+      min-height: 50px; /* groß genug für Finger */
+      margin: 10px auto;
+      background: #93c5fd;
+    }
+
+    .antwort:hover {
+      background: #bfdbfe;
+    }
+
+    .falsch {
+      background: #ef4444 !important;
+      color: white;
+    }
+
+    .richtig {
+      background: #22c55e !important;
+      color: white;
+    }
+
+    .steuerung {
+      margin: 15px auto;
+      max-width: 300px;
+      /* Beim langen Drücken keinen Text markieren */
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    .steuerung button {
+      width: 70px;
+      height: 56px;
+      padding: 5px;
+      margin: 3px;
+      font-size: 22px;
+    }
+
+    @media (max-width: 600px) {
+      #spielbereich {
+        height: 360px;
+      }
+
+      #luna {
+        font-size: 40px;
+      }
+
+      .buchstabe {
+        transform: scale(0.8);
+      }
+    }
+  </style>
 </head>
+
 <body>
-  <main class="platzhalter">
-    <div class="symbol">⚡</div>
-    <h1>Gruppe 4</h1>
-    <p>Hier entsteht bald unser Spiel. Schau später wieder vorbei!</p>
-  </main>
+
+  <h1>🌙 Luna und das Medienwissen</h1>
+
+  <div id="startbildschirm">
+    <p class="beschreibung">
+      Luna möchte das schlauste Medien-Ass werden.
+      Hilf ihr dabei, die Buchstaben zu sammeln und die Fragen richtig zu beantworten.
+    </p>
+
+    <p>
+      Steuere Luna mit den Pfeil-Knöpfen unter dem Spielfeld (gedrückt halten zum Laufen).
+      Sammle alle Buchstaben und lerne dabei wichtige Dinge über Medien.
+    </p>
+
+    <button onclick="spielStarten()">Spiel starten</button>
+  </div>
+
+  <div id="spielbereich">
+    <div class="mond">🌙</div>
+
+    <div id="luna">👧🏻</div>
+
+    <div id="buchstabe1" class="buchstabe">M</div>
+    <div id="buchstabe2" class="buchstabe">E</div>
+    <div id="buchstabe3" class="buchstabe">D</div>
+
+    <div id="hindernis1" class="hindernis"></div>
+    <div id="hindernis2" class="hindernis"></div>
+
+    <div class="boden"></div>
+  </div>
+
+  <div id="informationen">
+    Gesammelte Buchstaben:
+    <strong id="zaehler">0</strong> / 3
+  </div>
+
+  <!-- data-richtung sagt, in welche Richtung der Knopf Luna bewegt -->
+  <div class="steuerung">
+    <button data-richtung="oben">▲</button><br>
+    <button data-richtung="links">◀</button>
+    <button data-richtung="unten">▼</button>
+    <button data-richtung="rechts">▶</button>
+  </div>
+
+  <div id="fragebereich">
+    <h2 id="frage"></h2>
+    <div id="antworten"></div>
+  </div>
+
+  <div id="ende">
+    <h2>🎉 Glückwunsch!</h2>
+    <p>
+      Du hast alle Buchstaben gesammelt und die Fragen beantwortet.
+      Luna ist jetzt ein echtes Medien-Ass!
+    </p>
+    <button onclick="location.reload()">Noch einmal spielen</button>
+  </div>
+
+  <!-- Die Fragen stehen in einer eigenen Datei -->
+  <script src="fragen.js"></script>
+
+  <script>
+    const luna = document.getElementById("luna");
+    const zaehler = document.getElementById("zaehler");
+    const startbildschirm = document.getElementById("startbildschirm");
+    const fragebereich = document.getElementById("fragebereich");
+    const ende = document.getElementById("ende");
+
+    let x = 50;
+    let y = 35;
+    let gesammelteBuchstaben = 0;
+    let frageNummer = 0;
+    let spielAktiv = false;
+
+    function spielStarten() {
+      startbildschirm.style.display = "none";
+      spielAktiv = true;
+      document.body.focus();
+    }
+
+    function bewegen(richtung) {
+      if (!spielAktiv) return;
+
+      const spielfeld = document.getElementById("spielbereich");
+      const maxX = spielfeld.clientWidth - 65;
+      const maxY = spielfeld.clientHeight - 100;
+
+      if (richtung === "links") x -= 15;
+      if (richtung === "rechts") x += 15;
+      if (richtung === "oben") y += 15;
+      if (richtung === "unten") y -= 15;
+
+      x = Math.max(0, Math.min(x, maxX));
+      y = Math.max(35, Math.min(y, maxY));
+
+      luna.style.left = x + "px";
+      luna.style.bottom = y + "px";
+
+      pruefeBuchstaben();
+    }
+
+    // Pfeil-Knöpfe: Solange man den Finger draufhält, läuft Luna weiter.
+    let laufTimer = null;
+    function stoppeLaufen() {
+      clearInterval(laufTimer);
+      laufTimer = null;
+    }
+    document.querySelectorAll(".steuerung button").forEach(function(knopf) {
+      knopf.addEventListener("pointerdown", function(event) {
+        event.preventDefault();
+        stoppeLaufen();
+        bewegen(knopf.dataset.richtung);
+        // alle 80 Millisekunden einen Schritt weiter
+        laufTimer = setInterval(function() {
+          bewegen(knopf.dataset.richtung);
+        }, 80);
+      });
+      knopf.addEventListener("pointerup", stoppeLaufen);
+      knopf.addEventListener("pointerleave", stoppeLaufen);
+      knopf.addEventListener("pointercancel", stoppeLaufen);
+    });
+
+    document.addEventListener("keydown", function(event) {
+      if (!spielAktiv) return;
+
+      if (event.key === "ArrowLeft") bewegen("links");
+      if (event.key === "ArrowRight") bewegen("rechts");
+      if (event.key === "ArrowUp") bewegen("oben");
+      if (event.key === "ArrowDown") bewegen("unten");
+    });
+
+    function pruefeBuchstaben() {
+      const buchstaben = document.querySelectorAll(".buchstabe");
+      const spielfeld = document.getElementById("spielbereich");
+
+      buchstaben.forEach(function(buchstabe) {
+        if (buchstabe.style.display === "none") return;
+
+        const lunaRechte = x + 50;
+        const lunaOben = y + 60;
+
+        const buchstabeX = buchstabe.offsetLeft;
+        // Abstand des Buchstabens vom unteren Rand (wie bei Luna von unten gemessen)
+        const buchstabeUnten = spielfeld.clientHeight - buchstabe.offsetTop - buchstabe.offsetHeight;
+
+        if (
+          lunaRechte > buchstabeX &&
+          x < buchstabeX + 45 &&
+          lunaOben > buchstabeUnten &&
+          y < buchstabeUnten + 45
+        ) {
+          buchstabe.style.display = "none";
+          gesammelteBuchstaben++;
+          zaehler.textContent = gesammelteBuchstaben;
+          zeigeFrage();
+        }
+      });
+    }
+
+    function zeigeFrage() {
+      spielAktiv = false;
+      stoppeLaufen();
+      fragebereich.style.display = "block";
+
+      const aktuelleFrage = fragen[frageNummer];
+      document.getElementById("frage").textContent = aktuelleFrage.frage;
+
+      const antworten = document.getElementById("antworten");
+      antworten.innerHTML = "";
+
+      aktuelleFrage.antworten.forEach(function(antwort, index) {
+        const button = document.createElement("button");
+        button.textContent = antwort;
+        button.className = "antwort";
+
+        button.onclick = function() {
+          if (index === aktuelleFrage.richtig) {
+            button.classList.add("richtig");
+            fragebereich.style.display = "none";
+            frageNummer++;
+
+            if (gesammelteBuchstaben === 3) {
+              ende.style.display = "block";
+            } else {
+              spielAktiv = true;
+            }
+          } else {
+            button.classList.add("falsch");
+            // Bei einer falschen Antwort gibt es eine kurze Erklärung
+            alert("Das war leider nicht richtig. " + aktuelleFrage.erklaerung + " Versuche es noch einmal!");
+          }
+        };
+
+        antworten.appendChild(button);
+      });
+    }
+  </script>
+
 </body>
 </html>
