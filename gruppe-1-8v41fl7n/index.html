@@ -6,19 +6,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ETNA QUEST – Geographie-Abenteuer</title>
 <style>
-:root{--ink:#17202b;--cream:#f4e8c8;--gold:#e9b957;--red:#c9573e;--green:#527c5b;--blue:#314d67}
+:root{--ink:#17202b;--cream:#f4e8c8;--gold:#e9b957;--red:#c9573e;--green:#527c5b;--blue:#314d67;--nacht:#14213a}
 *{box-sizing:border-box}
 body{margin:0;background:#171d27;color:var(--cream);font-family:"Courier New",monospace;min-height:100vh;display:grid;place-items:center;padding:18px}
 #shell{width:min(700px,100%);border:4px solid #d5bd85;background:#26313b;box-shadow:0 0 0 5px #111720,0 18px 60px #0009;padding:12px}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 4px 12px;flex-wrap:wrap}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;padding:4px 4px 10px;flex-wrap:wrap}
 h1{font-size:clamp(20px,3vw,30px);margin:0;color:#f2c66d;letter-spacing:2px;text-shadow:2px 2px #713f32}
+.knoepfe{display:flex;gap:6px;flex-wrap:wrap}
 .music-toggle{background:#345247;color:#f4e8c8;border:2px solid #e8cf93;padding:7px 10px;font: bold 12px "Courier New",monospace;box-shadow:3px 3px #0007}
 .music-toggle[aria-pressed="true"]{background:#8b493b;color:#fff0c8}
-#stats{display:flex;gap:10px;flex-wrap:wrap;font-size:13px}
-.pill{background:#121a23;border:2px solid #718071;padding:7px 10px}
+#stats{display:flex;gap:8px;flex-wrap:wrap;font-size:13px;width:100%}
+.pill{background:#121a23;border:2px solid #718071;padding:6px 9px;display:flex;align-items:center;gap:6px}
+.xp{display:inline-block;width:70px;height:12px;border:2px solid #e8cf93;background:#0b1424}
+.xp i{display:block;height:100%;width:0;background:var(--gold);transition:width .4s}
 #game-wrap{position:relative;background:#111;line-height:0;border:4px solid #111720}
 /* Das Bild behält seine Form (hochkant) und wird nur so groß, dass alles auf den Bildschirm passt */
-canvas{display:block;margin:0 auto;width:auto;height:auto;max-width:100%;max-height:calc(100vh - 330px);min-height:260px;image-rendering:pixelated;image-rendering:crisp-edges}
+canvas{display:block;margin:0 auto;width:auto;height:auto;max-width:100%;max-height:calc(100vh - 380px);min-height:260px;image-rendering:pixelated;image-rendering:crisp-edges}
 #touch-controls{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:12px;background:#202b35;border-top:3px solid #d5bd85;user-select:none;-webkit-user-select:none;touch-action:none}
 .dpad{display:grid;grid-template-columns:52px 52px 52px;grid-template-rows:52px 52px 52px;gap:4px}
 .dpad button,.interact-touch{font-size:20px;min-width:0;padding:4px;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -27,31 +30,57 @@ canvas{display:block;margin:0 auto;width:auto;height:auto;max-width:100%;max-hei
 #hint{padding:10px 12px;background:#17212b;color:#d9d2b7;font-size:13px;line-height:1.5;border-top:3px solid #d5bd85}
 #dialog{display:none;position:absolute;left:5%;right:5%;bottom:4%;max-height:90%;overflow-y:auto;background:#17212b;border:4px solid #e8cf93;box-shadow:5px 5px #0009;padding:16px;line-height:1.45;z-index:3}
 #dialog h2{margin:0 0 8px;color:#f2c66d;font-size:18px}
-#dialog p{margin:0 0 12px;font-size:15px}
+#dialog p{margin:0 0 12px;font-size:15px;white-space:pre-line}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
+.actions .antwort{flex:1 1 100%;text-align:left}
 /* Alle Knöpfe mindestens 44 px groß, damit man sie gut mit dem Finger trifft */
 button{min-height:44px;min-width:44px;touch-action:manipulation;font: bold 13px "Courier New",monospace;background:#e8c36e;color:#17202b;border:3px solid #fff0c8;padding:9px 12px;cursor:pointer;box-shadow:3px 3px #0007}
 button:active{background:#f4d994;transform:translateY(1px)}
+button:disabled{opacity:.5;cursor:default}
 button.secondary{background:#a9c2a0}
 button:focus-visible{outline:3px solid white;outline-offset:3px}
-#toast{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:#17212b;border:3px solid #e8cf93;padding:8px 12px;font-size:13px;line-height:1.4;display:none;z-index:2;white-space:nowrap}
+#toast{position:absolute;top:12px;left:50%;transform:translateX(-50%);max-width:92%;text-align:center;background:#17212b;border:3px solid #e8cf93;padding:8px 12px;font-size:13px;line-height:1.4;display:none;z-index:4}
 footer{padding:10px 4px 0;color:#b9c3c0;font-size:11px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
-@media(max-width:650px){body{padding:5px}#shell{padding:6px;border-width:2px}#hint{font-size:11px}#dialog{padding:10px}#dialog p{font-size:13px}}
+/* ===== Menü (Quests, Karte, Inventar, Wissen, Erfolge) ===== */
+#menu{position:fixed;inset:0;background:#0b1424e8;display:flex;align-items:center;justify-content:center;padding:10px;z-index:10}
+#menu[hidden]{display:none}
+.menu-box{width:min(680px,100%);max-height:100%;display:flex;flex-direction:column;background:var(--nacht);border:4px solid var(--gold);box-shadow:0 0 0 4px #0b1424,6px 6px #000a;animation:auf .18s ease-out}
+@keyframes auf{from{transform:scale(.96);opacity:0}}
+#menu-tabs{display:flex;flex-wrap:wrap;gap:6px;padding:10px;border-bottom:3px solid var(--gold)}
+#menu-tabs button{flex:1 1 auto;padding:8px}
+#menu-tabs button.aktiv{background:#fff0c8}
+#menu-body{overflow-y:auto;padding:12px;line-height:1.45;font-size:14px}
+#menu-body h3{color:#f2c66d;margin:14px 0 8px;font-size:15px;letter-spacing:1px}
+#menu-body h3:first-child{margin-top:0}
+.card,.qcard{display:block;width:100%;text-align:left;border:3px solid #e8cf93;background:#1c2d4a;color:var(--cream);padding:10px;margin:0 0 8px;font-weight:normal;box-shadow:3px 3px #0008}
+.card.zu,.qcard.zu{opacity:.55}
+.qcard.done{border-color:#7fb07a}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.grid .card{margin:0}
+.bar{height:12px;background:#0b1424;border:2px solid #e8cf93;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--gold)}
+dl{margin:0}dt{color:#f2c66d;font-weight:bold;margin-top:8px}dd{margin:0}
+@media(max-width:650px){body{padding:5px}#shell{padding:6px;border-width:2px}#hint{font-size:11px}#dialog{padding:10px}#dialog p{font-size:13px}#stats{font-size:12px}}
 </style>
 </head>
 <body>
 <div id="shell">
 <header>
   <h1>★ ETNA QUEST ★</h1>
-  <button id="music-toggle" class="music-toggle" type="button" aria-pressed="false">♫ MUSIK: AUS</button>
+  <div class="knoepfe">
+    <button id="menu-btn" type="button">☰ MENÜ</button>
+    <button id="music-toggle" class="music-toggle" type="button" aria-pressed="false">♫ MUSIK: AUS</button>
+    <button id="sound-toggle" class="music-toggle" type="button" aria-pressed="true">🔊 TÖNE: AN</button>
+  </div>
   <div id="stats">
-    <span class="pill">PUNKTE: <b id="score">0</b></span>
-    <span class="pill">LEVEL: <b id="level">1</b></span>
-    <span class="pill">PRÜFUNGEN: <b id="done">0/3</b></span>
+    <span class="pill">LEVEL <b id="lvl">1</b> <span class="xp"><i id="xpbar"></i></span> <small id="xptext">0/300 XP</small></span>
+    <span class="pill">👑 <b id="titel"></b></span>
+    <span class="pill">QUESTS <b id="hq">0/13</b></span>
+    <span class="pill">📍 <b id="ort"></b></span>
   </div>
 </header>
 <div id="game-wrap">
-  <canvas id="game" width="600" height="900" aria-label="Pixel-Art-Klassenzimmer. Bewege die Spielfigur mit den Pfeilknöpfen und tippe auf SPRECHEN oder direkt auf eine Person."></canvas>
+  <canvas id="game" width="600" height="900" aria-label="Pixel-Art-Spielwelt. Bewege die Spielfigur mit den Pfeilknöpfen und tippe auf SPRECHEN oder direkt auf eine Person."></canvas>
   <div id="toast"></div>
   <section id="dialog" aria-live="polite">
     <h2 id="dialog-title">Figur</h2><p id="dialog-text"></p><div class="actions" id="dialog-actions"></div>
@@ -67,34 +96,185 @@ footer{padding:10px 4px 0;color:#b9c3c0;font-size:11px;display:flex;justify-cont
   </div>
   <button id="touch-interact" class="interact-touch" type="button">SPRECHEN</button>
 </div>
-<div id="hint"><b>STEUERUNG:</b> Pfeilknöpfe = bewegen · SPRECHEN = Person ansprechen · oder direkt auf eine Person tippen. <b>ZIEL:</b> Sprich mit allen Figuren und bestehe die drei Ätna-Prüfungen.</div>
+<div id="hint"><b>STEUERUNG:</b> Pfeilknöpfe = bewegen · SPRECHEN = Person ansprechen · oder direkt auf eine Person tippen · Türmatte = Karte. <b>ZIEL:</b> Bestehe die Ätna-Prüfungen und werde im Kapitel Erdbeben &amp; Tsunamis zum MEISTER DER ERDE.</div>
 <footer><span>ETNA QUEST – Geographie-Abenteuer</span><span>Für iPad &amp; Computer</span></footer>
 </div>
+
+<!-- Das Menü liegt über dem Spiel und ist am Anfang versteckt -->
+<div id="menu" hidden>
+  <div class="menu-box">
+    <nav id="menu-tabs">
+      <button type="button" data-tab="quests">📜 QUESTS</button>
+      <button type="button" data-tab="karte">🗺️ KARTE</button>
+      <button type="button" data-tab="inventar">🎒 INVENTAR</button>
+      <button type="button" data-tab="wissen">📘 WISSEN</button>
+      <button type="button" data-tab="erfolge">🏆 ERFOLGE</button>
+      <button type="button" data-tab="weiter" class="secondary">▶ SPIEL FORTSETZEN</button>
+    </nav>
+    <div id="menu-body"></div>
+  </div>
+</div>
+
 <!-- Die Quizfragen stehen in einer eigenen Datei -->
 <script src="fragen.js"></script>
 <script>
 (() => {
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 const W=canvas.width,H=canvas.height,T=32;
-const player={x:300,y:790,w:22,h:26,speed:3.1,dir:0};
+const $=id=>document.getElementById(id);
+const player={x:300,y:790,speed:3.1,moving:false,frame:0};
 const keys={};
-let score=0,completed=new Set(),active=null,dialogOpen=false;
-// Die Figuren im Klassenzimmer. Ihre Fragen kommen aus fragen.js (FRAGEN.mia usw.)
-const npcs=[
- {id:'mia',name:'MIA – FORSCHERIN',x:145,y:315,color:'#db8c9a',hair:'#51352d',exam:0,
-  intro:'Hey! Ich beschäftige mich mit Vulkanen. Der Ätna liegt auf Sizilien in Italien. Willst du etwas über seine Vulkanarten lernen?',
-  questions:FRAGEN.mia},
- {id:'leo',name:'LEO – GEO-FAN',x:455,y:315,color:'#77a9c4',hair:'#302c35',exam:1,
-  intro:'Der Ätna ist ein Schichtvulkan. Er besteht aus vielen Ablagerungen von Lava und Lockermaterial. Starte meine Prüfung?',
-  questions:FRAGEN.leo},
- {id:'prof',name:'PROFESSOR – ÄTNA-EXPERTE',x:300,y:180,color:'#d6b66e',hair:'#ece2c8',exam:2,
-  intro:'Willkommen zur Expertenprüfung! Hier geht es um den Ätna, seine Lage und seine Auswirkungen. Bist du bereit?',
-  questions:FRAGEN.prof},
- {id:'niko',name:'NIKO – KLASSENKAMERAD',x:145,y:610,color:'#9bb77c',hair:'#48392d',exam:-1,
-  intro:'Kleiner Tipp: Sprich zuerst mit Mia, dann mit Leo und zum Schluss mit dem Professor. So lernst du die Grundlagen vor der Expertenprüfung. Viel Erfolg!'}
+let dialogOpen=false,menuOpen=false,evacTarget=null,noSave=false;
+
+// ===== SPIELSTAND: wird im Browser dieses Geräts gespeichert (localStorage) =====
+const KEY='etnaQuest_gruppe1';
+const S={room:'klasse',x:300,y:790,xp:0,done:[],items:[],rocks:[],talked:[],read:[],best:{},daily:{},dailyCount:0,richtig:0,perfect:false,evakStep:0,ach:[],titel:[],kap2msg:false,musicOn:false,soundOn:true};
+try{const g=JSON.parse(localStorage.getItem(KEY));if(g)Object.assign(S,g)}catch(e){}
+function save(){
+ if(noSave)return;
+ try{S.x=Math.round(player.x);S.y=Math.round(player.y);S.kapitel=kap2()?[1,2]:[1];localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+}
+
+// ===== Kleine Helfer =====
+const done=id=>S.done.includes(id);
+function kap2(){return ['k1_mia','k1_leo','k1_prof'].every(done)} // Kapitel 2 ist frei, wenn alle Ätna-Prüfungen bestanden sind
+const lvl=()=>1+Math.floor(S.xp/300); // alle 300 XP ein Level höher
+const today=()=>new Date().toDateString();
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+// ===== FIGUREN =====
+// room = in welchem Raum sie stehen, talk = was sie sagen (eine Seite pro Eintrag)
+const NPCS=[
+ // Kapitel 1: Klassenzimmer
+ {id:'mia',room:'klasse',name:'MIA – FORSCHERIN',x:145,y:315,color:'#db8c9a',hair:'#51352d',
+  talk:['Hey! Ich beschäftige mich mit Vulkanen. Der Ätna liegt auf Sizilien in Italien. Willst du etwas über seine Vulkanarten lernen?']},
+ {id:'leo',room:'klasse',name:'LEO – GEO-FAN',x:455,y:315,color:'#77a9c4',hair:'#302c35',
+  talk:['Der Ätna ist ein Schichtvulkan. Er besteht aus vielen Ablagerungen von Lava und Lockermaterial. Starte meine Prüfung?']},
+ {id:'prof',room:'klasse',name:'PROFESSOR – ÄTNA-EXPERTE',x:300,y:180,color:'#d6b66e',hair:'#ece2c8',
+  talk:['Willkommen zur Expertenprüfung! Hier geht es um den Ätna, seine Lage und seine Auswirkungen. Bist du bereit?']},
+ {id:'niko',room:'klasse',name:'NIKO – KLASSENKAMERAD',x:145,y:610,color:'#9bb77c',hair:'#48392d',
+  talk:['Kleiner Tipp: Sprich zuerst mit Mia, dann mit Leo und zum Schluss mit dem Professor. So lernst du die Grundlagen vor der Expertenprüfung. Viel Erfolg!',
+        'Und wenn du alle drei Prüfungen bestanden hast: Tritt unten auf die Türmatte. Dann öffnet sich die Karte und du kannst ins Forschungszentrum reisen. Dort geht es um Erdbeben und Tsunamis!']},
+ // Kapitel 2: Forschungszentrum
+ {id:'stein',room:'zentrum',name:'PROFESSOR STEIN – PLATTENTEKTONIK',x:300,y:250,color:'#557a9b',hair:'#cfcfcf',coat:true,glasses:true,
+  talk:['Ah, ein neues Gesicht im Forschungszentrum! Ich bin Professor Stein. Seit über dreißig Jahren erforsche ich, warum die Erde manchmal bebt.',
+        'Weißt du, der Boden unter deinen Füßen wirkt fest. Aber die äußere Hülle der Erde ist in riesige Platten zerbrochen – und die wandern ganz langsam.',
+        'Wenn du mehr wissen willst, habe ich ein paar Aufgaben für dich. Fang ruhig mit den Grundlagen an!']},
+ {id:'t_zentrum',room:'zentrum',tafel:true,name:'INFOTAFEL – ERDSCHICHTEN',x:500,y:640,
+  talk:['Die Erde ist aufgebaut wie eine Zwiebel: außen die feste Erdkruste, darunter der Erdmantel und ganz innen der Erdkern.',
+        'Die Erdkruste und der oberste Teil des Erdmantels bilden zusammen die feste Gesteinshülle. Sie ist in Platten zerbrochen.']},
+ // Kapitel 2: Erdbeben-Labor
+ {id:'mia2',room:'labor',name:'MIA – GEOLOGIESTUDENTIN',x:150,y:300,color:'#5f9a6a',hair:'#b5532f',longHair:true,
+  talk:['Hi! Ich bin Mia und studiere Geologie. Hier im Labor mache ich gerade mein Praktikum.',
+        'Viele verwechseln Hypozentrum und Epizentrum. Mein Trick: „Hypo“ heißt „unter“ – das Hypozentrum liegt also unten in der Tiefe.',
+        'Das Epizentrum ist der Punkt an der Oberfläche genau darüber. Schau dir mein Poster an der Wand an. Willst du testen, ob du es drauf hast?']},
+ {id:'leon',room:'labor',name:'LEON – SEISMOGRAPHEN',x:450,y:300,color:'#d98a3d',hair:'#2d2a26',hat:'#314d67',
+  talk:['Pssst, nicht an den Tisch stoßen! Sonst zeichnet mein Seismograph ein Mini-Beben auf. Ich bin übrigens Leon.',
+        'Siehst du die Zickzack-Linie auf dem Papier? Das ist ein Seismogramm. Je größer die Ausschläge, desto stärker wackelt der Boden.',
+        'Mit Messstationen auf der ganzen Welt können wir sogar herausfinden, wo genau ein Beben passiert ist und wie stark es war.']},
+ // Kapitel 2: Tsunami-Station
+ {id:'wave',room:'tsunami',name:'DR. WAVE – TSUNAMI-FORSCHER',x:300,y:280,color:'#2f5f8a',hair:'#f0f0f0',coat:true,
+  talk:['Willkommen in der Tsunami-Forschungsstation! Alle nennen mich Dr. Wave – passt ja irgendwie.',
+        'In diesem Becken spielen wir nach, was passiert, wenn sich der Meeresboden plötzlich bewegt. Schau, wie die Welle durch das Becken läuft!',
+        'Tsunamis sind gefährlich. Aber wer die Warnzeichen kennt, kann sich rechtzeitig in Sicherheit bringen. Bereit zum Forschen?']},
+ {id:'t_tsunami',room:'tsunami',tafel:true,name:'INFOTAFEL – DAS WORT TSUNAMI',x:480,y:640,
+  talk:['„Tsunami“ ist ein japanisches Wort und bedeutet „Hafenwelle“.',
+        'Fischer auf dem offenen Meer bemerkten die Welle kaum. Erst als sie in den Hafen zurückkamen, sahen sie die Zerstörung.']},
+ // Kapitel 2: Küstenstadt Wellendorf (erfundene Stadt)
+ {id:'alex',room:'stadt',name:'ALEX – KÜSTENBEWOHNER',x:180,y:745,color:'#e0c040',hair:'#6b4a2b',
+  talk:['Hallo! Ich bin Alex und wohne hier in Wellendorf, direkt am Meer.',
+        'Unsere Stadt übt regelmäßig, was bei Tsunami-Gefahr zu tun ist. Überall hängen grüne Schilder, die den Weg zum Sammelplatz auf dem Hügel zeigen.',
+        'Wenn du willst, machen wir die Übung zusammen. Keine Sorge – es ist nur ein Training!']},
+ {id:'ina',room:'stadt',name:'INA – FISCHERIN',x:470,y:755,color:'#e0a030',hair:'#3a2a20',hat:'#e0a030',
+  talk:['Moin! Ich fahre jeden Morgen mit meinem Boot raus.',
+        'Meine Oma hat mir beigebracht: Wenn sich das Meer plötzlich weit zurückzieht, renn nicht hin, um Muscheln zu sammeln – sondern lauf sofort weg vom Strand!']},
+ {id:'tom',room:'stadt',name:'TOM – BÄCKER',x:150,y:470,color:'#f1f1ea',hair:'#8a5a30',hat:'#ffffff',
+  talk:['Frische Brötchen gefällig? Leider nur Pixel-Brötchen.',
+        'Bei der letzten Übung habe ich gelernt: Lieber zu Fuß gehen statt mit dem Auto. Sonst steht man im Stau, wenn es auf jede Minute ankommt.']},
+ {id:'lia',room:'stadt',name:'LIA – SCHÜLERIN',x:460,y:470,color:'#8a5fb0',hair:'#2d2020',longHair:true,
+  talk:['Hi! An unserer Schule haben wir einen Notfallplan.',
+        'Ich weiß genau, wo unser Sammelplatz ist: oben auf dem Hügel. Und wir bleiben dort, bis die Erwachsenen sagen, dass alles wieder sicher ist.']},
+ {id:'t_stadt',room:'stadt',tafel:true,name:'INFOSTATION – SAMMELPLATZ',x:440,y:175,
+  talk:['Grüne Schilder mit Pfeil zeigen den Evakuierungsweg zum Sammelplatz.',
+        'Bleibe am Sammelplatz, bis offiziell Entwarnung gegeben wird. Ein Tsunami besteht oft aus mehreren Wellen.']}
 ];
+const BEWOHNER=['ina','tom','lia'], TAFELN=['t_zentrum','t_tsunami','t_stadt'];
+const npc=id=>NPCS.find(n=>n.id===id);
+
+// ===== GESTEINSPROBEN zum Sammeln (Nebenquest) =====
+const ROCKS=[
+ {id:'basalt',name:'Basalt',room:'zentrum',x:90,y:650,info:'Dunkles Gestein aus erkalteter Lava.'},
+ {id:'granit',name:'Granit',room:'zentrum',x:530,y:770,info:'Entsteht, wenn Magma tief in der Erde langsam abkühlt.'},
+ {id:'bims',name:'Bimsstein',room:'labor',x:90,y:720,info:'Voller Luftbläschen – er kann sogar auf Wasser schwimmen.'},
+ {id:'schiefer',name:'Schiefer',room:'tsunami',x:530,y:770,info:'Lässt sich in dünne Platten spalten.'},
+ {id:'sandstein',name:'Sandstein',room:'stadt',x:60,y:770,info:'Besteht aus zusammengepressten Sandkörnern.'}
+];
+
+// ===== GEGENSTÄNDE im Inventar =====
+const ITEMS={
+ abzeichen:{icon:'🌋',name:'Ätna-Abzeichen',info:'Für alle drei bestandenen Ätna-Prüfungen.'},
+ seismogramm:{icon:'📈',name:'Seismogramm-Ausdruck',info:'Ein Andenken aus Leons Labor: die Zickzack-Linie eines Bebens.'},
+ warnkarte:{icon:'📋',name:'Warnzeichen-Karte',info:'Starkes Beben an der Küste oder das Meer zieht sich zurück: sofort auf höheres Gelände!'},
+ plan:{icon:'🗺️',name:'Evakuierungsplan Wellendorf',info:'Zeigt den Weg vom Strand zum Sammelplatz auf dem Hügel.'},
+ medaille:{icon:'🏅',name:'Auszeichnung „Geographie-Experte“',info:'Für alle Hauptquests von ETNA QUEST.'}
+};
+
+// ===== QUESTS =====
+// typ: haupt (100 XP), neben (30 XP), taeglich (Bonus) · req = was vorher geschafft sein muss · stars = Schwierigkeit
+const E=FRAGEN.erde;
+const QUESTS=[
+ {id:'k1_mia',typ:'haupt',kap:1,name:'Ätna 1: Schildvulkane',npc:'mia',fragen:FRAGEN.mia,stars:1,text:'Mia erklärt dir, wie Schildvulkane aussehen und entstehen.',ziel:'Du kannst Form und Lava eines Schildvulkans beschreiben.',merke:'Schildvulkane sind breit und flach. Dünnflüssige Lava fließt weit. Beispiel: Mauna Loa auf Hawaii.'},
+ {id:'k1_leo',typ:'haupt',kap:1,name:'Ätna 2: Schichtvulkane',npc:'leo',fragen:FRAGEN.leo,stars:1,text:'Leo zeigt dir, warum der Ätna ein Schichtvulkan ist.',ziel:'Du kannst einen Schichtvulkan beschreiben und den Ätna einordnen.',merke:'Schichtvulkane bestehen aus wechselnden Schichten aus Lava und Asche und sind eher steil. Der Ätna ist ein Schichtvulkan.'},
+ {id:'k1_prof',typ:'haupt',kap:1,name:'Ätna 3: Expertenprüfung',npc:'prof',fragen:FRAGEN.prof,stars:2,text:'Der Professor prüft dein Wissen über Lage und Auswirkungen des Ätna.',ziel:'Du kennst Lage, Böden und Gefahren rund um den Ätna.',merke:'Der Ätna liegt an der Ostküste Siziliens am Ionischen Meer. Vulkanböden sind fruchtbar, Ascheregen ist eine Gefahr.'},
+ {id:'q1',typ:'haupt',kap:2,req:'kap2',name:'Quest 1 – Die bewegliche Erde',npc:'stein',fragen:E.platten,stars:1,item:null,text:'Lerne die Grundlagen der Plattentektonik.',ziel:'Du weißt, was Erdbeben, Platten und Plattengrenzen sind.',merke:'Die äußere Hülle der Erde ist in Platten zerbrochen, die sich wenige Zentimeter pro Jahr bewegen. Die meisten Erdbeben gibt es an Plattengrenzen.'},
+ {id:'q2',typ:'haupt',kap:2,req:'q1',name:'Quest 2 – Unter der Oberfläche',npc:'stein',fragen:E.entstehung,stars:1,text:'Finde heraus, wie ein Erdbeben entsteht.',ziel:'Du kannst erklären, wie Spannung im Gestein ein Beben auslöst.',merke:'Platten verhaken sich, Spannung baut sich auf und löst sich ruckartig. Erdbebenwellen laufen durch das Gestein. Oft folgen Nachbeben.'},
+ {id:'q3',typ:'haupt',kap:2,req:'q2',name:'Quest 3 – Das Zentrum des Bebens',npc:'mia2',fragen:E.zentrum,stars:1,text:'Unterscheide Hypozentrum und Epizentrum.',ziel:'Du kannst Hypozentrum und Epizentrum unterscheiden.',merke:'Hypozentrum = Bebenherd in der Tiefe. Epizentrum = Punkt an der Oberfläche direkt darüber. Dort ist das Beben meist am stärksten.'},
+ {id:'q4',typ:'haupt',kap:2,req:'q3',name:'Quest 4 – Messstation',npc:'leon',fragen:E.seismo,stars:2,item:'seismogramm',text:'Lerne einen Seismographen kennen.',ziel:'Du weißt, wie Erdbeben gemessen werden und was sie anrichten können.',merke:'Ein Seismograph misst Erschütterungen und zeichnet ein Seismogramm. Die Stärke gibt man als Magnitude an, z. B. auf der Richterskala.'},
+ {id:'q5',typ:'haupt',kap:2,req:'q4',name:'Quest 5 – Das Beben unter dem Meer',npc:'wave',fragen:E.seebeben,stars:2,text:'Verstehe die Plattengrenzen und wie Seebeben entstehen.',ziel:'Du kennst drei Arten von Plattengrenzen und weißt, was ein Seebeben ist.',merke:'Platten driften auseinander (divergent), stoßen zusammen (konvergent) oder gleiten aneinander vorbei (Transformgrenze). Liegt der Bebenherd unter dem Meer, ist es ein Seebeben.'},
+ {id:'q6',typ:'haupt',kap:2,req:'q5',name:'Quest 6 – Die große Welle',npc:'wave',fragen:E.tsunami,stars:2,text:'Lerne, wie ein Tsunami entsteht und sich ausbreitet.',ziel:'Du kannst erklären, wie ein Tsunami entsteht und warum er an der Küste so hoch wird.',merke:'Hebt oder senkt ein Seebeben den Meeresboden, entsteht ein Tsunami. Im tiefen Meer ist er schnell und flach, an der Küste langsam und hoch.'},
+ {id:'q7',typ:'haupt',kap:2,req:'q6',name:'Quest 7 – Warnung an der Küste',npc:'wave',fragen:E.warnung,stars:2,item:'warnkarte',text:'Erfahre, wie Frühwarnsysteme funktionieren.',ziel:'Du kennst Warnzeichen und weißt, wozu Frühwarnsysteme da sind.',merke:'Warnzeichen: starkes Beben an der Küste oder das Meer zieht sich zurück. Frühwarnsysteme messen mit Sensoren und Bojen und warnen die Menschen.'},
+ {id:'q8',typ:'haupt',kap:2,req:'q7',name:'Quest 8 – Die sichere Route',npc:'alex',special:'evak',stars:2,item:'plan',text:'Finde in der Küstenstadt Wellendorf den Weg zum Sammelplatz. Eine erfundene Übung!',ziel:'Du weißt, wie man sich bei Tsunami-Gefahr richtig verhält.',aufgabe:'Sprich mit Alex am Strand und triff 4 richtige Entscheidungen auf dem Weg zum Sammelplatz.',merke:'Bei Tsunami-Gefahr sofort zu Fuß auf höheres Gelände, den grünen Schildern folgen und erst nach offizieller Entwarnung zurückkehren.'},
+ {id:'q9',typ:'haupt',kap:2,req:'q8',name:'Quest 9 – Wissenschaftlerprüfung',npc:'stein',fragen:E.experte,stars:3,text:'Bestehe Professor Steins anspruchsvolle Expertenprüfung.',ziel:'Du verstehst Subduktion, Schadensfaktoren und Tsunami-Wellen im Detail.',merke:'An Subduktionszonen taucht eine Platte unter die andere – dort entstehen die stärksten Beben und Tsunamis. Flaches Wasser und Buchten lassen Wellen höher werden. Die erste Welle ist nicht immer die größte.'},
+ {id:'q10',typ:'haupt',kap:2,req:'q9',name:'Quest 10 – Meister der Erde',npc:'stein',special:'meister',stars:3,item:'medaille',text:'Schließe alle vorherigen Hauptquests ab und hol dir die Auszeichnung.',ziel:'Du verbindest dein Wissen über Vulkane, Erdbeben und Tsunamis.',aufgabe:'Sprich mit Professor Stein, wenn du Quest 1 bis 9 geschafft hast.',merke:'Vulkane, Erdbeben und Tsunamis hängen alle mit der Bewegung der Erdplatten zusammen.'},
+ // Nebenquests
+ {id:'s_steine',typ:'neben',req:'kap2',name:'Gesteinsproben-Sammler',stars:1,text:'Professor Stein braucht Gesteinsproben für seine Sammlung.',ziel:'Du lernst fünf Gesteine kennen.',aufgabe:'Finde 5 Gesteinsproben in den Räumen von Kapitel 2. Lauf einfach darüber!'},
+ {id:'s_plaudern',typ:'neben',req:'kap2',name:'Plauderrunde in Wellendorf',stars:1,text:'Lerne die Menschen in der Küstenstadt kennen.',ziel:'Du erfährst, wie die Bewohner sich auf Tsunamis vorbereiten.',aufgabe:'Sprich mit Ina, Tom und Lia in der Küstenstadt.'},
+ {id:'s_tafeln',typ:'neben',req:'kap2',name:'Leseratte',stars:1,text:'Überall hängen Infotafeln mit spannendem Wissen.',ziel:'Du sammelst Zusatzwissen von den Infotafeln.',aufgabe:'Lies die 3 Infotafeln im Forschungszentrum, in der Tsunami-Station und in der Küstenstadt.'},
+ {id:'s_perfekt',typ:'neben',name:'Bonusmission: Fehlerfrei',stars:2,text:'Zeig, dass du eine Quizrunde perfekt beherrschst.',ziel:'Du beantwortest alle Fragen einer Runde richtig.',aufgabe:'Beantworte in irgendeiner Quizrunde alle Fragen richtig.'},
+ // Tägliche Quests (jeden Tag neu, mit zufälligen Fragen)
+ {id:'d_vulkan',typ:'taeglich',name:'Tagesquiz: Vulkane',stars:1,text:'Drei zufällige Fragen zum Ätna und zu Vulkanen.',ziel:'Du wiederholst dein Vulkan-Wissen.',aufgabe:'Beantworte 3 zufällige Fragen. Ab 2 richtigen gibt es den Bonus.'},
+ {id:'d_erde',typ:'taeglich',req:'kap2',name:'Tagesquiz: Erdbeben & Tsunamis',stars:2,text:'Drei zufällige Fragen aus Kapitel 2.',ziel:'Du wiederholst dein Wissen über Erdbeben und Tsunamis.',aufgabe:'Beantworte 3 zufällige Fragen. Ab 2 richtigen gibt es den Bonus.'}
+];
+const quest=id=>QUESTS.find(q=>q.id===id);
+const haupt=QUESTS.filter(q=>q.typ==='haupt'), neben=QUESTS.filter(q=>q.typ==='neben');
+const unlocked=q=>!q.req||(q.req==='kap2'?kap2():done(q.req));
+const need=q=>Math.ceil(q.fragen.length*0.6); // 60 % richtig zum Bestehen
+
+// ===== ERFOLGE und TITEL =====
+const ERFOLGE=[
+ {name:'Erste Schritte',info:'Beantworte eine Frage richtig.',ok:()=>S.richtig>0},
+ {name:'Vulkan-Kenner',info:'Bestehe alle drei Ätna-Prüfungen.',ok:kap2},
+ {name:'Perfekte Runde',info:'Beantworte in einer Runde alle Fragen richtig.',ok:()=>S.perfect},
+ {name:'Steinsammler',info:'Sammle alle 5 Gesteinsproben.',ok:()=>S.rocks.length>=5},
+ {name:'Sicher angekommen',info:'Schließe die Evakuierungsübung ab.',ok:()=>done('q8')},
+ {name:'Tagesheld',info:'Mach eine tägliche Quest.',ok:()=>S.dailyCount>0},
+ {name:'Aufsteiger',info:'Erreiche Level 5.',ok:()=>lvl()>=5},
+ {name:'Meister der Erde',info:'Schließe alle Hauptquests ab.',ok:()=>done('q10')}
+];
+const TITEL=[
+ {name:'Vulkan-Neuling',info:'Dein erster Titel.',ok:()=>true},
+ {name:'Ätna-Experte',info:'Alle Ätna-Prüfungen bestanden.',ok:kap2},
+ {name:'Erdbeben-Anfänger',info:'Quest 1 geschafft.',ok:()=>done('q1')},
+ {name:'Geologie-Forscher',info:'Quest 4 geschafft.',ok:()=>done('q4')},
+ {name:'Tsunami-Experte',info:'Quest 7 geschafft.',ok:()=>done('q7')},
+ {name:'Meister der Erde',info:'Quest 10 geschafft.',ok:()=>done('q10')}
+];
+const currentTitle=()=>TITEL.filter(t=>t.ok()).pop().name;
+
+// ===== ZEICHNEN =====
 function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h)}
 function text(t,x,y,size=14,color='#f5e8c8'){ctx.font=`bold ${size}px Courier New`;ctx.fillStyle=color;ctx.fillText(t,x,y)}
+function ctext(t,y,size,color){ctx.font=`bold ${size}px Courier New`;text(t,(W-ctx.measureText(t).width)/2,y,size,color)} // Text mittig
 function drawRoom(){
  // Klassenzimmer hochkant: gefliester Boden und obere Wand
  rect(0,0,W,H,'#b99b6d');
@@ -119,96 +299,445 @@ function drawRoom(){
  rect(30,225,125,90,'#e9dfbf');text('VULKANE',43,247,13,'#5b4431');text('Schild',43,270,12,'#527c5b');text('Schicht',43,291,12,'#c9573e');
  rect(195,835,210,35,'#8e5140');rect(203,842,194,21,'#b97855');
 }
-function drawNPC(n){
- const x=n.x,y=n.y;
+// Gemeinsamer Aufbau für die Räume in Kapitel 2: Boden, Wand, Schild oben
+function drawLab(a,b,wall,title,sub){
+ rect(0,0,W,H,a);
+ for(let y=0;y<H;y+=T)for(let x=0;x<W;x+=T){rect(x+1,y+1,30,30,((x/T+y/T)%2?a:b))}
+ rect(0,0,W,105,wall);rect(0,96,W,12,'#e1c48b');
+ rect(85,18,430,65,'#1d2a33');rect(94,26,412,48,'#2c4150');
+ ctext(title,47,19,'#e8e4c9');ctext(sub,68,14,'#f2c66d');
+ rect(540,700,30,40,'#557b4d');rect(534,735,42,12,'#855a3d'); // Pflanze
+}
+function bench(x,y){rect(x,y,200,50,'#5d6b74');rect(x+6,y+6,188,8,'#8a9aa4');rect(x+12,y+50,8,12,'#3d474d');rect(x+180,y+50,8,12,'#3d474d')}
+function drawZentrum(t){
+ drawLab('#a8b7be','#9aaab2','#3d5566','GEOLOGISCHES FORSCHUNGSZENTRUM','PLATTEN & ERDKRUSTE');
+ bench(60,420);bench(340,420);
+ ['#4a4a4a','#c9b8a8','#b7b0a0','#606a72','#d8b88a'].forEach((c,i)=>rect(80+i*35,432,22,16,c)); // Steinvitrine
+ // Weltkarte mit Plattengrenzen
+ rect(370,118,200,124,'#e9dfbf');rect(378,126,184,92,'#4f86b0');
+ rect(392,140,40,30,'#6f9a5a');rect(440,145,30,55,'#6f9a5a');rect(490,135,55,40,'#6f9a5a');rect(500,186,30,25,'#6f9a5a');
+ ctx.strokeStyle='#d9473a';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(380,196);ctx.lineTo(420,182);ctx.lineTo(455,210);ctx.lineTo(485,176);ctx.lineTo(560,196);ctx.moveTo(478,128);ctx.lineTo(472,176);ctx.stroke();
+ text('PLATTENGRENZEN',398,235,11,'#5b4431');
+ // Globus
+ ctx.fillStyle='#4f86b0';ctx.beginPath();ctx.arc(90,165,32,0,7);ctx.fill();rect(72,150,18,14,'#6f9a5a');rect(95,170,16,12,'#6f9a5a');rect(86,197,8,18,'#555');rect(70,213,40,6,'#555');
+}
+function drawLabor(t){
+ drawLab('#b4b0a0','#a8a492','#4d4a3d','ERDBEBEN-LABOR','SEISMOGRAPHEN & BEBEN');
+ bench(60,420);bench(340,420);
+ // Rütteltisch mit kleinen Häusern: wackelt ab und zu
+ const off=Math.sin(t/900)>0.7?Math.sin(t/40)*3:0;
+ rect(90+off,428,140,10,'#8a6a4a');rect(105+off,412,20,16,'#c9573e');rect(140+off,406,22,22,'#d3ad55');rect(180+off,414,18,14,'#557a9b');
+ // Seismograph: zeichnet eine Zickzack-Linie
+ rect(370,380,140,40,'#33414a');rect(378,386,124,28,'#f4efe0');
+ ctx.strokeStyle='#c9573e';ctx.lineWidth=2;ctx.beginPath();
+ for(let i=0;i<=60;i++){const amp=(Math.sin(t/900)>0.7?9:2)*Math.sin(i*1.3+t/60);ctx.lineTo(380+i*2,400+amp)}
+ ctx.stroke();text('SEISMOGRAPH',395,374,11,'#33414a');
+ // Poster: Hypozentrum und Epizentrum
+ rect(30,118,190,124,'#e9dfbf');text('HYPO- & EPIZENTRUM',38,134,10,'#5b4431');
+ rect(38,142,174,14,'#7a9a5a');rect(38,156,174,78,'#9c7a55');
+ rect(118,144,10,8,'#e9b957');text('EPI',134,153,10,'#17202b');
+ for(let y=158;y<200;y+=8)rect(122,y,2,4,'#2a1d10');
+ rect(117,202,12,12,'#d9473a');text('HYPO',134,213,10,'#f5e8c8');
+}
+function drawTsunami(t){
+ drawLab('#9fb8c4','#93acb8','#2f4a5e','TSUNAMI-FORSCHUNGSSTATION','WELLEN & FRÜHWARNUNG');
+ // Wellenbecken: die Wasseroberfläche bewegt sich
+ rect(40,470,260,130,'#6d8790');rect(46,476,248,118,'#cfe3ea');
+ for(let x=46;x<250;x+=4){const s=528+Math.sin(x/22-t/350)*7;rect(x,s,4,594-s,'#3f7fb0')}
+ rect(250,556,44,38,'#e6cf95');text('WELLENBECKEN',100,464,11,'#2f4a5e');
+ // Computer mit Messwerten
+ rect(360,430,200,60,'#5d6b74');rect(372,392,70,44,'#1d2a33');rect(452,392,90,44,'#1d2a33');
+ ctx.strokeStyle='#7fd47f';ctx.lineWidth=2;ctx.beginPath();for(let i=0;i<=30;i++)ctx.lineTo(376+i*2,414+Math.sin(i/3+t/200)*8);ctx.stroke();
+ Math.floor(t/600)%2?text('MESSUNG',462,418,11,'#f2c66d'):text('BEREIT',466,418,11,'#7fd47f');
+ // Poster: Frühwarn-Boje
+ rect(30,118,190,124,'#e9dfbf');text('FRÜHWARN-BOJE',40,134,11,'#5b4431');
+ rect(38,170,174,62,'#4f86b0');rect(110,156,14,18,'#e9b957');rect(115,146,4,10,'#333');
+ for(let y=176;y<220;y+=8)rect(116,y,2,4,'#e8e4c9');rect(108,222,18,8,'#555');text('SENSOR',132,229,10,'#e8e4c9');
+}
+function drawStadt(t){
+ rect(0,0,W,H,'#7fae63');
+ // Hügel mit Sammelplatz
+ rect(0,0,W,230,'#8cbf6a');rect(0,222,W,8,'#6f9a52');
+ rect(230,100,140,100,'#cfe3b0');rect(240,66,120,24,'#2f8f4e');ctext('SAMMELPLATZ',83,12,'#ffffff');
+ rect(372,40,4,60,'#555');rect(376,40,26,16,'#2f8f4e');
+ for(const [x,y] of [[60,80],[130,150],[500,60],[540,140],[180,40]]){rect(x-4,y,8,14,'#6b4a2b');ctx.fillStyle='#4f7f3f';ctx.beginPath();ctx.arc(x,y,16,0,7);ctx.fill()}
+ // Straßen
+ rect(270,200,60,520,'#6b6f73');rect(0,440,W,60,'#6b6f73');rect(0,680,W,40,'#6b6f73');
+ for(let y=210;y<680;y+=40)rect(298,y,4,20,'#e8e4c9');
+ // Häuser
+ for(const [x,y,w,h,roof] of [[40,260,170,140,'#b85c4c'],[390,260,170,140,'#557a9b'],[40,540,170,110,'#d3ad55'],[390,540,170,110,'#9b5c8a']]){
+  rect(x,y,w,h,'#e9dfbf');rect(x,y,w,26,roof);rect(x+w/2-12,y+h-34,24,34,'#6b4a2b');
+  rect(x+18,y+42,28,24,'#91bdc0');rect(x+w-46,y+42,28,24,'#91bdc0');
+ }
+ // Grüne Evakuierungsschilder
+ for(const y of [600,350]){rect(345,y,4,30,'#555');rect(336,y-22,24,24,'#2f8f4e');text('↑',342,y-4,16,'#ffffff')}
+ // Strand und Meer mit Wellen
+ rect(0,720,W,80,'#e6cf95');rect(0,800,W,100,'#3f7fb0');
+ for(let x=0;x<W;x+=24)rect(x+(Math.sin(t/400+x)*4),812+((x/24)%3)*26,14,3,'#9fd0ef');
+}
+function drawDoor(room){
+ const [x,y,w,h]=room.door;rect(x,y,w,h,'#8e5140');rect(x+4,y+4,w-8,h-8,'#b97855');
+ text('KARTE',x+w/2-16,y+h/2+4,10,'#fff0c8');
+}
+
+// ===== RÄUME =====
+// door = Türmatte (öffnet die Karte) · blocked = da kann man nicht durchlaufen
+const LAB_DOOR=[195,835,210,35];
+const ROOMS={
+ klasse:{icon:'🏫',name:'Klassenzimmer',info:'Kapitel 1: Vulkane & Ätna',kap:1,draw:drawRoom,door:LAB_DOOR,spawn:[300,790],minY:105,maxY:860,
+  blocked:[[35,405,225,70],[330,405,225,70],[35,535,225,70],[330,535,225,70],[35,690,225,70],[330,690,225,70],[225,225,150,60]]},
+ zentrum:{icon:'🔬',name:'Forschungszentrum',info:'Kapitel 2: Platten und Erdkruste mit Professor Stein',kap:2,draw:drawZentrum,door:LAB_DOOR,spawn:[300,790],minY:105,maxY:860,
+  blocked:[[60,420,200,62],[340,420,200,62],[55,130,70,95]]},
+ labor:{icon:'📈',name:'Erdbeben-Labor',info:'Kapitel 2: Hypozentrum, Epizentrum und Seismographen',kap:2,draw:drawLabor,door:LAB_DOOR,spawn:[300,790],minY:105,maxY:860,
+  blocked:[[60,420,200,62],[340,380,220,102]]},
+ tsunami:{icon:'🌊',name:'Tsunami-Station',info:'Kapitel 2: Seebeben, Tsunamis und Frühwarnung',kap:2,draw:drawTsunami,door:LAB_DOOR,spawn:[300,790],minY:105,maxY:860,
+  blocked:[[40,470,260,140],[360,392,200,98]]},
+ stadt:{icon:'🏘️',name:'Küstenstadt Wellendorf',info:'Kapitel 2: Bewohner, Infostation und Evakuierungsübung',kap:2,draw:drawStadt,door:[0,440,40,60],spawn:[80,470],minY:60,maxY:790,
+  blocked:[[40,260,170,140],[390,260,170,140],[40,540,170,110],[390,540,170,110]]}
+};
+const roomFree=id=>ROOMS[id].kap===1||kap2();
+const npcsHere=()=>NPCS.filter(n=>n.room===S.room);
+// Hat die Figur etwas Neues? Dann bekommt sie ein Ausrufezeichen.
+const hasNews=n=>!S.talked.includes(n.id)||QUESTS.some(q=>q.npc===n.id&&!done(q.id)&&unlocked(q));
+
+function drawNPC(n,t){
+ const x=n.x,y=n.y+Math.round(Math.sin(t/350+n.x)*1.5); // leichtes Auf und Ab
+ if(n.tafel){
+  rect(x-3,y-5,6,30,'#5d4330');rect(x-26,y-34,52,32,'#e9dfbf');rect(x-22,y-30,44,24,'#c9b98a');text('i',x-4,y-12,16,'#314d67');
+  if(hasNews(n)){rect(x-5,y-54,12,12,'#f1c96e');text('!',x-2,y-44,12,'#202a30')}
+  rect(x-25,y+28,50,17,'#24313b');text('INFO',x-14,y+40,10,'#f5e8c8');return;
+ }
  // Schatten
  rect(x-12,y+20,27,6,'#80694f');
  // Beine
  rect(x-8,y+12,7,15,'#35445a');rect(x+2,y+12,7,15,'#35445a');
- // Körper
- rect(x-13,y-8,27,24,n.color);rect(x-10,y-5,21,6,'#f1d8b1');
+ // Körper (bei Laborkittel weiß mit farbigem Shirt in der Mitte)
+ rect(x-13,y-8,27,24,n.coat?'#f1f1ea':n.color);if(n.coat)rect(x-4,y-8,8,24,n.color);else rect(x-10,y-5,21,6,'#f1d8b1');
  // Kopf
+ if(n.longHair){rect(x-13,y-25,5,18,n.hair);rect(x+9,y-25,5,18,n.hair)}
  rect(x-10,y-27,21,21,'#d9a77f');rect(x-11,y-31,23,8,n.hair);rect(x-10,y-23,5,4,n.hair);
- rect(x-5,y-17,3,3,'#302b2a');rect(x+4,y-17,3,3,'#302b2a');
+ if(n.hat)rect(x-12,y-38,25,10,n.hat);
+ if(n.glasses){rect(x-7,y-19,6,5,'#222');rect(x+2,y-19,6,5,'#222');rect(x-1,y-18,3,2,'#222')}
+ else{rect(x-5,y-17,3,3,'#302b2a');rect(x+4,y-17,3,3,'#302b2a')}
  // Ausrufezeichen über dem Kopf
- rect(x-5,y-47,12,12,'#f1c96e');text('!',x-2,y-37,12,'#202a30');
+ if(hasNews(n)){rect(x-5,y-55,12,12,'#f1c96e');text('!',x-2,y-45,12,'#202a30')}
  // Namensschild
  rect(x-63,y+31,126,17,'#24313b');text(n.name.split(' – ')[0],x-52,y+43,10,'#f5e8c8');
 }
 function drawPlayer(){
  let x=player.x,y=player.y;
- rect(x-12,y+19,26,6,'#80694f');rect(x-8,y+10,7,16,'#273b56');rect(x+2,y+10,7,16,'#273b56');
+ const s=player.moving&&Math.floor(player.frame/8)%2?3:0; // Beine abwechselnd beim Laufen
+ rect(x-12,y+19,26,6,'#80694f');rect(x-8,y+10,7,16-s,'#273b56');rect(x+2,y+10,7,13+s,'#273b56');
  rect(x-13,y-8,27,23,'#557da0');rect(x-9,y-27,21,20,'#d9a77f');rect(x-11,y-31,24,8,'#47342d');
  rect(x-5,y-18,3,3,'#292929');rect(x+4,y-18,3,3,'#292929');
 }
+function drawRock(r,t){
+ rect(r.x-9,r.y-5,18,10,'#7d7d7d');rect(r.x-5,r.y-9,11,5,'#9a9a9a');
+ if(Math.floor(t/300)%2)rect(r.x+8,r.y-13,4,4,'#ffffff'); // Glitzern
+}
 function render(){
- drawRoom();
- npcs.forEach(drawNPC);
+ const t=performance.now(),room=ROOMS[S.room];
+ room.draw(t);drawDoor(room);
+ ROCKS.filter(r=>r.room===S.room&&!S.rocks.includes(r.id)).forEach(r=>drawRock(r,t));
+ npcsHere().forEach(n=>drawNPC(n,t));
  drawPlayer();
  // Hinweis, wenn man nah genug an einer Person steht
- const near=npcs.find(n=>Math.hypot(n.x-player.x,n.y-player.y)<72);
+ const near=npcsHere().find(n=>Math.hypot(n.x-player.x,n.y-player.y)<72);
  if(near&&!dialogOpen){rect(player.x-65,player.y+42,130,21,'#17212b');text('SPRECHEN!',player.x-45,player.y+57,11,'#f4d17e')}
 }
+
+// ===== ANZEIGE OBEN =====
 function updateStats(){
- document.getElementById('score').textContent=score;
- document.getElementById('done').textContent=completed.size+'/3';
- document.getElementById('level').textContent=completed.size===3?'4':String(completed.size+1);
+ const c=S.xp%300;
+ $('lvl').textContent=lvl();$('xpbar').style.width=(c/3)+'%';$('xptext').textContent=c+'/300 XP';
+ $('titel').textContent=currentTitle();
+ $('hq').textContent=haupt.filter(q=>done(q.id)).length+'/'+haupt.length;
+ $('ort').textContent=ROOMS[S.room].name;
 }
-function showToast(msg){let t=document.getElementById('toast');t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',1900)}
-function openDialog(n){
- active=n;dialogOpen=true;document.getElementById('dialog').style.display='block';
- document.getElementById('dialog-title').textContent=n.name;
- document.getElementById('dialog-text').textContent=n.intro;
- const a=document.getElementById('dialog-actions');a.innerHTML='';
- if(n.exam>=0){
-  if(completed.has(n.id)){addButton(a,'Prüfung bestanden ✓',()=>{document.getElementById('dialog-text').textContent='Du hast diese Prüfung bereits bestanden. Weiter so!';});}
-  else addButton(a,'Quiz starten',()=>startQuiz(n,0,0));
+// Meldungen oben im Bild, eine nach der anderen
+const toastQueue=[];let toastBusy=false;
+function showToast(msg){toastQueue.push(msg);if(!toastBusy)nextToast()}
+function nextToast(){
+ const t=$('toast'),m=toastQueue.shift();
+ if(!m){toastBusy=false;t.style.display='none';return}
+ toastBusy=true;t.textContent=m;t.style.display='block';setTimeout(nextToast,2600);
+}
+
+// ===== PUNKTE, QUESTS, ERFOLGE =====
+function addXP(n){
+ const alt=lvl();S.xp+=n;
+ if(lvl()>alt){showToast('⬆ LEVEL '+lvl()+' ERREICHT!');sfx('quest')}
+ updateStats();
+}
+function complete(id){
+ if(done(id))return;
+ const q=quest(id),xp=q.typ==='haupt'?100:30;
+ S.done.push(id);addXP(xp);
+ if(q.item&&!S.items.includes(q.item))S.items.push(q.item);
+ sfx('quest');showToast(`✔ QUEST GESCHAFFT: ${q.name} (+${xp} XP)`);
+ checkProgress();
+}
+// Prüft nach jeder Aktion, ob Nebenquests, Erfolge oder Titel neu geschafft sind
+function checkProgress(){
+ if(kap2()){
+  if(!S.items.includes('abzeichen'))S.items.push('abzeichen');
+  if(!S.kap2msg){S.kap2msg=true;showToast('🌋 Alle Prüfungen bestanden! Du bist ÄTNA-EXPERTE! Kapitel 2 ist frei: Tritt auf die Türmatte.')}
+  if(S.rocks.length>=ROCKS.length)complete('s_steine');
+  if(BEWOHNER.every(id=>S.talked.includes(id)))complete('s_plaudern');
+  if(TAFELN.every(id=>S.read.includes(id)))complete('s_tafeln');
  }
- addButton(a,'Schließen',closeDialog,'secondary');
+ if(S.perfect)complete('s_perfekt');
+ ERFOLGE.forEach(e=>{if(!S.ach.includes(e.name)&&e.ok()){S.ach.push(e.name);showToast('🏆 ERFOLG: '+e.name);sfx('quest')}});
+ TITEL.forEach(t=>{if(!S.titel.includes(t.name)&&t.ok()){S.titel.push(t.name);if(S.titel.length>1)showToast('👑 NEUER TITEL: '+t.name)}});
+ updateStats();save();
 }
+function progress(q){
+ if(q.typ==='taeglich')return[S.daily[q.id]===today()?1:0,1];
+ const m={s_steine:ROCKS.length,s_plaudern:3,s_tafeln:3,s_perfekt:1,q8:4,q10:9}[q.id]||(q.fragen?need(q):1);
+ if(done(q.id))return[m,m];
+ if(q.id==='s_steine')return[S.rocks.length,m];
+ if(q.id==='s_plaudern')return[BEWOHNER.filter(id=>S.talked.includes(id)).length,m];
+ if(q.id==='s_tafeln')return[TAFELN.filter(id=>S.read.includes(id)).length,m];
+ if(q.id==='q8')return[S.evakStep||0,m];
+ if(q.id==='q10')return[haupt.filter(x=>x.kap===2&&x.id!=='q10'&&done(x.id)).length,m];
+ return[Math.min(S.best[q.id]||0,m),m];
+}
+
+// ===== GESPRÄCHE =====
+function showDialog(){dialogOpen=true;$('dialog').style.display='block'}
+function closeDialog(){dialogOpen=false;$('dialog').style.display='none';save()}
+function setText(t){$('dialog-text').textContent=t}
+function clearActions(){const a=$('dialog-actions');a.innerHTML='';return a}
 function addButton(parent,label,fn,cls=''){let b=document.createElement('button');b.type='button';b.textContent=label;if(cls)b.className=cls;b.onclick=fn;parent.appendChild(b)}
-function closeDialog(){dialogOpen=false;document.getElementById('dialog').style.display='none';active=null}
-function startQuiz(n,index,correct){
- const q=n.questions[index],a=document.getElementById('dialog-actions');
- document.getElementById('dialog-title').textContent=n.name+' · FRAGE '+(index+1)+'/'+n.questions.length;
- document.getElementById('dialog-text').textContent=q.q;a.innerHTML='';
- q.a.forEach((answer,i)=>addButton(a, String.fromCharCode(65+i)+') '+answer,()=>{
-  const ok=i===q.c;
-  if(ok){score+=10;correct++;} updateStats();
-  document.getElementById('dialog-text').textContent=(ok?'RICHTIG! +10 PUNKTE. ':'LEIDER NICHT. ')+q.why;
-  a.innerHTML='';
-  addButton(a,index<n.questions.length-1?'Nächste Frage':'Ergebnis anzeigen',()=>{
-   if(index<n.questions.length-1)startQuiz(n,index+1,correct);
-   else finishQuiz(n,correct);
-  });
- }));
+function openDialog(n){
+ showDialog();$('dialog-title').textContent=n.name;
+ if(!S.talked.includes(n.id))S.talked.push(n.id);
+ if(n.tafel&&!S.read.includes(n.id))S.read.push(n.id);
+ checkProgress();
+ let page=0;
+ const show=()=>{
+  setText(n.talk[page]);const a=clearActions();
+  if(page<n.talk.length-1)addButton(a,'WEITER ▶',()=>{page++;show()});
+  else questButtons(n,a);
+  addButton(a,'Schließen',closeDialog,'secondary');
+ };
+ show();
 }
-function finishQuiz(n,correct){
- completed.add(n.id);updateStats();
- document.getElementById('dialog-title').textContent='PRÜFUNG ABGESCHLOSSEN';
- document.getElementById('dialog-text').textContent=`Du hast ${correct} von ${n.questions.length} Fragen richtig beantwortet und ${correct*10} Punkte gesammelt. ${completed.size===3?'Alle Prüfungen bestanden! Du bist ÄTNA-EXPERTE!':'Sprich mit den anderen Figuren für die nächsten Prüfungen.'}`;
- const a=document.getElementById('dialog-actions');a.innerHTML='';addButton(a,'Weiter',closeDialog);
+// Zeigt die Quests, die diese Figur gerade vergeben kann
+function questButtons(n,a){
+ const qs=QUESTS.filter(q=>q.npc===n.id);if(!qs.length)return;
+ const offen=qs.filter(q=>!done(q.id)&&unlocked(q));
+ offen.forEach(q=>addButton(a,'▶ '+q.name,()=>startQuest(q)));
+ if(!offen.length){
+  const next=qs.find(q=>!done(q.id));
+  $('dialog-text').textContent+=next?`\n\n🔒 Komm wieder, wenn du ${next.req==='kap2'?'alle drei Ätna-Prüfungen':'„'+quest(next.req).name+'“'} geschafft hast.`:'\n\n✔ Du hast alle meine Aufgaben erledigt. Super!';
+ }
 }
+function startQuest(q){
+ if(q.special==='evak')return startEvak(q);
+ if(q.special==='meister')return meister(q);
+ runQuiz(q.fragen,q.name,(r,n)=>{
+  S.best[q.id]=Math.max(S.best[q.id]||0,r);
+  if(r>=need(q)){complete(q.id);return{ok:true,text:'Quest geschafft!'}}
+  return{ok:false,text:`Für diese Quest brauchst du mindestens ${need(q)} richtige Antworten. Versuch es nochmal!`};
+ },()=>startQuest(q));
+}
+
+// ===== QUIZ: Fragen und Antworten werden jedes Mal gemischt =====
+function runQuiz(list,title,onEnd,retry){
+ showDialog();
+ const qs=shuffle(list.slice());let i=0,r=0;
+ const ask=()=>{
+  const q=qs[i];$('dialog-title').textContent=`${title} · FRAGE ${i+1}/${qs.length}`;setText(q.q);
+  const a=clearActions();
+  shuffle(q.a.map((_,k)=>k)).forEach((k,pos)=>addButton(a,String.fromCharCode(65+pos)+') '+q.a[k],()=>answer(k===q.c),'antwort'));
+ };
+ const answer=ok=>{
+  const q=qs[i];
+  if(ok){r++;S.richtig++;addXP(10);sfx('richtig')}else sfx('falsch');
+  setText((ok?'RICHTIG! +10 XP. ':'LEIDER NICHT. Richtig ist: „'+q.a[q.c]+'“. ')+q.why);
+  const a=clearActions();i++;
+  addButton(a,i<qs.length?'Nächste Frage ▶':'Ergebnis anzeigen',()=>i<qs.length?ask():end());
+  checkProgress();
+ };
+ const end=()=>{
+  $('dialog-title').textContent='ERGEBNIS';
+  let t=`Du hast ${r} von ${qs.length} Fragen richtig beantwortet.`;
+  if(r===qs.length){addXP(50);S.perfect=true;t+=' PERFEKT! +50 Bonus-XP.'}
+  const res=onEnd(r,qs.length);setText(t+'\n\n'+res.text);
+  const a=clearActions();
+  if(!res.ok&&retry)addButton(a,'Nochmal versuchen',retry);
+  addButton(a,'Weiter',closeDialog);
+  checkProgress();
+ };
+ ask();
+}
+function startDaily(q){
+ const pool=q.id==='d_erde'?Object.values(FRAGEN.erde).flat():[...FRAGEN.mia,...FRAGEN.leo,...FRAGEN.prof];
+ runQuiz(shuffle(pool.slice()).slice(0,3),q.name,r=>{
+  S.daily[q.id]=today();S.dailyCount++;
+  if(r>=2){addXP(30);sfx('quest');return{ok:true,text:'Tagesquest geschafft! +30 Bonus-XP. Morgen gibt es eine neue Runde.'}}
+  return{ok:true,text:'Für den Bonus brauchst du 2 richtige. Morgen gibt es eine neue Runde!'};
+ });
+}
+
+// ===== QUEST 8: Evakuierungs-Übung in der Küstenstadt =====
+function startEvak(q){
+ travel('stadt');player.x=300;player.y=770;showDialog();
+ const steps=FRAGEN.evakuierung;let i=0;
+ const ask=()=>{
+  const s=steps[i];$('dialog-title').textContent=`DIE SICHERE ROUTE · ENTSCHEIDUNG ${i+1}/${steps.length}`;
+  setText(s.text+'\n\n💡 Hinweis: '+s.hinweis);const a=clearActions();
+  shuffle(s.a.map((_,k)=>k)).forEach((k,pos)=>addButton(a,String.fromCharCode(65+pos)+') '+s.a[k],()=>pick(k===s.c),'antwort'));
+ };
+ const pick=ok=>{
+  const s=steps[i],a=clearActions();
+  if(ok){
+   sfx('richtig');addXP(10);S.richtig++;setText('GUTE ENTSCHEIDUNG! +10 XP. '+s.why);
+   if(s.ziel)evacTarget=s.ziel; // die Figur läuft zum nächsten Punkt
+   i++;S.evakStep=Math.max(S.evakStep||0,i);
+   addButton(a,i<steps.length?'Weiter ▶':'Auswertung',()=>i<steps.length?ask():fertig());
+  }else{sfx('falsch');setText('Keine gute Idee. '+s.why);addButton(a,'Nochmal überlegen',ask)}
+  checkProgress();
+ };
+ const fertig=()=>{
+  $('dialog-title').textContent='ÜBUNG GESCHAFFT!';setText(FRAGEN.evakFazit);
+  complete(q.id);const a=clearActions();addButton(a,'Weiter',closeDialog);
+ };
+ ask();
+}
+// ===== QUEST 10: Auszeichnung =====
+function meister(q){
+ showDialog();$('dialog-title').textContent='PROFESSOR STEIN';
+ setText('Unglaublich! Du hast alle Prüfungen bestanden. Du weißt jetzt, wie Vulkane, Erdbeben und Tsunamis mit der Bewegung der Erdplatten zusammenhängen.\n\nHiermit verleihe ich dir die Auszeichnung „Geographie-Experte“. Ab heute bist du ein MEISTER DER ERDE!');
+ complete(q.id);const a=clearActions();addButton(a,'Danke!',closeDialog);
+}
+
+// ===== MENÜ =====
+function openMenu(tab){menuOpen=true;$('menu').hidden=false;showTab(tab||'quests')}
+function closeMenu(){menuOpen=false;$('menu').hidden=true}
+function showTab(tab){
+ document.querySelectorAll('#menu-tabs button').forEach(b=>b.classList.toggle('aktiv',b.dataset.tab===tab));
+ $('menu-body').innerHTML=TABS[tab]();$('menu-body').scrollTop=0;
+}
+const bar=(c,m)=>`<div class="bar"><i style="width:${Math.round(100*c/m)}%"></i></div><small>Fortschritt: ${c}/${m}</small>`;
+function status(q){
+ if(q.typ==='taeglich')return S.daily[q.id]===today()?'done':unlocked(q)?'offen':'zu';
+ return done(q.id)?'done':unlocked(q)?'offen':'zu';
+}
+function questCard(q){
+ const st=status(q),[c,m]=progress(q);
+ return `<button type="button" class="qcard ${st}" data-q="${q.id}"><b>${{done:'✔',offen:'▶',zu:'🔒'}[st]} ${q.name}</b><br><small>${q.text}</small>${bar(c,m)}</button>`;
+}
+function reward(q){
+ if(q.typ==='taeglich')return '30 Bonus-XP (ab 2 richtigen) + 10 XP pro richtiger Antwort';
+ let r=(q.typ==='haupt'?'100':'30')+' XP';
+ if(q.item)r+=' + '+ITEMS[q.item].icon+' '+ITEMS[q.item].name;
+ if(q.fragen||q.special==='evak')r+=' · dazu 10 XP pro richtiger Antwort';
+ if(q.fragen)r+=', 50 Bonus-XP für eine perfekte Runde';
+ return r;
+}
+function questDetail(id){
+ const q=quest(id),st=status(q),[c,m]=progress(q);
+ const vor=!q.req?'Keins – du kannst sofort loslegen.':q.req==='kap2'?'Alle drei Ätna-Prüfungen aus Kapitel 1':'Abschluss von „'+quest(q.req).name+'“';
+ const auf=q.aufgabe||`Sprich mit ${npc(q.npc).name.split(' – ')[0]} und beantworte ${q.fragen.length} Fragen. Du brauchst mindestens ${need(q)} richtige Antworten.`;
+ const knopf=st==='offen'?`<button type="button" data-act="start" data-id="${q.id}">▶ QUEST STARTEN</button>`
+  :`<button type="button" disabled>${st==='done'?(q.typ==='taeglich'?'Morgen wieder da':'✔ Abgeschlossen'):'🔒 Noch gesperrt'}</button>`;
+ return `<button type="button" class="secondary" data-act="zurueck">◀ ZURÜCK</button>
+  <h3 style="margin-top:12px">${q.name}</h3><dl>
+  <dt>Beschreibung</dt><dd>${q.text}</dd>
+  <dt>Lernziel</dt><dd>${q.ziel}</dd>
+  <dt>Schwierigkeit</dt><dd>${'★'.repeat(q.stars)+'☆'.repeat(3-q.stars)}</dd>
+  <dt>Belohnung</dt><dd>${reward(q)}</dd>
+  <dt>Benötigtes Wissen</dt><dd>${vor}</dd>
+  <dt>Aufgabe</dt><dd>${auf}</dd>
+  <dt>Fortschritt</dt><dd>${bar(c,m)}</dd></dl><p>${knopf}</p>`;
+}
+const TABS={
+ quests:()=>'<h3>HAUPTQUESTS · KAPITEL 1: VULKANE & ÄTNA</h3>'+haupt.filter(q=>q.kap===1).map(questCard).join('')
+  +'<h3>HAUPTQUESTS · KAPITEL 2: KATASTROPHEN DER ERDE – ERDBEBEN & TSUNAMIS</h3>'+haupt.filter(q=>q.kap===2).map(questCard).join('')
+  +'<h3>NEBENQUESTS</h3>'+neben.map(questCard).join('')
+  +'<h3>TÄGLICHE QUESTS</h3>'+QUESTS.filter(q=>q.typ==='taeglich').map(questCard).join(''),
+ karte:()=>'<p>Wähle einen Ort. Die Karte öffnet sich auch, wenn du auf eine Türmatte trittst.</p><div class="grid">'+Object.entries(ROOMS).map(([id,r])=>
+  `<div class="card ${roomFree(id)?'':'zu'}"><b>${r.icon} ${r.name}</b><br><small>${r.info}</small><br><br>${id===S.room?'📍 <b>Du bist hier</b>':roomFree(id)?`<button type="button" data-go="${id}">HINREISEN</button>`:'🔒 Bestehe zuerst alle drei Ätna-Prüfungen.'}</div>`).join('')+'</div>',
+ inventar:()=>{
+  const items=S.items.map(i=>`<div class="card">${ITEMS[i].icon} <b>${ITEMS[i].name}</b><br><small>${ITEMS[i].info}</small></div>`).join('');
+  const steine=ROCKS.map(r=>S.rocks.includes(r.id)?`<div class="card">🪨 <b>${r.name}</b><br><small>${r.info}</small></div>`:`<div class="card zu">🪨 <b>???</b><br><small>Noch nicht gefunden.</small></div>`).join('');
+  return '<h3>GEGENSTÄNDE</h3>'+(items?'<div class="grid">'+items+'</div>':'<p>Noch leer – schließe Quests ab, um Gegenstände zu bekommen.</p>')
+   +`<h3>GESTEINSPROBEN (${S.rocks.length}/${ROCKS.length})</h3><div class="grid">${steine}</div>`;
+ },
+ wissen:()=>'<p>Hier sammelst du alles, was du gelernt hast. Jede Hauptquest schaltet eine Wissenskarte frei.</p>'+haupt.map(q=>done(q.id)
+  ?`<div class="card">📘 <b>${q.name}</b><br>${q.merke}</div>`
+  :`<div class="card zu">🔒 <b>???</b><br><small>Schalte diese Karte mit „${q.name}“ frei.</small></div>`).join(''),
+ erfolge:()=>`<h3>ÜBERSICHT</h3><div class="card">Level ${lvl()} · ${S.xp} XP<br>Hauptquests: ${haupt.filter(q=>done(q.id)).length}/${haupt.length} · Nebenquests: ${neben.filter(q=>done(q.id)).length}/${neben.length}<br>Tägliche Quests gespielt: ${S.dailyCount}<br>Richtige Antworten: ${S.richtig}<br>Gesteinsproben: ${S.rocks.length}/${ROCKS.length}</div>`
+  +'<h3>TITEL</h3><div class="grid">'+TITEL.map(t=>`<div class="card ${t.ok()?'':'zu'}">${t.ok()?'👑':'🔒'} <b>${t.name}</b><br><small>${t.info}</small></div>`).join('')+'</div>'
+  +'<h3>ERFOLGE</h3><div class="grid">'+ERFOLGE.map(e=>`<div class="card ${e.ok()?'':'zu'}">${e.ok()?'🏆':'🔒'} <b>${e.name}</b><br><small>${e.info}</small></div>`).join('')+'</div>'
+  +'<h3>SPIELSTAND</h3><p><small>Dein Fortschritt wird automatisch auf diesem Gerät gespeichert.</small></p><button type="button" class="secondary" data-act="reset">Spielstand löschen</button>'
+};
+// Quest aus dem Menü starten: dorthin reisen und mit der passenden Figur sprechen
+function startFromMenu(id){
+ const q=quest(id);closeMenu();
+ if(q.typ==='taeglich')return startDaily(q);
+ if(q.npc){const n=npc(q.npc),room=ROOMS[n.room];travel(n.room);player.x=n.x;player.y=Math.min(room.maxY,n.y+60);return openDialog(n)}
+ if(q.id==='s_steine'){const r=ROCKS.find(r=>!S.rocks.includes(r.id));travel(r.room);return showToast('🪨 In diesem Raum liegt eine Gesteinsprobe. Lauf darüber!')}
+ if(q.id==='s_plaudern'){travel('stadt');return showToast('💬 Sprich mit Ina, Tom und Lia!')}
+ if(q.id==='s_tafeln'){const t=npc(TAFELN.find(id=>!S.read.includes(id)));travel(t.room);return showToast('ℹ️ Hier hängt eine Infotafel. Tippe sie an!')}
+ showToast('⭐ Beantworte in einer Quizrunde alle Fragen richtig!');
+}
+function travel(id){
+ if(!roomFree(id))return;
+ S.room=id;[player.x,player.y]=ROOMS[id].spawn;evacTarget=null;
+ checkProgress();
+}
+$('menu-tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;b.dataset.tab==='weiter'?closeMenu():showTab(b.dataset.tab)});
+$('menu-body').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b||b.disabled)return;
+ if(b.dataset.q){$('menu-body').innerHTML=questDetail(b.dataset.q);$('menu-body').scrollTop=0}
+ else if(b.dataset.act==='zurueck')showTab('quests');
+ else if(b.dataset.act==='start')startFromMenu(b.dataset.id);
+ else if(b.dataset.go){travel(b.dataset.go);closeMenu()}
+ else if(b.dataset.act==='reset'&&confirm('Wirklich den ganzen Spielstand löschen?')){noSave=true;try{localStorage.removeItem(KEY)}catch(e){}location.reload()}
+});
+$('menu-btn').addEventListener('click',()=>{if(!dialogOpen)openMenu('quests')});
+
+// ===== BEWEGEN =====
 function interact(){
- if(dialogOpen)return;
- let near=npcs.map(n=>({n,d:Math.hypot(n.x-player.x,n.y-player.y)})).sort((a,b)=>a.d-b.d)[0];
+ if(dialogOpen||menuOpen)return;
+ let near=npcsHere().map(n=>({n,d:Math.hypot(n.x-player.x,n.y-player.y)})).sort((a,b)=>a.d-b.d)[0];
  if(near&&near.d<78)openDialog(near.n);else showToast('Gehe näher an eine Person heran!');
 }
 function move(){
- if(dialogOpen)return;
+ const room=ROOMS[S.room];player.moving=false;
+ // Bei der Evakuierungsübung läuft die Figur von allein zum nächsten Punkt
+ if(evacTarget){
+  const dx=evacTarget[0]-player.x,dy=evacTarget[1]-player.y,d=Math.hypot(dx,dy);
+  if(d<3){[player.x,player.y]=evacTarget;evacTarget=null}else{player.x+=dx/d*3;player.y+=dy/d*3;player.moving=true;player.frame++}
+  return;
+ }
+ if(dialogOpen||menuOpen)return;
  let dx=0,dy=0;
  if(keys.ArrowLeft||keys.a||keys.A)dx--;
  if(keys.ArrowRight||keys.d||keys.D)dx++;
  if(keys.ArrowUp||keys.w||keys.W)dy--;
  if(keys.ArrowDown||keys.s||keys.S)dy++;
+ if(!dx&&!dy)return;
+ player.moving=true;player.frame++;
  // schräg laufen soll nicht schneller sein als gerade
  if(dx&&dy){dx*=.707;dy*=.707}
  const nx=Math.max(35,Math.min(W-35,player.x+dx*player.speed));
- const ny=Math.max(105,Math.min(H-40,player.y+dy*player.speed));
- // Die Figur kann nicht durch Tische laufen
- const blocked=[[35,405,225,70],[330,405,225,70],[35,535,225,70],[330,535,225,70],[35,690,225,70],[330,690,225,70],[225,225,150,60]];
- const hit=blocked.some(([x,y,w,h])=>nx+10>x&&nx-10<x+w&&ny+8>y&&ny-15<y+h);
+ const ny=Math.max(room.minY,Math.min(room.maxY,player.y+dy*player.speed));
+ // Die Figur kann nicht durch Tische und Häuser laufen
+ const hit=room.blocked.some(([x,y,w,h])=>nx+10>x&&nx-10<x+w&&ny+8>y&&ny-15<y+h);
  if(!hit){player.x=nx;player.y=ny}
+ // Türmatte: öffnet die Karte
+ const [tx,ty,tw,th]=room.door;
+ if(player.x>tx&&player.x<tx+tw&&player.y+20>ty&&player.y<ty+th){[player.x,player.y]=room.spawn;Object.keys(keys).forEach(k=>keys[k]=false);openMenu('karte')}
+ // Gesteinsproben einsammeln
+ ROCKS.forEach(r=>{
+  if(r.room===S.room&&!S.rocks.includes(r.id)&&Math.hypot(r.x-player.x,r.y-player.y)<30){
+   S.rocks.push(r.id);sfx('sammeln');showToast(`🪨 Gesteinsprobe gefunden: ${r.name}! ${r.info}`);checkProgress();
+  }
+ });
 }
 // Tastatur (für Computer)
 window.addEventListener('keydown',e=>{keys[e.key]=true;if(e.key.toLowerCase()==='e')interact();if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault()});
@@ -220,58 +749,84 @@ document.querySelectorAll('.dpad button[data-key]').forEach(btn=>{
  btn.addEventListener('pointerdown',e=>{e.preventDefault();keys[key]=true;btn.setPointerCapture(e.pointerId)});
  btn.addEventListener('pointerup',stop);btn.addEventListener('pointercancel',stop);btn.addEventListener('lostpointercapture',stop);
 });
-document.getElementById('touch-interact').addEventListener('click',interact);
-
+$('touch-interact').addEventListener('click',interact);
 // Direkt auf eine Person tippen öffnet das Gespräch
 canvas.addEventListener('click',e=>{
+ if(dialogOpen||menuOpen)return;
  const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;
- const n=npcs.find(n=>Math.hypot(n.x-x,n.y-y)<45);if(n)openDialog(n);
+ const n=npcsHere().find(n=>Math.hypot(n.x-x,n.y-y)<45);if(n)openDialog(n);
 });
 
+// ===== MUSIK UND TÖNE =====
 // Eigene Retro-Musik: Die Töne werden direkt im Browser erzeugt, es wird keine Datei geladen.
-// Die Musik startet erst, wenn man auf den Musik-Knopf tippt.
-let musicCtx=null, musicTimer=null, musicStep=0, musicOn=false;
-const melody=[659,784,880,784,659,587,659,784, 880,988,880,784,659,784,587,523,
-              659,784,880,1047,988,880,784,659, 587,659,784,880,784,659,587,523];
-const bass=[110,110,146.83,146.83,98,98,130.81,130.81];
+// Musik und Töne lassen sich getrennt an- und ausschalten.
+let actx=null,musicTimer=null,musicStep=0;
+function audio(){
+ const C=window.AudioContext||window.webkitAudioContext;
+ if(!actx&&C)actx=new C();
+ if(actx&&actx.state==='suspended')actx.resume();
+ return actx;
+}
+const MEL1=[659,784,880,784,659,587,659,784, 880,988,880,784,659,784,587,523,
+            659,784,880,1047,988,880,784,659, 587,659,784,880,784,659,587,523];
+const BASS1=[110,110,146.83,146.83,98,98,130.81,130.81];
+// Neue, ruhigere Melodie für die Forschungsstationen in Kapitel 2
+const MEL2=[440,523,659,523,440,523,659,784, 698,659,587,523,494,523,587,659,
+            440,523,659,880,784,659,587,523, 494,587,698,659,587,523,494,440];
+const BASS2=[110,110,87.31,87.31,98,98,82.41,82.41];
 function note(freq,duration,when,volume,type='square'){
-  if(!musicCtx)return;
-  const osc=musicCtx.createOscillator(),gain=musicCtx.createGain();
-  osc.type=type;osc.frequency.setValueAtTime(freq,when);
-  gain.gain.setValueAtTime(0.0001,when);
-  gain.gain.exponentialRampToValueAtTime(volume,when+0.012);
-  gain.gain.exponentialRampToValueAtTime(0.0001,when+duration);
-  osc.connect(gain);gain.connect(musicCtx.destination);
-  osc.start(when);osc.stop(when+duration+0.025);
+ if(!actx)return;
+ const osc=actx.createOscillator(),gain=actx.createGain();
+ osc.type=type;osc.frequency.setValueAtTime(freq,when);
+ gain.gain.setValueAtTime(0.0001,when);
+ gain.gain.exponentialRampToValueAtTime(volume,when+0.012);
+ gain.gain.exponentialRampToValueAtTime(0.0001,when+duration);
+ osc.connect(gain);gain.connect(actx.destination);
+ osc.start(when);osc.stop(when+duration+0.025);
 }
 function musicTick(){
-  if(!musicOn||!musicCtx)return;
-  const now=musicCtx.currentTime+0.015;
-  const s=musicStep%32;
-  note(melody[s],0.13,now,0.045,'square');
-  if(s%4===0)note(bass[Math.floor(s/4)%8],0.28,now,0.055,'triangle');
-  if(s%8===4)note(melody[s]*2,0.055,now,0.018,'square');
-  musicStep++;
+ if(!S.musicOn||!actx)return;
+ const lab=['zentrum','labor','tsunami'].includes(S.room),mel=lab?MEL2:MEL1,bass=lab?BASS2:BASS1;
+ const now=actx.currentTime+0.015,s=musicStep%32;
+ note(mel[s],0.13,now,0.045,'square');
+ if(s%4===0)note(bass[Math.floor(s/4)%8],0.28,now,0.055,'triangle');
+ if(s%8===4)note(mel[s]*2,0.055,now,0.018,'square');
+ musicStep++;
 }
-async function toggleMusic(){
-  const button=document.getElementById('music-toggle');
-  if(!musicOn){
-    const AudioContextClass=window.AudioContext||window.webkitAudioContext;
-    if(!AudioContextClass){showToast('Audio wird von diesem Browser nicht unterstützt.');return;}
-    musicCtx=musicCtx||new AudioContextClass();
-    if(musicCtx.state==='suspended')await musicCtx.resume();
-    musicOn=true;musicStep=0;musicTick();musicTimer=setInterval(musicTick,165);
-    button.textContent='♫ MUSIK: AN';button.setAttribute('aria-pressed','true');
-  }else{
-    musicOn=false;if(musicTimer){clearInterval(musicTimer);musicTimer=null;}
-    if(musicCtx){await musicCtx.suspend();}
-    button.textContent='♫ MUSIK: AUS';button.setAttribute('aria-pressed','false');
-  }
+function startMusic(){if(audio()&&!musicTimer){musicStep=0;musicTick();musicTimer=setInterval(musicTick,165)}}
+function stopMusic(){clearInterval(musicTimer);musicTimer=null}
+// Soundeffekte: [Tonhöhe, Dauer, Startzeit, Klangart]
+const SFX={
+ klick:[[880,.04,0]],
+ richtig:[[784,.08,0],[1047,.16,.08]],
+ falsch:[[220,.15,0,'sawtooth'],[165,.25,.13,'sawtooth']],
+ quest:[[523,.1,0],[659,.1,.1],[784,.1,.2],[1047,.3,.3]],
+ sammeln:[[1319,.06,0],[1760,.12,.06]]
+};
+function sfx(name){
+ if(!S.soundOn||!audio())return;
+ const t=actx.currentTime+0.01;
+ SFX[name].forEach(([f,d,o,typ])=>note(f,d,t+o,0.05,typ||'square'));
 }
-document.getElementById('music-toggle').addEventListener('click',toggleMusic);
+function updateSoundButtons(){
+ const m=$('music-toggle'),s=$('sound-toggle');
+ m.textContent=S.musicOn?'♫ MUSIK: AN':'♫ MUSIK: AUS';m.setAttribute('aria-pressed',S.musicOn);
+ s.textContent=S.soundOn?'🔊 TÖNE: AN':'🔇 TÖNE: AUS';s.setAttribute('aria-pressed',S.soundOn);
+}
+$('music-toggle').addEventListener('click',()=>{S.musicOn=!S.musicOn;S.musicOn?startMusic():stopMusic();updateSoundButtons();save()});
+$('sound-toggle').addEventListener('click',()=>{S.soundOn=!S.soundOn;updateSoundButtons();save()});
+// Klick-Ton für Menü- und Dialogknöpfe (nicht für Antworten und das Steuerkreuz)
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.classList.contains('antwort')&&!b.closest('.dpad'))sfx('klick')});
+// iPads erlauben Ton erst nach dem ersten Tippen. War die Musik an, startet sie dann wieder.
+['touchend','click'].forEach(ev=>document.addEventListener(ev,()=>{audio();if(S.musicOn)startMusic()}));
 
+// ===== START =====
+if(!ROOMS[S.room]||!roomFree(S.room))S.room='klasse';
+[player.x,player.y]=Number.isFinite(S.x)&&Number.isFinite(S.y)?[S.x,S.y]:ROOMS[S.room].spawn;
+updateSoundButtons();checkProgress();
+setInterval(save,3000); // Position regelmäßig speichern
 function loop(){move();render();requestAnimationFrame(loop)}
-updateStats();loop();
+loop();
 })();
 </script>
 </body>
