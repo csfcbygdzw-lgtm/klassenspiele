@@ -1,17 +1,32 @@
 <!doctype html>
-<html lang="de">
-<head>
-  <meta charset="utf-8">
-  <meta name="robots" content="noindex">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Gruppe 3 – Klassenspiele</title>
-  <link rel="stylesheet" href="../gemeinsam/stil.css">
+<html lang="de"><head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>MX Learn</title>
+<style>
+:root{--bg:#101827;--panel:#19263a;--accent:#ffcf33;--green:#48e08a;--text:#f5f7fb}*{box-sizing:border-box}body{margin:0;background:linear-gradient(#0c1422,#1e3043);color:var(--text);font-family:system-ui,Arial,sans-serif;touch-action:manipulation}header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:#0a111d;position:sticky;top:0;z-index:3}h1{margin:0;color:var(--accent);font-size:clamp(24px,6vw,38px)}button,select,input{font:inherit}button{border:0;border-radius:12px;padding:10px 14px;min-height:44px;background:#2c4059;color:#fff;font-weight:700;cursor:pointer}button:active{transform:scale(.96)}button:disabled{opacity:.5}button.primary{background:var(--accent);color:#151515}.coins{font-weight:800;color:var(--accent);font-size:18px}.tabs{display:flex;gap:7px;overflow:auto;padding:10px;background:#101a2a}.tabs button.active{background:var(--accent);color:#111}.page{display:none;max-width:1000px;margin:auto;padding:14px}.page.active{display:block}.panel{background:rgba(25,38,58,.96);border-radius:18px;padding:14px;margin-bottom:14px;box-shadow:0 5px 18px #0004}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}.card{background:#22344d;border-radius:14px;padding:12px}.card h3{margin:4px 0}.card button{margin:3px 0}.muted{color:#b8c5d8}#gameCanvas{width:100%;height:auto;aspect-ratio:900/430;max-height:62vh;display:block;background:#87d3f5;border-radius:16px;border:3px solid #2a3e56}
+/* Fahr-Knöpfe: kein Markieren, kein Lupen-Menü beim langen Drücken auf dem iPad */
+.controls{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.controls button{min-height:56px;background:#334d6b}.controls button.held{background:var(--accent);color:#111}
+.question{font-size:20px;text-align:center;padding:15px}.answers{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.answers button{background:#365878;min-height:56px}.answers button.ok{background:#2e9e5e}.answers button.bad{background:#b83a3a}.feedback{margin:12px 0;padding:12px;border-radius:12px;background:#22344d}.tag{display:inline-block;border-radius:99px;padding:4px 9px;background:#334b65;font-size:13px;margin:2px}.color{width:50px;height:44px;padding:2px;border:0;vertical-align:middle}.small{font-size:13px}
+#toast{position:fixed;left:50%;top:80px;transform:translateX(-50%);background:#0a111d;border:2px solid var(--accent);padding:10px 18px;border-radius:12px;font-weight:700;z-index:9;opacity:0;transition:opacity .3s;pointer-events:none;text-align:center}#toast.show{opacity:1}
+@media(max-width:500px){.page{padding:8px}.controls button{padding:8px 3px;font-size:13px}}
+</style>
 </head>
 <body>
-  <main class="platzhalter">
-    <div class="symbol">🐉</div>
-    <h1>Gruppe 3</h1>
-    <p>Hier entsteht bald unser Spiel. Schau später wieder vorbei!</p>
-  </main>
-</body>
-</html>
+<header><h1>MX Learn</h1><div class="coins">🪙 <span id="coins">50</span></div></header>
+<nav class="tabs"><button data-page="home" class="active">Fahren</button><button data-page="garage">Garage</button><button data-page="shop">Shop</button><button data-page="quiz">Jackpot</button></nav>
+<main>
+<section id="home" class="page active"><div class="panel"><h2>Deine Strecke</h2><canvas id="gameCanvas" width="900" height="430"></canvas>
+<div class="controls"><button id="left">◀ Neigen</button><button id="brake">⏪ Bremse</button><button id="gas">⏩ Gas</button><button id="right">Neigen ▶</button></div>
+<div class="controls"><button id="trick">🤸 Trick (-5 🪙)</button><button id="boost">⚡ Boost (-10 🪙)</button><button id="jump">⬆ Springen</button><button id="reset">↻ Neustart</button></div>
+<p class="muted small">Halte Gas gedrückt und fahre über Hügel und Rampen bis zur Zielflagge. Lande gerade, sonst stürzt du! Ein Trick in der Luft bringt +12 🪙, wenn du sicher landest. Mehr Münzen gibt es im Jackpot.</p></div>
+<div class="panel"><h2>Aktuelles Fahrzeug</h2><div id="currentVehicle"></div></div></section>
+<section id="garage" class="page"><div class="panel"><h2>Garage &amp; Customizing</h2><p class="muted">Wähle für jedes gekaufte Fahrzeug deine Farben. Das Anpassen ist kostenlos.</p><div id="garageList" class="grid"></div></div><div class="panel"><h2>Verbesserungen</h2><div id="tuning"></div></div></section>
+<section id="shop" class="page"><div class="panel"><h2>Fahrzeug-Shop</h2><p>Schalte dich vom Fahrrad bis zum Motocrossbike hoch.</p><div id="shopList" class="grid"></div></div></section>
+<section id="quiz" class="page"><div class="panel"><h2>Jackpot: 3 Winkelaufgaben</h2><p>Für jede richtige Antwort erhältst du <b>10 Münzen</b>. Nach drei Aufgaben startet ein neuer Jackpot.</p><div id="quizBox"></div></div></section>
+</main>
+<div id="toast"></div>
+<script src="fragen.js"></script>
+<script src="spiel.js"></script>
+</body></html>
