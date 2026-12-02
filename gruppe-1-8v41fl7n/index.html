@@ -1,17 +1,278 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="de">
 <head>
-  <meta charset="utf-8">
-  <meta name="robots" content="noindex">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Gruppe 1 – Klassenspiele</title>
-  <link rel="stylesheet" href="../gemeinsam/stil.css">
+<meta charset="UTF-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ETNA QUEST – Geographie-Abenteuer</title>
+<style>
+:root{--ink:#17202b;--cream:#f4e8c8;--gold:#e9b957;--red:#c9573e;--green:#527c5b;--blue:#314d67}
+*{box-sizing:border-box}
+body{margin:0;background:#171d27;color:var(--cream);font-family:"Courier New",monospace;min-height:100vh;display:grid;place-items:center;padding:18px}
+#shell{width:min(700px,100%);border:4px solid #d5bd85;background:#26313b;box-shadow:0 0 0 5px #111720,0 18px 60px #0009;padding:12px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 4px 12px;flex-wrap:wrap}
+h1{font-size:clamp(20px,3vw,30px);margin:0;color:#f2c66d;letter-spacing:2px;text-shadow:2px 2px #713f32}
+.music-toggle{background:#345247;color:#f4e8c8;border:2px solid #e8cf93;padding:7px 10px;font: bold 12px "Courier New",monospace;box-shadow:3px 3px #0007}
+.music-toggle[aria-pressed="true"]{background:#8b493b;color:#fff0c8}
+#stats{display:flex;gap:10px;flex-wrap:wrap;font-size:13px}
+.pill{background:#121a23;border:2px solid #718071;padding:7px 10px}
+#game-wrap{position:relative;background:#111;line-height:0;border:4px solid #111720}
+/* Das Bild behält seine Form (hochkant) und wird nur so groß, dass alles auf den Bildschirm passt */
+canvas{display:block;margin:0 auto;width:auto;height:auto;max-width:100%;max-height:calc(100vh - 330px);min-height:260px;image-rendering:pixelated;image-rendering:crisp-edges}
+#touch-controls{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:12px;background:#202b35;border-top:3px solid #d5bd85;user-select:none;-webkit-user-select:none;touch-action:none}
+.dpad{display:grid;grid-template-columns:52px 52px 52px;grid-template-rows:52px 52px 52px;gap:4px}
+.dpad button,.interact-touch{font-size:20px;min-width:0;padding:4px;touch-action:none;user-select:none;-webkit-user-select:none}
+.dpad .up{grid-column:2;grid-row:1}.dpad .left{grid-column:1;grid-row:2}.dpad .right{grid-column:3;grid-row:2}.dpad .down{grid-column:2;grid-row:3}
+.interact-touch{min-width:112px;min-height:76px;font-size:15px}
+#hint{padding:10px 12px;background:#17212b;color:#d9d2b7;font-size:13px;line-height:1.5;border-top:3px solid #d5bd85}
+#dialog{display:none;position:absolute;left:5%;right:5%;bottom:4%;max-height:90%;overflow-y:auto;background:#17212b;border:4px solid #e8cf93;box-shadow:5px 5px #0009;padding:16px;line-height:1.45;z-index:3}
+#dialog h2{margin:0 0 8px;color:#f2c66d;font-size:18px}
+#dialog p{margin:0 0 12px;font-size:15px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+/* Alle Knöpfe mindestens 44 px groß, damit man sie gut mit dem Finger trifft */
+button{min-height:44px;min-width:44px;touch-action:manipulation;font: bold 13px "Courier New",monospace;background:#e8c36e;color:#17202b;border:3px solid #fff0c8;padding:9px 12px;cursor:pointer;box-shadow:3px 3px #0007}
+button:active{background:#f4d994;transform:translateY(1px)}
+button.secondary{background:#a9c2a0}
+button:focus-visible{outline:3px solid white;outline-offset:3px}
+#toast{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:#17212b;border:3px solid #e8cf93;padding:8px 12px;font-size:13px;line-height:1.4;display:none;z-index:2;white-space:nowrap}
+footer{padding:10px 4px 0;color:#b9c3c0;font-size:11px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+@media(max-width:650px){body{padding:5px}#shell{padding:6px;border-width:2px}#hint{font-size:11px}#dialog{padding:10px}#dialog p{font-size:13px}}
+</style>
 </head>
 <body>
-  <main class="platzhalter">
-    <div class="symbol">🚀</div>
-    <h1>Gruppe 1</h1>
-    <p>Hier entsteht bald unser Spiel. Schau später wieder vorbei!</p>
-  </main>
+<div id="shell">
+<header>
+  <h1>★ ETNA QUEST ★</h1>
+  <button id="music-toggle" class="music-toggle" type="button" aria-pressed="false">♫ MUSIK: AUS</button>
+  <div id="stats">
+    <span class="pill">PUNKTE: <b id="score">0</b></span>
+    <span class="pill">LEVEL: <b id="level">1</b></span>
+    <span class="pill">PRÜFUNGEN: <b id="done">0/3</b></span>
+  </div>
+</header>
+<div id="game-wrap">
+  <canvas id="game" width="600" height="900" aria-label="Pixel-Art-Klassenzimmer. Bewege die Spielfigur mit den Pfeilknöpfen und tippe auf SPRECHEN oder direkt auf eine Person."></canvas>
+  <div id="toast"></div>
+  <section id="dialog" aria-live="polite">
+    <h2 id="dialog-title">Figur</h2><p id="dialog-text"></p><div class="actions" id="dialog-actions"></div>
+  </section>
+</div>
+<!-- Steuerkreuz und Sprechen-Knopf für den Touchscreen -->
+<div id="touch-controls">
+  <div class="dpad">
+    <button class="up" type="button" data-key="ArrowUp" aria-label="Nach oben">▲</button>
+    <button class="left" type="button" data-key="ArrowLeft" aria-label="Nach links">◀</button>
+    <button class="right" type="button" data-key="ArrowRight" aria-label="Nach rechts">▶</button>
+    <button class="down" type="button" data-key="ArrowDown" aria-label="Nach unten">▼</button>
+  </div>
+  <button id="touch-interact" class="interact-touch" type="button">SPRECHEN</button>
+</div>
+<div id="hint"><b>STEUERUNG:</b> Pfeilknöpfe = bewegen · SPRECHEN = Person ansprechen · oder direkt auf eine Person tippen. <b>ZIEL:</b> Sprich mit allen Figuren und bestehe die drei Ätna-Prüfungen.</div>
+<footer><span>ETNA QUEST – Geographie-Abenteuer</span><span>Für iPad &amp; Computer</span></footer>
+</div>
+<!-- Die Quizfragen stehen in einer eigenen Datei -->
+<script src="fragen.js"></script>
+<script>
+(() => {
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const W=canvas.width,H=canvas.height,T=32;
+const player={x:300,y:790,w:22,h:26,speed:3.1,dir:0};
+const keys={};
+let score=0,completed=new Set(),active=null,dialogOpen=false;
+// Die Figuren im Klassenzimmer. Ihre Fragen kommen aus fragen.js (FRAGEN.mia usw.)
+const npcs=[
+ {id:'mia',name:'MIA – FORSCHERIN',x:145,y:315,color:'#db8c9a',hair:'#51352d',exam:0,
+  intro:'Hey! Ich beschäftige mich mit Vulkanen. Der Ätna liegt auf Sizilien in Italien. Willst du etwas über seine Vulkanarten lernen?',
+  questions:FRAGEN.mia},
+ {id:'leo',name:'LEO – GEO-FAN',x:455,y:315,color:'#77a9c4',hair:'#302c35',exam:1,
+  intro:'Der Ätna ist ein Schichtvulkan. Er besteht aus vielen Ablagerungen von Lava und Lockermaterial. Starte meine Prüfung?',
+  questions:FRAGEN.leo},
+ {id:'prof',name:'PROFESSOR – ÄTNA-EXPERTE',x:300,y:180,color:'#d6b66e',hair:'#ece2c8',exam:2,
+  intro:'Willkommen zur Expertenprüfung! Hier geht es um den Ätna, seine Lage und seine Auswirkungen. Bist du bereit?',
+  questions:FRAGEN.prof},
+ {id:'niko',name:'NIKO – KLASSENKAMERAD',x:145,y:610,color:'#9bb77c',hair:'#48392d',exam:-1,
+  intro:'Kleiner Tipp: Sprich zuerst mit Mia, dann mit Leo und zum Schluss mit dem Professor. So lernst du die Grundlagen vor der Expertenprüfung. Viel Erfolg!'}
+];
+function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h)}
+function text(t,x,y,size=14,color='#f5e8c8'){ctx.font=`bold ${size}px Courier New`;ctx.fillStyle=color;ctx.fillText(t,x,y)}
+function drawRoom(){
+ // Klassenzimmer hochkant: gefliester Boden und obere Wand
+ rect(0,0,W,H,'#b99b6d');
+ for(let y=0;y<H;y+=T)for(let x=0;x<W;x+=T){rect(x+1,y+1,30,30,((x/T+y/T)%2?'#c9ad7e':'#c2a475'))}
+ rect(0,0,W,105,'#6c4c3b');rect(0,96,W,12,'#e1c48b');
+ // Tafel
+ rect(85,18,430,65,'#263d37');rect(94,26,412,48,'#345247');
+ text('GEOGRAPHIE',205,47,19,'#e8e4c9');text('VULKANE & ÄTNA',175,68,16,'#f2c66d');
+ // Fenster links und rechts
+ for(let x of [18,465]){rect(x,125,105,82,'#315a70');rect(x+7,132,91,68,'#91bdc0');rect(x+50,132,5,68,'#315a70')}
+ // Lehrerpult
+ rect(225,225,150,42,'#795239');rect(233,232,134,9,'#a8784f');rect(237,267,8,18,'#513a2b');rect(355,267,8,18,'#513a2b');
+ // Schülertische in zwei Spalten
+ for(let [x,y] of [[35,405],[330,405],[35,535],[330,535],[35,690],[330,690]]){
+  rect(x,y,225,55,'#805638');rect(x+7,y+6,211,10,'#a8784f');rect(x+17,y+55,8,15,'#503b2b');rect(x+200,y+55,8,15,'#503b2b');
+  rect(x+88,y+16,48,22,'#d7c99f');
+ }
+ // Regal und Pflanze
+ rect(485,225,92,112,'#68452f');for(let i=0;i<4;i++){rect(490,235+i*23,82,5,'#c89b5d');rect(497+i*17,210,12,22,['#b85c4c','#668b72','#557a9b','#d3ad55'][i]);}
+ rect(25,145,35,48,'#557b4d');rect(17,184,52,15,'#855a3d');
+ // Lernposter
+ rect(30,225,125,90,'#e9dfbf');text('VULKANE',43,247,13,'#5b4431');text('Schild',43,270,12,'#527c5b');text('Schicht',43,291,12,'#c9573e');
+ rect(195,835,210,35,'#8e5140');rect(203,842,194,21,'#b97855');
+}
+function drawNPC(n){
+ const x=n.x,y=n.y;
+ // Schatten
+ rect(x-12,y+20,27,6,'#80694f');
+ // Beine
+ rect(x-8,y+12,7,15,'#35445a');rect(x+2,y+12,7,15,'#35445a');
+ // Körper
+ rect(x-13,y-8,27,24,n.color);rect(x-10,y-5,21,6,'#f1d8b1');
+ // Kopf
+ rect(x-10,y-27,21,21,'#d9a77f');rect(x-11,y-31,23,8,n.hair);rect(x-10,y-23,5,4,n.hair);
+ rect(x-5,y-17,3,3,'#302b2a');rect(x+4,y-17,3,3,'#302b2a');
+ // Ausrufezeichen über dem Kopf
+ rect(x-5,y-47,12,12,'#f1c96e');text('!',x-2,y-37,12,'#202a30');
+ // Namensschild
+ rect(x-63,y+31,126,17,'#24313b');text(n.name.split(' – ')[0],x-52,y+43,10,'#f5e8c8');
+}
+function drawPlayer(){
+ let x=player.x,y=player.y;
+ rect(x-12,y+19,26,6,'#80694f');rect(x-8,y+10,7,16,'#273b56');rect(x+2,y+10,7,16,'#273b56');
+ rect(x-13,y-8,27,23,'#557da0');rect(x-9,y-27,21,20,'#d9a77f');rect(x-11,y-31,24,8,'#47342d');
+ rect(x-5,y-18,3,3,'#292929');rect(x+4,y-18,3,3,'#292929');
+}
+function render(){
+ drawRoom();
+ npcs.forEach(drawNPC);
+ drawPlayer();
+ // Hinweis, wenn man nah genug an einer Person steht
+ const near=npcs.find(n=>Math.hypot(n.x-player.x,n.y-player.y)<72);
+ if(near&&!dialogOpen){rect(player.x-65,player.y+42,130,21,'#17212b');text('SPRECHEN!',player.x-45,player.y+57,11,'#f4d17e')}
+}
+function updateStats(){
+ document.getElementById('score').textContent=score;
+ document.getElementById('done').textContent=completed.size+'/3';
+ document.getElementById('level').textContent=completed.size===3?'4':String(completed.size+1);
+}
+function showToast(msg){let t=document.getElementById('toast');t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',1900)}
+function openDialog(n){
+ active=n;dialogOpen=true;document.getElementById('dialog').style.display='block';
+ document.getElementById('dialog-title').textContent=n.name;
+ document.getElementById('dialog-text').textContent=n.intro;
+ const a=document.getElementById('dialog-actions');a.innerHTML='';
+ if(n.exam>=0){
+  if(completed.has(n.id)){addButton(a,'Prüfung bestanden ✓',()=>{document.getElementById('dialog-text').textContent='Du hast diese Prüfung bereits bestanden. Weiter so!';});}
+  else addButton(a,'Quiz starten',()=>startQuiz(n,0,0));
+ }
+ addButton(a,'Schließen',closeDialog,'secondary');
+}
+function addButton(parent,label,fn,cls=''){let b=document.createElement('button');b.type='button';b.textContent=label;if(cls)b.className=cls;b.onclick=fn;parent.appendChild(b)}
+function closeDialog(){dialogOpen=false;document.getElementById('dialog').style.display='none';active=null}
+function startQuiz(n,index,correct){
+ const q=n.questions[index],a=document.getElementById('dialog-actions');
+ document.getElementById('dialog-title').textContent=n.name+' · FRAGE '+(index+1)+'/'+n.questions.length;
+ document.getElementById('dialog-text').textContent=q.q;a.innerHTML='';
+ q.a.forEach((answer,i)=>addButton(a, String.fromCharCode(65+i)+') '+answer,()=>{
+  const ok=i===q.c;
+  if(ok){score+=10;correct++;} updateStats();
+  document.getElementById('dialog-text').textContent=(ok?'RICHTIG! +10 PUNKTE. ':'LEIDER NICHT. ')+q.why;
+  a.innerHTML='';
+  addButton(a,index<n.questions.length-1?'Nächste Frage':'Ergebnis anzeigen',()=>{
+   if(index<n.questions.length-1)startQuiz(n,index+1,correct);
+   else finishQuiz(n,correct);
+  });
+ }));
+}
+function finishQuiz(n,correct){
+ completed.add(n.id);updateStats();
+ document.getElementById('dialog-title').textContent='PRÜFUNG ABGESCHLOSSEN';
+ document.getElementById('dialog-text').textContent=`Du hast ${correct} von ${n.questions.length} Fragen richtig beantwortet und ${correct*10} Punkte gesammelt. ${completed.size===3?'Alle Prüfungen bestanden! Du bist ÄTNA-EXPERTE!':'Sprich mit den anderen Figuren für die nächsten Prüfungen.'}`;
+ const a=document.getElementById('dialog-actions');a.innerHTML='';addButton(a,'Weiter',closeDialog);
+}
+function interact(){
+ if(dialogOpen)return;
+ let near=npcs.map(n=>({n,d:Math.hypot(n.x-player.x,n.y-player.y)})).sort((a,b)=>a.d-b.d)[0];
+ if(near&&near.d<78)openDialog(near.n);else showToast('Gehe näher an eine Person heran!');
+}
+function move(){
+ if(dialogOpen)return;
+ let dx=0,dy=0;
+ if(keys.ArrowLeft||keys.a||keys.A)dx--;
+ if(keys.ArrowRight||keys.d||keys.D)dx++;
+ if(keys.ArrowUp||keys.w||keys.W)dy--;
+ if(keys.ArrowDown||keys.s||keys.S)dy++;
+ // schräg laufen soll nicht schneller sein als gerade
+ if(dx&&dy){dx*=.707;dy*=.707}
+ const nx=Math.max(35,Math.min(W-35,player.x+dx*player.speed));
+ const ny=Math.max(105,Math.min(H-40,player.y+dy*player.speed));
+ // Die Figur kann nicht durch Tische laufen
+ const blocked=[[35,405,225,70],[330,405,225,70],[35,535,225,70],[330,535,225,70],[35,690,225,70],[330,690,225,70],[225,225,150,60]];
+ const hit=blocked.some(([x,y,w,h])=>nx+10>x&&nx-10<x+w&&ny+8>y&&ny-15<y+h);
+ if(!hit){player.x=nx;player.y=ny}
+}
+// Tastatur (für Computer)
+window.addEventListener('keydown',e=>{keys[e.key]=true;if(e.key.toLowerCase()==='e')interact();if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault()});
+window.addEventListener('keyup',e=>keys[e.key]=false);
+// Pfeilknöpfe: solange der Finger drauf ist, läuft die Figur
+document.querySelectorAll('.dpad button[data-key]').forEach(btn=>{
+ const key=btn.dataset.key;
+ const stop=()=>{keys[key]=false};
+ btn.addEventListener('pointerdown',e=>{e.preventDefault();keys[key]=true;btn.setPointerCapture(e.pointerId)});
+ btn.addEventListener('pointerup',stop);btn.addEventListener('pointercancel',stop);btn.addEventListener('lostpointercapture',stop);
+});
+document.getElementById('touch-interact').addEventListener('click',interact);
+
+// Direkt auf eine Person tippen öffnet das Gespräch
+canvas.addEventListener('click',e=>{
+ const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;
+ const n=npcs.find(n=>Math.hypot(n.x-x,n.y-y)<45);if(n)openDialog(n);
+});
+
+// Eigene Retro-Musik: Die Töne werden direkt im Browser erzeugt, es wird keine Datei geladen.
+// Die Musik startet erst, wenn man auf den Musik-Knopf tippt.
+let musicCtx=null, musicTimer=null, musicStep=0, musicOn=false;
+const melody=[659,784,880,784,659,587,659,784, 880,988,880,784,659,784,587,523,
+              659,784,880,1047,988,880,784,659, 587,659,784,880,784,659,587,523];
+const bass=[110,110,146.83,146.83,98,98,130.81,130.81];
+function note(freq,duration,when,volume,type='square'){
+  if(!musicCtx)return;
+  const osc=musicCtx.createOscillator(),gain=musicCtx.createGain();
+  osc.type=type;osc.frequency.setValueAtTime(freq,when);
+  gain.gain.setValueAtTime(0.0001,when);
+  gain.gain.exponentialRampToValueAtTime(volume,when+0.012);
+  gain.gain.exponentialRampToValueAtTime(0.0001,when+duration);
+  osc.connect(gain);gain.connect(musicCtx.destination);
+  osc.start(when);osc.stop(when+duration+0.025);
+}
+function musicTick(){
+  if(!musicOn||!musicCtx)return;
+  const now=musicCtx.currentTime+0.015;
+  const s=musicStep%32;
+  note(melody[s],0.13,now,0.045,'square');
+  if(s%4===0)note(bass[Math.floor(s/4)%8],0.28,now,0.055,'triangle');
+  if(s%8===4)note(melody[s]*2,0.055,now,0.018,'square');
+  musicStep++;
+}
+async function toggleMusic(){
+  const button=document.getElementById('music-toggle');
+  if(!musicOn){
+    const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+    if(!AudioContextClass){showToast('Audio wird von diesem Browser nicht unterstützt.');return;}
+    musicCtx=musicCtx||new AudioContextClass();
+    if(musicCtx.state==='suspended')await musicCtx.resume();
+    musicOn=true;musicStep=0;musicTick();musicTimer=setInterval(musicTick,165);
+    button.textContent='♫ MUSIK: AN';button.setAttribute('aria-pressed','true');
+  }else{
+    musicOn=false;if(musicTimer){clearInterval(musicTimer);musicTimer=null;}
+    if(musicCtx){await musicCtx.suspend();}
+    button.textContent='♫ MUSIK: AUS';button.setAttribute('aria-pressed','false');
+  }
+}
+document.getElementById('music-toggle').addEventListener('click',toggleMusic);
+
+function loop(){move();render();requestAnimationFrame(loop)}
+updateStats();loop();
+})();
+</script>
 </body>
 </html>
