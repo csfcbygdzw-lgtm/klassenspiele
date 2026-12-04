@@ -1,17 +1,228 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="de">
 <head>
-  <meta charset="utf-8">
-  <meta name="robots" content="noindex">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Gruppe 5 – Klassenspiele</title>
-  <link rel="stylesheet" href="../gemeinsam/stil.css">
+<meta charset="UTF-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>BalladenCraft – Version 33</title>
+<style>
+  * { box-sizing: border-box; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; touch-action:manipulation; }
+  html, body { margin:0; width:100%; height:100%; overflow:hidden; background:#17251b; font-family:Arial, sans-serif; color:white; }
+  #app { width:100%; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:8px; }
+  /* Spielfeld so groß wie möglich, aber nie höher als der Bildschirm (quer und hochkant) */
+  #top, #gameWrap, #controls, #hint { width:min(100%, 960px, calc((100vh - 150px) * 16 / 9)); width:min(100%, 960px, calc((100dvh - 150px) * 16 / 9)); }
+  #top { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:5px 8px; font-weight:bold; flex-wrap:wrap; }
+  #gameWrap { position:relative; aspect-ratio:16/9; background:#6ebc5c; border:3px solid #263d2b; border-radius:8px; overflow:hidden; }
+  canvas { width:100%; height:100%; display:block; image-rendering:pixelated; }
+  #question { position:absolute; inset:8% 10%; background:rgba(20,29,39,.96); border:3px solid #f4d35e; border-radius:12px; padding:16px; display:none; text-align:center; overflow:auto; }
+  #question h2 { margin:0 0 12px; font-size:clamp(16px,2.4vw,25px); }
+  #answers { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  #answers button, #start button { border:0; border-radius:8px; padding:10px; min-height:48px; font-size:clamp(13px,1.8vw,17px); font-weight:bold; background:#e9c46a; color:#222; }
+  #answers button:disabled { opacity:.6; }
+  #answers .weiter { grid-column:1 / -1; background:#8fd18b; opacity:1; }
+  #feedback { min-height:22px; margin-top:10px; font-weight:bold; }
+  #start { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; background:rgba(12,25,17,.88); text-align:center; padding:20px; }
+  #start h1 { font-size:clamp(24px,5vw,44px); margin:0; color:#f4d35e; }
+  #start p { max-width:560px; line-height:1.4; margin:0; }
+  #start button { padding:12px 24px; }
+  #controls { display:flex; justify-content:space-between; align-items:center; padding-top:7px; gap:10px; touch-action:none; }
+  .pad { display:grid; grid-template-columns:repeat(3,52px); grid-template-rows:repeat(2,48px); gap:4px; }
+  .actions { display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end; }
+  .ctrl { border:1px solid #d5d5d5; border-radius:9px; background:#344b3b; color:white; font-weight:bold; min-width:48px; min-height:48px; font-size:18px; touch-action:none; }
+  .actions .ctrl { min-width:96px; min-height:52px; font-size:13px; }
+  .ctrl:active, .ctrl.an { background:#e9c46a; color:#222; }
+  #hint { font-size:11px; opacity:.8; text-align:center; padding-top:4px; }
+  /* Wenig Platz in der Höhe: alles etwas kleiner, aber Knöpfe bleiben mindestens 44 px groß */
+  @media (max-height:500px) {
+    #app{padding:2px} #top{padding:1px 5px;font-size:12px} #controls{padding-top:2px} #hint{display:none}
+    .pad{grid-template-columns:repeat(3,44px);grid-template-rows:repeat(2,44px)} .ctrl{min-width:44px;min-height:44px}
+    .actions .ctrl{min-width:80px;min-height:44px}
+    #top, #gameWrap, #controls { width:min(100%, 960px, calc((100vh - 110px) * 16 / 9)); width:min(100%, 960px, calc((100dvh - 110px) * 16 / 9)); }
+  }
+</style>
 </head>
 <body>
-  <main class="platzhalter">
-    <div class="symbol">🎯</div>
-    <h1>Gruppe 5</h1>
-    <p>Hier entsteht bald unser Spiel. Schau später wieder vorbei!</p>
-  </main>
+<div id="app">
+  <div id="top">
+    <span>⚔️ BalladenCraft – Version 33</span>
+    <span id="world">Welt: Wiesendorf</span>
+    <span id="stats">❤️❤️❤️　IQ: 0　Level: 1</span>
+  </div>
+  <div id="gameWrap">
+    <canvas id="game" width="960" height="540" aria-label="BalladenCraft Spielfeld"></canvas>
+    <div id="question">
+      <h2 id="questionText"></h2>
+      <div id="answers"></div>
+      <div id="feedback"></div>
+    </div>
+    <div id="start">
+      <h1>BalladenCraft</h1>
+      <p>Besiege die Monster, beschütze die Dorfbewohner und löse die Balladen-Rätsel. Schalte das Tor frei und erreiche die nächste Welt!</p>
+      <button id="startBtn">SPIEL STARTEN</button>
+      <small>Am iPad mit den Knöpfen unten spielen. Mit Tastatur: WASD/Pfeiltasten, Leertaste = springen, E = ansprechen, F = schlagen, 1–4 = Antwort wählen, Enter = weiter.</small>
+    </div>
+  </div>
+  <div id="controls">
+    <div class="pad">
+      <span></span><button class="ctrl" data-key="up">▲</button><span></span>
+      <button class="ctrl" data-key="left">◀</button><button class="ctrl" data-key="down">▼</button><button class="ctrl" data-key="right">▶</button>
+    </div>
+    <div class="actions">
+      <button class="ctrl" data-action="jump">SPRINGEN</button>
+      <button class="ctrl" data-action="talk">ANSPRECHEN</button>
+      <button class="ctrl" data-action="attack">SCHLAGEN ⚔️</button>
+    </div>
+  </div>
+  <div id="hint">Besiege beide Monster, bevor du den Dorfbewohner mit ⭐ ansprichst. Springe über Hindernisse und gehe danach durch das Tor.</div>
+</div>
+<!-- Die Fragen stehen in einer eigenen Datei, damit man sie leicht ändern kann -->
+<script src="fragen.js"></script>
+<script>
+(() => {
+  const canvas = document.getElementById('game'), ctx = canvas.getContext('2d');
+  const W=960,H=540, worldNames=['Wiesendorf','Dunkelwald','Schneedorf','Wüstenstadt','Burg der Worte'];
+  const questions=fragen; // kommt aus fragen.js
+  let level=1, iq=0, hearts=3, running=false, gateOpen=false, quizOpen=false, last=0;
+  let keys={}, obstacles=[], monsters=[], particles=[];
+  const player={x:100,y:390,w:34,h:48,vx:0,vy:0,onGround:false,face:1,inv:0,attack:0};
+  const villager={x:760,y:400};
+  const $=id=>document.getElementById(id);
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  function updateHud(){ $('world').textContent='Welt: '+worldNames[(level-1)%worldNames.length]; $('stats').textContent='❤️'.repeat(hearts)+'　IQ: '+iq+'　Level: '+level; }
+  function setupLevel(){
+    player.x=90; player.y=390; player.vx=0; player.vy=0; gateOpen=false;
+    obstacles=[{x:270,y:440,w:80,h:35},{x:500,y:420,w:95,h:55},{x:670,y:445,w:65,h:30}];
+    monsters=[0,1].map((_,i)=>({x:390+i*170,y:408,w:42,h:46,hp:4,max:4,dir:-1,wait:Math.random()*1.5,hit:0}));
+    villager.x=800; updateHud();
+  }
+  function rect(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(x,y,w,h)}
+  function drawTree(x,y){rect(x+13,y+30,12,35,'#70452b');rect(x,y,38,38,'#26743b');rect(x+7,y-12,25,28,'#348c45')}
+  function drawHouse(x,y,w,h,roof){
+    rect(x,y,w,h,'#d7b477');ctx.fillStyle=roof;ctx.beginPath();ctx.moveTo(x-8,y);ctx.lineTo(x+w/2,y-48);ctx.lineTo(x+w+8,y);ctx.closePath();ctx.fill();
+    rect(x+w*.42,y+h-48,w*.2,48,'#65432d');rect(x+15,y+25,25,24,'#8bd3e6');rect(x+w-42,y+25,25,24,'#8bd3e6');
+  }
+  function drawWorld(){
+    const palettes=[['#79c65d','#d6bd7a','#8d5835'],['#355b42','#796b48','#443b37'],['#dceef4','#9dbbc4','#526b83'],['#e6c46e','#d4a44d','#985c36'],['#7c8db2','#a5a9c5','#4a426a']];
+    const p=palettes[(level-1)%5]; rect(0,0,W,H,p[0]); rect(0,450,W,90,p[1]);
+    // Hügel im Hintergrund
+    ctx.fillStyle=level%5===2?'#9ab5a3':'#55964b';ctx.beginPath();ctx.moveTo(0,450);ctx.quadraticCurveTo(180,300,360,450);ctx.quadraticCurveTo(570,315,760,450);ctx.lineTo(960,450);ctx.fill();
+    drawHouse(80,270,150,180,p[2]);drawHouse(610,290,170,160,p[2]);drawHouse(390,330,100,120,p[2]);
+    drawTree(20,350);drawTree(850,350);drawTree(910,360);
+    // Weg
+    rect(0,455,960,85,'#b99b6a');
+    for(let i=0;i<16;i++){rect(i*64+((i%2)*8),477+(i%3)*15,34,13,'#cdb78c')}
+    // Brunnen
+    rect(445,392,70,42,'#777');rect(438,385,84,12,'#999');rect(453,370,54,10,'#684a32');rect(458,375,44,12,'#4c91a5');
+    // Zäune und Blumen
+    for(let x=180;x<300;x+=22){rect(x,432,5,35,'#80552d');rect(x-4,442,13,5,'#80552d')}
+    for(let x of [330,350,570,590,740]){rect(x,445,5,5,'#e84c75');rect(x+5,447,5,5,'#f5d35e')}
+    obstacles.forEach(o=>{rect(o.x,o.y,o.w,o.h,'#80552d');rect(o.x,o.y,o.w,8,'#a87542')});
+    // Tor
+    rect(890,330,16,130,'#5c3928');rect(930,330,16,130,'#5c3928');rect(890,330,56,12,'#70452b');
+    if(!gateOpen){for(let x=900;x<940;x+=15)rect(x,345,5,115,'#453126')} else {rect(900,345,5,115,'#9b7748')}
+    // Laternen
+    for(let x of [245,550,830]){rect(x,300,4,125,'#493b2d');rect(x-6,296,16,18,'#f6d36c')}
+  }
+  function drawPlayer(){
+    if(player.inv>0 && Math.floor(performance.now()/90)%2===0)return;
+    rect(player.x+7,player.y+13,22,25,'#2776ad');rect(player.x+8,player.y,20,18,'#e8b88b');
+    rect(player.x+5,player.y+39,10,9,'#3b2e25');rect(player.x+20,player.y+39,10,9,'#3b2e25');
+    rect(player.x+(player.face===1?25:-7),player.y+18,7,5,'#f2d6a5');
+    // Schwert beim Schlagen
+    if(player.attack>0){rect(player.x+(player.face===1?32:-30),player.y+20,34,5,'#d9e7ed');rect(player.x+(player.face===1?32:-30),player.y+16,5,13,'#9b6b35')}
+  }
+  function drawMonster(m){
+    rect(m.x+6,m.y+12,30,31,'#633b91');rect(m.x+1,m.y+20,40,22,'#7445a5');
+    // Hörner
+    ctx.fillStyle='#e2d7ee';ctx.beginPath();ctx.moveTo(m.x+8,m.y+15);ctx.lineTo(m.x+1,m.y-2);ctx.lineTo(m.x+17,m.y+9);ctx.fill();
+    ctx.beginPath();ctx.moveTo(m.x+32,m.y+15);ctx.lineTo(m.x+41,m.y-2);ctx.lineTo(m.x+24,m.y+9);ctx.fill();
+    rect(m.x+10,m.y+21,7,6,'#ffec70');rect(m.x+26,m.y+21,7,6,'#ffec70');rect(m.x+17,m.y+34,10,4,'#24172e');
+    // Lebensbalken
+    rect(m.x+5,m.y-12,32,5,'#33243c');rect(m.x+5,m.y-12,32*(m.hp/m.max),5,'#e34d57');
+  }
+  function drawVillager(){
+    rect(villager.x,villager.y+15,28,30,'#4f8d55');rect(villager.x+4,villager.y,20,18,'#d9a77d');rect(villager.x+5,villager.y+42,7,8,'#49372c');rect(villager.x+17,villager.y+42,7,8,'#49372c');
+    ctx.fillStyle='#ffdf55';ctx.font='bold 28px Arial';ctx.fillText('★',villager.x-1,villager.y-12);
+  }
+  function draw(){
+    drawWorld(); monsters.forEach(drawMonster);drawVillager();drawPlayer();
+    ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(12,12,250,34);
+    ctx.fillStyle='white';ctx.font='bold 17px Arial';ctx.fillText('Welt: '+worldNames[(level-1)%5],22,35);
+    ctx.font='14px Arial';ctx.fillText(monsters.length?'Besiege die Monster!':(gateOpen?'Geh durch das Tor ➜':'Sprich mit ⭐'),720,30);
+  }
+  function overlaps(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y}
+  function jump(){if(!running||quizOpen)return;if(player.onGround){player.vy=-520;player.onGround=false}}
+  function attack(){
+    if(!running||quizOpen)return; player.attack=.18;
+    monsters.forEach(m=>{if(Math.abs((m.x+21)-(player.x+17))<88&&Math.abs(m.y-player.y)<65&&((m.x>player.x&&player.face===1)||(m.x<player.x&&player.face===-1))){m.hp--;m.hit=.2;if(m.hp<=0){m.dead=true;particles.push({x:m.x,y:m.y,t:.4})}}});
+    monsters=monsters.filter(m=>!m.dead);
+  }
+  function talk(){
+    // Erst Monster besiegen, und wenn das Tor schon offen ist, gibt es keine neue Frage
+    if(!running||quizOpen||monsters.length||gateOpen)return;
+    if(Math.abs(player.x-villager.x)<105){openQuiz()}
+  }
+  function openQuiz(){
+    quizOpen=true;const q=questions[(level-1)%questions.length];$('questionText').textContent=q.q;$('answers').innerHTML='';$('feedback').textContent='';
+    // Antworten mischen, damit die richtige nicht immer oben links steht
+    const order=q.a.map((_,i)=>i).sort(()=>Math.random()-.5);
+    order.forEach((i,n)=>{const b=document.createElement('button');b.textContent=(n+1)+') '+q.a[i];b.onclick=()=>answer(i,q);$('answers').appendChild(b)});
+    $('question').style.display='block';
+  }
+  function answer(i,q){
+    if(i===q.c){iq+=10;gateOpen=true;$('feedback').textContent='Richtig! +10 IQ-Punkte. Das Tor ist offen!';}
+    else{$('feedback').textContent='Leider falsch: −20 IQ-Punkte. '+q.e+' Sprich erneut mit dem Dorfbewohner.';iq=Math.max(0,iq-20);}
+    updateHud();
+    [...$('answers').children].forEach(b=>b.disabled=true);
+    const close=document.createElement('button');close.textContent='Weiter';close.className='weiter';close.onclick=()=>{$('question').style.display='none';quizOpen=false};$('answers').appendChild(close);
+  }
+  function resetAfterDefeat(){hearts=3;level=Math.max(1,level-1);setupLevel();updateHud()}
+  function step(dt){
+    if(!running||quizOpen)return;
+    const left=keys.left||keys.a||keys.ArrowLeft,right=keys.right||keys.d||keys.ArrowRight,up=keys.up||keys.w||keys.ArrowUp;
+    player.vx=(right?230:0)-(left?230:0);if(player.vx)player.face=Math.sign(player.vx);
+    player.x=clamp(player.x+player.vx*dt,0,920);
+    if(up&&player.onGround)jump();
+    player.vy+=1100*dt;player.y+=player.vy*dt;player.onGround=false;
+    if(player.y+player.h>=450){player.y=450-player.h;player.vy=0;player.onGround=true}
+    obstacles.forEach(o=>{if(overlaps(player,o)){if(player.y+player.h-o.y<20&&player.vy>=0){player.y=o.y-player.h;player.vy=0;player.onGround=true}else if(player.x<o.x)player.x=o.x-player.w;else player.x=o.x+o.w}});
+    player.inv=Math.max(0,player.inv-dt);player.attack=Math.max(0,player.attack-dt);
+    monsters.forEach(m=>{
+      const dx=player.x-m.x;m.x+=Math.sign(dx)*1.15*60*dt;
+      m.x=clamp(m.x,280,850);
+      m.wait-=dt;
+      if(overlaps(player,m)&&m.wait<=0&&player.inv<=0){hearts--;player.inv=1.1;m.wait=.8;updateHud();if(hearts<=0)resetAfterDefeat()}
+    });
+    if(gateOpen&&player.x>875){level++;setupLevel()}
+    updateHud();
+  }
+  function loop(t){const dt=Math.min(.033,(t-last)/1000||0);last=t;step(dt);draw();requestAnimationFrame(loop)}
+  function startGame(){$('start').style.display='none';running=true;setupLevel();try{screen.orientation?.lock?.('landscape').catch(()=>{})}catch(e){}}
+  function keyDown(e){
+    const k=e.key.length===1?e.key.toLowerCase():e.key; // a und A zählen gleich
+    if([' ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Enter'].includes(k))e.preventDefault();
+    if(!running){if(k==='Enter'||k===' ')startGame();return}
+    if(quizOpen){
+      // Im Quiz: 1–4 wählt eine Antwort, Enter oder Leertaste drückt „Weiter“
+      const btns=[...$('answers').children];
+      if(k>='1'&&k<='4'&&btns[k-1]&&!btns[k-1].disabled)btns[k-1].click();
+      if((k==='Enter'||k===' ')&&$('answers').querySelector('.weiter'))$('answers').querySelector('.weiter').click();
+      return;
+    }
+    keys[k]=true;if(k===' ')jump();if(k==='e')talk();if(k==='f')attack();
+  }
+  function keyUp(e){const k=e.key.length===1?e.key.toLowerCase():e.key;keys[k]=false}
+  window.addEventListener('keydown',keyDown);window.addEventListener('keyup',keyUp);
+  window.addEventListener('blur',()=>keys={}); // nichts „klemmt“, wenn man die App verlässt
+  document.querySelectorAll('[data-key]').forEach(b=>{
+    const k=b.dataset.key;
+    b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true;b.classList.add('an')});
+    ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>{keys[k]=false;b.classList.remove('an')}));
+  });
+  document.querySelectorAll('[data-action]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();const a=b.dataset.action;if(a==='jump')jump();if(a==='talk')talk();if(a==='attack')attack()}));
+  $('startBtn').onclick=startGame;
+  setupLevel();draw();requestAnimationFrame(loop);
+})();
+</script>
 </body>
 </html>
