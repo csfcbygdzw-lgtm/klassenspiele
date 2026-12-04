@@ -10,7 +10,7 @@
   html, body { margin:0; width:100%; height:100%; overflow:hidden; background:#17251b; font-family:Arial, sans-serif; color:white; }
   #app { width:100%; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:8px; }
   /* Spielfeld so groß wie möglich, aber nie höher als der Bildschirm (quer und hochkant) */
-  #top, #gameWrap, #controls, #hint { width:min(100%, 960px, calc((100vh - 150px) * 16 / 9)); width:min(100%, 960px, calc((100dvh - 150px) * 16 / 9)); }
+  #top, #gameWrap, #controls, #hint { width:min(100%, 960px, calc((100vh - 175px) * 16 / 9)); width:min(100%, 960px, calc((100dvh - 175px) * 16 / 9)); }
   #top { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:5px 8px; font-weight:bold; flex-wrap:wrap; }
   #gameWrap { position:relative; aspect-ratio:16/9; background:#6ebc5c; border:3px solid #263d2b; border-radius:8px; overflow:hidden; }
   canvas { width:100%; height:100%; display:block; image-rendering:pixelated; }
@@ -32,9 +32,11 @@
   .actions .ctrl { min-width:96px; min-height:52px; font-size:13px; }
   .ctrl:active, .ctrl.an { background:#e9c46a; color:#222; }
   #hint { font-size:11px; opacity:.8; text-align:center; padding-top:4px; }
+  #keys { width:min(100%, 960px); font-size:12px; text-align:center; padding-top:5px; color:#f4d35e; }
+  #keys b { background:#344b3b; border:1px solid #d5d5d5; border-radius:4px; padding:0 4px; color:white; }
   /* Wenig Platz in der Höhe: alles etwas kleiner, aber Knöpfe bleiben mindestens 44 px groß */
   @media (max-height:500px) {
-    #app{padding:2px} #top{padding:1px 5px;font-size:12px} #controls{padding-top:2px} #hint{display:none}
+    #app{padding:2px} #top{padding:1px 5px;font-size:12px} #controls{padding-top:2px} #hint, #keys{display:none}
     .pad{grid-template-columns:repeat(3,44px);grid-template-rows:repeat(2,44px)} .ctrl{min-width:44px;min-height:44px}
     .actions .ctrl{min-width:80px;min-height:44px}
     #top, #gameWrap, #controls { width:min(100%, 960px, calc((100vh - 110px) * 16 / 9)); width:min(100%, 960px, calc((100dvh - 110px) * 16 / 9)); }
@@ -59,7 +61,7 @@
       <h1>BalladenCraft</h1>
       <p>Besiege die Monster, beschütze die Dorfbewohner und löse die Balladen-Rätsel. Schalte das Tor frei und erreiche die nächste Welt!</p>
       <button id="startBtn">SPIEL STARTEN</button>
-      <small>Am iPad mit den Knöpfen unten spielen. Mit Tastatur: WASD/Pfeiltasten, Leertaste = springen, E = ansprechen, F = schlagen, 1–4 = Antwort wählen, Enter = weiter.</small>
+      <small>Am iPad mit den Knöpfen unten spielen. Mit Tastatur: siehe Tastenliste unten. Enter = Spiel starten.</small>
     </div>
   </div>
   <div id="controls">
@@ -69,10 +71,12 @@
     </div>
     <div class="actions">
       <button class="ctrl" data-action="jump">SPRINGEN</button>
-      <button class="ctrl" data-action="talk">ANSPRECHEN</button>
-      <button class="ctrl" data-action="attack">SCHLAGEN ⚔️</button>
+      <button class="ctrl" data-action="talk">ANSPRECHEN (B)</button>
+      <button class="ctrl" data-action="attack">SCHLAGEN ⚔️ (N)</button>
     </div>
   </div>
+  <!-- Tastenliste: welche Taste macht was -->
+  <div id="keys">⌨️ ← → oder A D = laufen · ↑ W oder Leertaste = springen · <b>B</b> = reden · <b>N</b> = schlagen · <b>1–4</b> = Antwort · <b>Enter</b> = weiter</div>
   <div id="hint">Besiege beide Monster, bevor du den Dorfbewohner mit ⭐ ansprichst. Springe über Hindernisse und gehe danach durch das Tor.</div>
 </div>
 <!-- Die Fragen stehen in einer eigenen Datei, damit man sie leicht ändern kann -->
@@ -189,7 +193,7 @@
     player.inv=Math.max(0,player.inv-dt);player.attack=Math.max(0,player.attack-dt);
     monsters.forEach(m=>{
       const dx=player.x-m.x;m.x+=Math.sign(dx)*1.15*60*dt;
-      m.x=clamp(m.x,280,850);
+      m.x=clamp(m.x,0,850); // Monster laufen bis ganz nach links, man kann sich nicht mehr verstecken
       m.wait-=dt;
       if(overlaps(player,m)&&m.wait<=0&&player.inv<=0){hearts--;player.inv=1.1;m.wait=.8;updateHud();if(hearts<=0)resetAfterDefeat()}
     });
@@ -209,7 +213,8 @@
       if((k==='Enter'||k===' ')&&$('answers').querySelector('.weiter'))$('answers').querySelector('.weiter').click();
       return;
     }
-    keys[k]=true;if(k===' ')jump();if(k==='e')talk();if(k==='f')attack();
+    // B = reden, N = schlagen (E und F gehen auch noch)
+    keys[k]=true;if(k===' ')jump();if(k==='b'||k==='e')talk();if(k==='n'||k==='f')attack();
   }
   function keyUp(e){const k=e.key.length===1?e.key.toLowerCase():e.key;keys[k]=false}
   window.addEventListener('keydown',keyDown);window.addEventListener('keyup',keyUp);
