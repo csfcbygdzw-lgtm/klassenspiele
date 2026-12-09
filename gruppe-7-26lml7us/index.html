@@ -1,17 +1,162 @@
 <!doctype html>
 <html lang="de">
 <head>
-  <meta charset="utf-8">
-  <meta name="robots" content="noindex">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Gruppe 7 – Klassenspiele</title>
-  <link rel="stylesheet" href="../gemeinsam/stil.css">
-</head>
-<body>
-  <main class="platzhalter">
-    <div class="symbol">🔬</div>
-    <h1>Gruppe 7</h1>
-    <p>Hier entsteht bald unser Spiel. Schau später wieder vorbei!</p>
-  </main>
-</body>
-</html>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#070b14"><title>TECHNICAL — Tech Empire</title>
+<style>
+:root{--bg:#070b14;--panel:#0d1626;--panel2:#101e32;--line:#223b58;--cyan:#5be7ff;--blue:#718cff;--mint:#68f0bd;--gold:#ffd477;--pink:#ff77bd;--muted:#91a5bf;--white:#eef7ff}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 50% -18%,#1a3b5a 0,#0a1424 42%,var(--bg) 75%);color:var(--white);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh;overflow-x:hidden}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}.app{max-width:1180px;margin:auto;padding:16px 16px 50px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}.brand{display:flex;align-items:center;gap:11px}.logo{width:43px;height:43px;border-radius:14px;background:linear-gradient(135deg,var(--cyan),var(--blue));display:grid;place-items:center;color:#06101e;font-weight:1000;font-size:23px;box-shadow:0 0 28px #55e6ff55;position:relative}.logo:after{content:"";position:absolute;inset:-4px;border:1px solid #55e6ff55;border-radius:17px;animation:pulse 2.8s infinite}.brand h1{font-size:20px;letter-spacing:2.5px;margin:0}.brand small{color:var(--muted);letter-spacing:1.6px;font-size:9px}.actions{display:flex;gap:7px;flex-wrap:wrap}.ghost,.tab{border:1px solid var(--line);background:#101b2c;border-radius:11px;padding:9px 11px;color:var(--muted);font-size:11px;min-height:44px}.ghost:hover,.tab:hover{border-color:var(--cyan);color:var(--white)}
+.hero{border:1px solid #2c5575;border-radius:21px;padding:20px 22px;background:linear-gradient(115deg,#112a43ed,#111a31e8 65%,#211b3cdd);box-shadow:0 18px 55px #0006;position:relative;overflow:hidden}.hero:before{content:"";position:absolute;width:310px;height:310px;border:1px solid #5be7ff22;border-radius:50%;right:-95px;top:-185px;box-shadow:0 0 0 24px #5be7ff08,0 0 0 55px #5be7ff06,0 0 0 90px #5be7ff04;animation:orbit 35s linear infinite}.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 35%,#fff0 45%,#fff08 50%,transparent 56%);transform:translateX(-110%);animation:shine 8s infinite;pointer-events:none}.eyebrow{font-size:10px;letter-spacing:2.3px;color:var(--cyan);font-weight:850}.cash{font-size:clamp(35px,7vw,58px);font-weight:900;letter-spacing:-2.5px;margin:5px 0;line-height:1.1;text-shadow:0 0 22px #5be7ff30}.cash span{color:var(--mint);font-size:20px;letter-spacing:0}.stats{display:flex;flex-wrap:wrap;gap:9px 22px;color:var(--muted);font-size:12px}.stats b{color:var(--white)}.xp-wrap{margin-top:14px;max-width:450px}.xp-label{display:flex;justify-content:space-between;color:var(--muted);font-size:10px;margin-bottom:5px}.bar{height:6px;border-radius:10px;background:#050b14;overflow:hidden}.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--blue));box-shadow:0 0 12px var(--cyan);transition:width .4s}
+.nav{display:flex;gap:7px;overflow-x:auto;padding:14px 0 2px;scrollbar-width:none}.nav::-webkit-scrollbar{display:none}.tab{white-space:nowrap;padding:9px 14px}.tab.active{background:linear-gradient(120deg,#174b62,#263b76);border-color:#5be7ff88;color:white;box-shadow:0 0 18px #5be7ff20}
+.layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(320px,.95fr);gap:15px;margin-top:13px}.panel{background:linear-gradient(180deg,#101d30ed,#0b1422f5);border:1px solid var(--line);border-radius:18px;padding:16px;min-width:0;box-shadow:0 10px 35px #0002}.head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:13px}.head h2{font-size:12px;letter-spacing:1.4px;margin:0}.pill{font-size:9px;letter-spacing:.7px;color:var(--cyan);background:#5be7ff12;border:1px solid #5be7ff38;border-radius:30px;padding:4px 8px;white-space:nowrap}
+.core-panel{position:relative;overflow:hidden}.core-panel:before{content:"";position:absolute;inset:0;background-image:linear-gradient(#5be7ff08 1px,transparent 1px),linear-gradient(90deg,#5be7ff08 1px,transparent 1px);background-size:27px 27px;mask-image:linear-gradient(transparent,#000,transparent);-webkit-mask-image:linear-gradient(transparent,#000,transparent)}.core-zone{height:285px;display:grid;place-items:center;position:relative;isolation:isolate}.core-button{border:0;background:transparent;padding:0;position:relative;z-index:2;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.core{width:min(190px,52vw);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;position:relative;background:radial-gradient(circle at 50% 43%,#6af1ff 0,#286c91 9%,#173b61 34%,#101d36 66%,#09111f 72%);border:1px solid #8af3ff99;box-shadow:0 0 22px #55e7ff88,0 0 65px #2389db44,inset 0 0 30px #5be7ff66;transition:transform .08s;user-select:none;-webkit-user-select:none}.core:before,.core:after{content:"";position:absolute;inset:-12px;border:2px dashed #5be7ff88;border-radius:50%;animation:orbit 15s linear infinite}.core:after{inset:-26px;border:1px solid #718cff88;border-left-color:transparent;border-right-color:transparent;animation:orbit 9s linear infinite reverse}.core-button:active .core{transform:scale(.94);filter:brightness(1.3)}.core-symbol{font-size:53px;color:#d7fbff;text-shadow:0 0 17px #5be7ff;animation:corebeat 2.5s ease-in-out infinite}.core-label{position:absolute;bottom:15px;left:0;right:0;text-align:center;color:#a6c2df;font-size:10px;letter-spacing:2px}.orbit-dot{position:absolute;width:9px;height:9px;border-radius:50%;background:var(--mint);box-shadow:0 0 15px var(--mint);animation:dotorbit 6s linear infinite}.float-layer{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:5}.float{position:absolute;color:var(--mint);font-size:18px;font-weight:900;text-shadow:0 0 12px #68f0bd;animation:floatup .9s ease-out forwards;white-space:nowrap}.hint{text-align:center;color:var(--muted);font-size:11px}.hint strong{color:var(--cyan)}
+.grid-list{display:grid;gap:8px}.item{display:grid;grid-template-columns:39px minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px;background:#091322;border:1px solid #203650;border-radius:13px;transition:border-color .2s,transform .2s}.item:hover{border-color:#5be7ff88;transform:translateY(-1px)}.item-icon{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(145deg,#173b56,#1c2750);font-size:19px;border:1px solid #5be7ff28}.item h3{margin:0;font-size:12px}.item p{margin:2px 0;color:var(--muted);font-size:10px}.item .detail{font-size:10px;color:var(--gold);margin-top:3px}.buy{border:1px solid #5be7ff77;background:linear-gradient(130deg,#1a7185,#394a9b);border-radius:10px;padding:9px 10px;min-width:78px;min-height:44px;font-size:10px;font-weight:850;box-shadow:0 4px 14px #0003}.buy:disabled{opacity:.35;filter:grayscale(1);cursor:not-allowed}.buy:not(:disabled):hover{filter:brightness(1.2);transform:translateY(-1px)}.section-note{color:var(--muted);font-size:11px;margin:0 0 11px}
+.lower{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:15px}.stat{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #20334b88;color:var(--muted);font-size:11px}.stat:last-child{border:0}.stat b{color:var(--white)}.mission,.achievement,.research{padding:11px;border:1px solid #233b55;border-radius:12px;background:#091321;margin-top:8px}.mission h3,.research h3{margin:0;font-size:11px}.mission p,.research p{margin:3px 0 8px;color:var(--muted);font-size:10px}.mission .bar{margin:7px 0}.mission-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--muted);font-size:10px}.claim{border:1px solid #68f0bd66;background:#153e3a;color:var(--mint);border-radius:8px;padding:6px 12px;font-size:10px;min-height:44px}.claim:disabled{opacity:.4}.research{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}.research.unlocked{border-color:#68f0bd66}.research .buy{min-width:88px}.locked{opacity:.5}.ach-grid{display:grid;gap:7px}.achievement{margin:0;font-size:10px;color:var(--muted)}.achievement.unlocked{border-color:#68f0bd66;color:var(--mint);background:#68f0bd0a}.toast{position:fixed;left:50%;bottom:22px;z-index:20;transform:translate(-50%,25px);opacity:0;background:#15364b;border:1px solid #5be7ff88;border-radius:12px;padding:11px 16px;box-shadow:0 8px 35px #0008;transition:.25s;pointer-events:none;text-align:center;max-width:90vw;font-size:12px}.toast.show{opacity:1;transform:translate(-50%,0)}.modal-bg{position:fixed;inset:0;background:#02050bd9;display:none;place-items:center;padding:18px;z-index:30}.modal-bg.show{display:grid}.modal{max-width:430px;width:100%;background:#101d30;border:1px solid #5be7ff77;border-radius:20px;padding:22px;box-shadow:0 20px 80px #000b;text-align:center}.modal h2{margin:0 0 8px}.modal p{color:var(--muted);font-size:12px}.modal .buy{margin-top:10px;padding:12px 20px}.modal .ghost{margin-top:10px}.hidden{display:none!important}.footer{text-align:center;color:#657b96;font-size:10px;margin:20px 0}
+@keyframes orbit{to{transform:rotate(360deg)}}@keyframes pulse{0%,100%{opacity:.35;transform:scale(1)}50%{opacity:1;transform:scale(1.08)}}@keyframes shine{0%,70%{transform:translateX(-110%)}100%{transform:translateX(110%)}}@keyframes corebeat{0%,100%{transform:scale(1);opacity:.9}50%{transform:scale(1.12);opacity:1}}@keyframes floatup{0%{opacity:0;transform:translate(-50%,0) scale(.8)}15%{opacity:1}100%{opacity:0;transform:translate(-50%,-90px) scale(1.2)}}@keyframes dotorbit{from{transform:rotate(0) translateX(112px) rotate(0)}to{transform:rotate(360deg) translateX(112px) rotate(-360deg)}}
+@media(max-width:760px){.app{padding:12px 11px 35px}.layout,.lower{grid-template-columns:1fr}.core-zone{height:260px}.panel{padding:14px}.hero{padding:18px}.brand h1{font-size:18px}.ghost{padding:8px}.layout{gap:12px}.lower{gap:12px}}
+.city-panel{margin-top:14px;overflow:hidden}.city-sky{height:205px;position:relative;overflow:hidden;border:1px solid #244764;border-radius:14px;background:linear-gradient(180deg,#0b1830 0%,#142b48 72%,#142c3c 100%)}.sky-glow{position:absolute;width:170px;height:170px;border-radius:50%;background:#48cfff18;filter:blur(20px);top:-80px;left:45%;animation:skyPulse 5s ease-in-out infinite}.city-stars{position:absolute;top:17px;left:0;right:0;text-align:center;color:#8fdfff77;letter-spacing:12px;font-size:12px}.city-ground{position:absolute;bottom:0;left:0;right:0;height:20px;background:linear-gradient(180deg,#173e51,#0b1c2a);border-top:1px solid #4be7ff44}.city-buildings{position:absolute;bottom:19px;left:12px;right:12px;display:flex;align-items:end;justify-content:center;gap:clamp(4px,1.5vw,14px);height:150px}.city-building{width:clamp(32px,8%,72px);min-width:28px;position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;border:1px solid #5be7ff77;border-bottom:0;border-radius:5px 5px 0 0;background:linear-gradient(90deg,#102b47,#1d4966 48%,#112a48);box-shadow:0 0 18px #42cfff24;animation:buildingRise .7s cubic-bezier(.2,.8,.2,1) both;overflow:hidden}.city-building:before{content:"";position:absolute;inset:8px 5px 8px;background:repeating-linear-gradient(0deg,transparent 0 10px,#68eaff 11px 13px),repeating-linear-gradient(90deg,transparent 0 9px,#68eaff55 10px 11px);opacity:.5}.city-building .building-symbol{position:relative;z-index:1;margin:auto 0;color:#d9fbff;font-size:clamp(14px,2.4vw,23px);text-shadow:0 0 10px #5be7ff}.city-building small{position:relative;z-index:1;background:#071321cc;color:#b8efff;font-size:8px;padding:2px 4px;border-radius:4px;margin-bottom:5px}.city-building.level-2{box-shadow:0 0 24px #5be7ff55;border-color:#8af5ff}.city-building.level-3{background:linear-gradient(90deg,#29375f,#485b94 48%,#222c52);border-color:#a9b8ff;box-shadow:0 0 27px #718cff88}.city-building.level-3 .building-symbol{color:#fff1b8;text-shadow:0 0 12px #ffd477}.city-legend{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:10px;padding-top:9px}.event-strip{margin-top:11px;display:flex;align-items:center;gap:10px;padding:11px 13px;border:1px solid #594d80;border-radius:12px;background:linear-gradient(100deg,#201d3c,#15253d);color:#d9d4ff;font-size:11px}.event-icon{font-size:18px;color:var(--gold);text-shadow:0 0 12px var(--gold)}.event-strip b{margin-left:auto;color:var(--gold);white-space:nowrap}.event-strip.active{border-color:#5be7ff99;box-shadow:0 0 20px #5be7ff20;animation:eventGlow 2s infinite}.city-building.empty{opacity:.13;filter:grayscale(1)}@keyframes buildingRise{from{transform:translateY(35px);opacity:0}to{transform:translateY(0);opacity:1}}@keyframes skyPulse{50%{transform:scale(1.35);opacity:.7}}@keyframes eventGlow{50%{box-shadow:0 0 22px #5be7ff44}}@keyframes clickFlash{0%{filter:brightness(1)}40%{filter:brightness(1.65)}100%{filter:brightness(1)}}.core-button.flash .core{animation:clickFlash .22s ease-out}
+@media(max-width:600px){.city-sky{height:180px}.city-buildings{height:128px}.city-legend{font-size:9px}}
+</style></head>
+<body><div class="app">
+<header><div class="brand"><div class="logo">T</div><div><h1>TECHNICAL</h1><small>BAUE DIE ZUKUNFT · IDLE-IMPERIUM</small></div></div><div class="actions"><button class="ghost" id="sound">♫ TON: AUS</button><button class="ghost" id="saveBtn">SPEICHERN</button><button class="ghost" id="reset">NEU ANFANGEN</button></div></header>
+<section class="hero"><div class="eyebrow">TECH-IMPERIUM / KOMMANDOZENTRALE</div><div class="cash" id="cash">0 <span>€</span></div><div class="stats"><span>Produktion <b id="rate">0 €/s</b></span><span>Klickwert <b id="clickPower">1 €</b></span><span>Level <b id="level">1</b></span><span>Multiplikator <b id="mult">×1.00</b></span></div><div class="xp-wrap"><div class="xp-label"><span>IMPERIUM-ERFAHRUNG</span><span id="xpText">0 / 100 XP</span></div><div class="bar"><i id="xpBar"></i></div></div></section>
+<nav class="nav"><button class="tab active" data-tab="empire">⌘ Imperium</button><button class="tab" data-tab="research">⌬ Forschung</button><button class="tab" data-tab="missions">◎ Missionen</button><button class="tab" data-tab="stats">▤ Statistiken</button></nav>
+<div id="empire" class="page">
+<section class="panel city-panel">
+ <div class="head"><h2>DEIN TECH-QUARTIER</h2><span class="pill">LIVE-ANSICHT</span></div>
+ <p class="section-note">Jedes gekaufte System erscheint hier. Je mehr du investierst, desto größer wächst deine Firmenstadt.</p>
+ <div class="city-sky"><div class="sky-glow"></div><div class="city-stars">✦　·　　 ✧　　·　✦　　　·　✧</div><div class="city-ground"></div><div id="cityBuildings" class="city-buildings"></div></div>
+ <div class="city-legend"><span>▰ Gebäude werden mit jedem Kauf ausgebaut</span><span id="cityCount">0 Gebäude</span></div>
+</section>
+<div class="event-strip" id="eventStrip"><span class="event-icon">◈</span><span id="eventText">Weltlage: ruhig – warte auf neue Ereignisse.</span><b id="eventTimer"></b></div>
+<div class="layout">
+<section class="panel core-panel"><div class="head"><h2>ENERGIEKERN</h2><span class="pill">MANUELLE PRODUKTION</span></div><div class="core-zone"><div class="float-layer" id="floats"></div><button class="core-button" id="clicker" aria-label="Energiekern aktivieren"><div class="core"><span class="orbit-dot"></span><span class="core-symbol">⌘</span></div></button><div class="core-label">TIPPEN ZUM PRODUZIEREN</div></div><div class="hint">Aktiviere den Kern und produziere <strong id="hintValue">1 €</strong> pro Tipp.</div></section>
+<section class="panel"><div class="head"><h2>PRODUKTIONS-SYSTEME</h2><span class="pill">AUTOMATISIERUNG</span></div><p class="section-note">Baue dein Tech-Unternehmen aus. Jedes System produziert automatisch Geld.</p><div class="grid-list" id="buildings"></div></section></div></div>
+<div id="research" class="page hidden"><section class="panel"><div class="head"><h2>FORSCHUNG & ENTWICKLUNG</h2><span class="pill">PERMANENTE BONI</span></div><p class="section-note">Investiere in neue Technologien, um dein gesamtes Imperium zu verbessern.</p><div class="grid-list" id="researchList"></div></section></div>
+<div id="missions" class="page hidden"><div class="layout"><section class="panel"><div class="head"><h2>MISSIONEN</h2><span class="pill">AUFTRÄGE</span></div><p class="section-note">Erfülle Ziele und sammle zusätzliche Belohnungen.</p><div id="missionList"></div></section><section class="panel"><div class="head"><h2>ERFOLGE</h2><span class="pill">MEILENSTEINE</span></div><div class="ach-grid" id="achievements"></div></section></div></div>
+<div id="stats" class="page hidden"><div class="lower" style="margin-top:0"><section class="panel"><div class="head"><h2>UNTERNEHMENS-DATEN</h2><span class="pill">LIVE</span></div><div id="statList"></div></section><section class="panel"><div class="head"><h2>PRESTIGE-SYSTEM</h2><span class="pill">ENDGAME</span></div><p class="section-note">Wenn dein Imperium groß genug ist, kannst du neu starten und dauerhafte Forschungs-Chips erhalten. Jeder Chip erhöht deine Produktion um 5 %.</p><div class="stat"><span>Prestige-Chips</span><b id="chips">0</b></div><div class="stat"><span>Verfügbare Chips bei Neustart</span><b id="available">0</b></div><div class="stat"><span>Prestige-Bonus</span><b id="prestigeBonus">×1.00</b></div><button class="buy" style="width:100%;margin-top:14px" id="prestige">IMPERIUM NEU STARTEN</button><p class="section-note" style="margin-top:10px">Achtung: Geld, Gebäude und Forschung werden zurückgesetzt. Deine Prestige-Chips bleiben erhalten.</p></section></div></div>
+<div class="footer">TECHNICAL v2.0 · Automatisch gespeichert · Spielstand bleibt in diesem Browser</div></div>
+<div class="toast" id="toast"></div><div class="modal-bg" id="modal"><div class="modal"><h2 id="modalTitle">Mission geschafft!</h2><p id="modalText"></p><button class="buy" id="modalOk">WEITER</button></div></div>
+<script>
+// Gebäude: Name, Grundpreis (base) und Geld pro Sekunde (rate)
+const buildingDefs=[
+{id:'pc',name:'Workstation',icon:'▣',desc:'Dein erstes Produktionssystem.',base:15,rate:.25},
+{id:'server',name:'Server-Rack',icon:'▤',desc:'Lässt Prozesse rund um die Uhr laufen.',base:110,rate:1.8},
+{id:'lab',name:'KI-Labor',icon:'⌬',desc:'Entwickelt intelligente Software.',base:750,rate:9},
+{id:'robot',name:'Robotik-Fabrik',icon:'⚙',desc:'Automatisiert digitale und physische Arbeit.',base:5200,rate:48},
+{id:'data',name:'Rechenzentrum',icon:'▥',desc:'Massive Rechenleistung für dein Imperium.',base:34000,rate:260},
+{id:'quantum',name:'Quantencomputer',icon:'✧',desc:'Die nächste Stufe der Technologie.',base:210000,rate:1450},
+{id:'orbital',name:'Orbital-Netzwerk',icon:'◎',desc:'Vernetze Rechenleistung im Weltraum.',base:1400000,rate:8500}
+];
+// Forschungen: einmal kaufen, wirken für immer (need = muss vorher erforscht sein)
+const researchDefs=[
+{id:'automation',name:'Automatisierung 2.0',icon:'⟳',desc:'+20 % auf alle Produktionssysteme.',cost:500,effect:'prod',value:1.2},
+{id:'neural',name:'Neuronale Netze',icon:'⌘',desc:'+10 % Klickwert und +10 % Produktion.',cost:1200,effect:'both',value:1.1},
+{id:'optimization',name:'Prozessoptimierung',icon:'⟡',desc:'+35 % auf die gesamte Produktion.',cost:8000,effect:'prod',value:1.35,need:'automation'},
+{id:'quantumAI',name:'Quanten-KI',icon:'✧',desc:'Verdoppelt deine Klickkraft.',cost:30000,effect:'click',value:2,need:'neural'},
+{id:'singularity',name:'Technologische Singularität',icon:'◈',desc:'+75 % auf die gesamte Produktion.',cost:150000,effect:'prod',value:1.75,need:'quantumAI'}
+];
+const achievementDefs=[
+{id:'click10',name:'Erste Verbindung',desc:'Tippe 10-mal auf den Energiekern.',test:s=>s.clicks>=10},
+{id:'cash100',name:'Erste 100 €',desc:'Erreiche 100 € Gesamteinnahmen.',test:s=>s.total>=100},
+{id:'firstBuild',name:'Gründergeist',desc:'Kaufe dein erstes Produktionssystem.',test:s=>s.systems>=1},
+{id:'tenBuild',name:'Skalierung',desc:'Besitze insgesamt 10 Systeme.',test:s=>s.systems>=10},
+{id:'rich',name:'Tech-Millionär',desc:'Erreiche 1 Million € Gesamteinnahmen.',test:s=>s.total>=1000000},
+{id:'research',name:'Wissensdurst',desc:'Schalte eine Forschung frei.',test:s=>Object.values(s.research).some(Boolean)}
+];
+const missionDefs=[
+{id:'mclick',name:'Systemstart',desc:'Aktiviere den Energiekern 15-mal.',goal:15,reward:40,progress:s=>s.clicks},
+{id:'mearn',name:'Erstes Kapital',desc:'Erwirtschafte insgesamt 250 €.',goal:250,reward:100,progress:s=>s.total},
+{id:'mbuild',name:'Team aufbauen',desc:'Kaufe 3 Produktionssysteme.',goal:3,reward:180,progress:s=>s.systems},
+{id:'mresearch',name:'Innovation',desc:'Schalte 2 Forschungen frei.',goal:2,reward:700,progress:s=>Object.values(s.research).filter(Boolean).length}
+];
+// Spielstand: wird im Browser gespeichert (localStorage), nichts geht ins Internet
+const fresh=()=>({cash:0,total:0,clicks:0,systems:0,clickBase:1,owned:{},research:{},claimed:{},chips:0,level:1,xp:0,sound:false,last:Date.now()});
+let state=fresh();buildingDefs.forEach(x=>state.owned[x.id]=0);researchDefs.forEach(x=>state.research[x.id]=false);
+try{const old=JSON.parse(localStorage.getItem('technical-save-v2')||localStorage.getItem('technical-save'));if(old){state={...state,...old,owned:{...state.owned,...old.owned},research:{...state.research,...old.research},claimed:{...state.claimed,...old.claimed}}}}catch(e){}
+state.eventUntil=state.eventUntil||0;state.eventProd=state.eventProd||1;state.eventClick=state.eventClick||1;state.eventName=state.eventName||'';
+const $=id=>document.getElementById(id);let lastTick=Date.now(),toastTimer,eventSchedule=Date.now()+18000;
+// Zahlen schön anzeigen: 1500 -> "1,5 Tsd."
+function fmt(n){if(n<1000)return n.toLocaleString('de-DE',{maximumFractionDigits:n<10?2:0});let u=['Tsd.','Mio.','Mrd.','Bio.','Brd.'];let i=-1;while(n>=1000&&i<u.length-1){n/=1000;i++}return n.toLocaleString('de-DE',{maximumFractionDigits:2})+' '+u[i]}
+// Jeder Prestige-Chip gibt +5 %
+function prestigeMult(){return 1+state.chips*.05}
+function prodMult(){let m=prestigeMult();for(const r of researchDefs)if(state.research[r.id]&&(r.effect==='prod'||r.effect==='both'))m*=r.value;return m}
+function clickValue(){let v=state.clickBase*prestigeMult()*(state.eventUntil>Date.now()?state.eventClick:1);for(const r of researchDefs)if(state.research[r.id]&&(r.effect==='click'||r.effect==='both'))v*=r.value;return v}
+function production(){return buildingDefs.reduce((a,b)=>a+(state.owned[b.id]||0)*b.rate,0)*prodMult()*(state.eventUntil>Date.now()?state.eventProd:1)}
+// Jedes weitere Gebäude kostet 17 % mehr
+function cost(b){return Math.floor(b.base*Math.pow(1.17,state.owned[b.id]||0))}
+function xpNeed(){return 100+(state.level-1)*65}
+function gain(n){if(n<=0)return;state.cash+=n;state.total+=n;state.xp+=n*.12;while(state.xp>=xpNeed()){state.xp-=xpNeed();state.level++;notify('LEVEL UP! Du bist jetzt Level '+state.level)}}
+function save(){state.last=Date.now();try{localStorage.setItem('technical-save-v2',JSON.stringify(state))}catch(e){}}
+function notify(t){$('toast').textContent=t;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2100)}
+function showModal(title,msg){$('modalTitle').textContent=title;$('modalText').textContent=msg;$('modal').classList.add('show')}
+$('modalOk').onclick=()=>$('modal').classList.remove('show');
+function floatText(text){const el=document.createElement('span');el.className='float';el.textContent=text;el.style.left=(43+Math.random()*14)+'%';el.style.top=(39+Math.random()*18)+'%';$('floats').appendChild(el);setTimeout(()=>el.remove(),950)}
+// Ton: nur ein Audio-Kontext für das ganze Spiel (das iPad erlaubt nur wenige)
+let audioCtx=null;
+function beep(freq=620){
+ if(!state.sound)return;
+ try{
+  const c=audioCtx||(audioCtx=new(window.AudioContext||window.webkitAudioContext)());
+  if(c.state==='suspended')c.resume();
+  const notes=[freq,freq*1.25,freq*1.5];
+  notes.forEach((f,i)=>{const t=c.currentTime+i*.045,o=c.createOscillator(),g=c.createGain();o.type=i===0?'sine':'triangle';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(i===0?.045:.022,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+.13);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+.14)});
+ }catch(e){}
+}
+// Zufallsereignisse: kurzer Bonus für Produktion oder Klicks
+function triggerRandomEvent(){
+ const events=[
+  {name:'SERVER-BOOST: Globale Cloud-Nachfrage verdoppelt deine Produktion!',prod:2,click:1,seconds:30},
+  {name:'KI-DURCHBRUCH: Deine Klick-Technologie arbeitet dreimal so effizient!',prod:1,click:3,seconds:25},
+  {name:'INVESTOREN-BOOM: Ein Investor zahlt dir einen Sonderbonus!',prod:1,click:1,seconds:0,bonus:Math.max(100,production()*45+state.level*35)},
+  {name:'ENERGIE-ÜBERSCHUSS: Alle Systeme produzieren 50 % mehr!',prod:1.5,click:1,seconds:35}
+ ];
+ const e=events[Math.floor(Math.random()*events.length)];
+ state.eventName=e.name;state.eventProd=e.prod;state.eventClick=e.click;state.eventUntil=Date.now()+e.seconds*1000;
+ if(e.bonus){gain(e.bonus);notify('ZUFALLSEVENT: +'+fmt(e.bonus)+' € Investorenbonus!');}
+ else notify('ZUFALLSEVENT AKTIV!');
+ beep(880);render();save();
+}
+function renderHeader(){$('cash').innerHTML=fmt(state.cash)+' <span>€</span>';$('rate').textContent=fmt(production())+' €/s';$('clickPower').textContent=fmt(clickValue())+' €';$('hintValue').textContent=fmt(clickValue())+' €';$('level').textContent=state.level;$('mult').textContent='×'+prodMult().toFixed(2);$('xpText').textContent=Math.floor(state.xp)+' / '+xpNeed()+' XP';$('xpBar').style.width=(state.xp/xpNeed()*100)+'%'}
+function renderBuildings(){$('buildings').innerHTML=buildingDefs.map(b=>{let c=cost(b),n=state.owned[b.id]||0;return `<div class="item"><div class="item-icon">${b.icon}</div><div><h3>${b.name} <span style="color:var(--cyan)">×${n}</span></h3><p>${b.desc}</p><div class="detail">${fmt(b.rate*prodMult())} €/s · Kosten ${fmt(c)} €</div></div><button class="buy" data-build="${b.id}" ${state.cash<c?'disabled':''}>KAUFEN</button></div>`}).join('')}
+function renderResearch(){$('researchList').innerHTML=researchDefs.map(r=>{let done=state.research[r.id],locked=r.need&&!state.research[r.need],can=state.cash>=r.cost&&!done&&!locked;return `<div class="item ${locked?'locked':''}"><div class="item-icon">${r.icon}</div><div><h3>${r.name} ${done?'<span style="color:var(--mint)">✓</span>':''}</h3><p>${locked?'Voraussetzung: '+researchDefs.find(x=>x.id===r.need).name:r.desc}</p><div class="detail">${done?'FREIGESCHALTET':fmt(r.cost)+' €'}</div></div><button class="buy" data-research="${r.id}" ${can?'':'disabled'}>${done?'AKTIV':locked?'GESPERRT':'FORSCHEN'}</button></div>`}).join('')}
+function renderMissions(){$('missionList').innerHTML=missionDefs.map(m=>{let p=m.progress(state),done=p>=m.goal,claimed=state.claimed[m.id];return `<div class="mission"><h3>${m.name}</h3><p>${m.desc}</p><div class="bar"><i style="width:${Math.min(100,p/m.goal*100)}%;background:linear-gradient(90deg,var(--mint),var(--cyan))"></i></div><div class="mission-foot"><span>${fmt(Math.min(p,m.goal))} / ${fmt(m.goal)} · Belohnung ${fmt(m.reward)} €</span><button class="claim" data-claim="${m.id}" ${!done||claimed?'disabled':''}>${claimed?'ERLEDIGT':'ABHOLEN'}</button></div></div>`}).join('')}
+function renderAchievements(){$('achievements').innerHTML=achievementDefs.map(a=>{let done=a.test(state);return `<div class="achievement ${done?'unlocked':''}"><b>${done?'✓':'◇'} ${a.name}</b><br>${a.desc}</div>`}).join('')}
+function renderStats(){$('statList').innerHTML=[['Gesamteinnahmen',fmt(state.total)+' €'],['Aktuelles Guthaben',fmt(state.cash)+' €'],['Produktion pro Sekunde',fmt(production())+' €'],['Manuelle Klicks',state.clicks],['Gekaufte Systeme',state.systems],['Freigeschaltete Forschung',Object.values(state.research).filter(Boolean).length+'/'+researchDefs.length],['Unternehmens-Level',state.level]].map(([a,b])=>`<div class="stat"><span>${a}</span><b>${b}</b></div>`).join('');$('chips').textContent=state.chips;$('available').textContent=availableChips();$('prestigeBonus').textContent='×'+prestigeMult().toFixed(2);$('prestige').disabled=availableChips()<1}
+// Stadt-Ansicht: je mehr Gebäude einer Sorte, desto höher der Turm
+function renderCity(){
+ const types=buildingDefs.filter(b=>(state.owned[b.id]||0)>0);
+ $('cityCount').textContent=state.systems+' Systeme';
+ $('cityBuildings').innerHTML=types.length?types.map((b,i)=>{const n=state.owned[b.id]||0,stage=n>=10?3:n>=4?2:1,h=Math.min(145,52+stage*18+Math.log2(n+1)*17);return `<div class="city-building level-${stage}" style="height:${h}px;animation-delay:${i*.07}s" title="${b.name}: ${n}"><span class="building-symbol">${b.icon}</span><small>${n}×</small></div>`}).join(''):'<div style="align-self:center;color:#8aa7c4;font-size:11px;text-align:center">Deine Stadt wartet auf das erste Gebäude.<br>Kaufe eine Workstation, um loszulegen.</div>';
+}
+function renderEvent(){
+ const active=state.eventUntil>Date.now();
+ $('eventStrip').classList.toggle('active',active);
+ $('eventText').textContent=active?state.eventName:'Weltlage: ruhig – das nächste Ereignis kommt bald.';
+ $('eventTimer').textContent=active?Math.ceil((state.eventUntil-Date.now())/1000)+' s':'';
+}
+function render(){renderHeader();renderBuildings();renderResearch();renderMissions();renderAchievements();renderStats();renderCity();renderEvent()}
+$('clicker').onclick=()=>{let v=clickValue();gain(v);state.clicks++;floatText('+'+fmt(v)+' €');$('clicker').classList.remove('flash');void $('clicker').offsetWidth;$('clicker').classList.add('flash');beep(680);render();save()};
+$('buildings').onclick=e=>{let id=e.target.dataset.build;if(!id)return;let b=buildingDefs.find(x=>x.id===id),c=cost(b);if(state.cash<c)return;state.cash-=c;state.owned[id]++;state.systems++;beep(420);notify(b.name+' gekauft!');render();save()};
+$('researchList').onclick=e=>{let id=e.target.dataset.research;if(!id)return;let r=researchDefs.find(x=>x.id===id);if(!r||state.research[id]||(r.need&&!state.research[r.need])||state.cash<r.cost)return;state.cash-=r.cost;state.research[id]=true;beep(900);showModal('FORSCHUNG ABGESCHLOSSEN',r.name+' ist jetzt aktiv. Dein Imperium wurde verbessert.');render();save()};
+$('missionList').onclick=e=>{let id=e.target.dataset.claim;if(!id)return;let m=missionDefs.find(x=>x.id===id);if(!m||state.claimed[id]||m.progress(state)<m.goal)return;state.claimed[id]=true;gain(m.reward);notify('Mission abgeschlossen: +'+fmt(m.reward)+' €');render();save()};
+function availableChips(){return Math.floor(Math.sqrt(Math.max(0,state.total)/1000000))}
+$('prestige').onclick=()=>{let n=availableChips();if(n<1)return;if(!confirm('Neustart für '+n+' Prestige-Chips? Dein aktueller Fortschritt wird zurückgesetzt.'))return;let chips=state.chips+n,sound=state.sound;state=fresh();state.chips=chips;state.sound=sound;state.eventUntil=0;state.eventProd=1;state.eventClick=1;state.eventName='';buildingDefs.forEach(x=>state.owned[x.id]=0);researchDefs.forEach(x=>state.research[x.id]=false);save();render();notify('Prestige aktiviert! Dauerhafter Bonus: '+Math.round(chips*5)+' %')};
+document.querySelector('.nav').onclick=e=>{let b=e.target.closest('[data-tab]');if(!b)return;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.page').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.tab));render()};
+$('sound').textContent='♫ TON: '+(state.sound?'AN':'AUS');
+$('sound').onclick=()=>{state.sound=!state.sound;$('sound').textContent='♫ TON: '+(state.sound?'AN':'AUS');beep(800);save()};
+$('saveBtn').onclick=()=>{save();notify('Spielstand gespeichert.')};
+$('reset').onclick=()=>{if(confirm('Wirklich den kompletten Spielstand löschen?')){clearInterval(loop);localStorage.removeItem('technical-save-v2');localStorage.removeItem('technical-save');location.reload()}};
+// Offline-Einnahmen: höchstens 8 Stunden
+let offline=Math.min(8*3600,Math.max(0,(Date.now()-(state.last||Date.now()))/1000));if(offline>8&&production()>0){let earned=offline*production();gain(earned);setTimeout(()=>showModal('WILLKOMMEN ZURÜCK','Während deiner Abwesenheit hat dein Imperium '+fmt(earned)+' € produziert.'),250)}
+// Spielschleife: jede Sekunde Geld dazu, Ereignisse prüfen, speichern
+const loop=setInterval(()=>{let now=Date.now(),dt=Math.min(3,(now-lastTick)/1000);lastTick=now;
+ if(state.eventUntil&&now>=state.eventUntil){state.eventUntil=0;state.eventProd=1;state.eventClick=1;state.eventName='';notify('Das Zufallsereignis ist beendet.');}
+ if(now>=eventSchedule){triggerRandomEvent();eventSchedule=now+45000+Math.random()*35000;}
+ if(dt>0){gain(production()*dt);render();save()}
+},1000);
+render();save();
+</script></body></html>
