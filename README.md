@@ -11,5 +11,7 @@ Man erreicht ein Spiel nur über den QR-Code der jeweiligen Gruppe.
 | Gruppe 3 | [Spiel](https://csfcbygdzw-lgtm.github.io/klassenspiele/gruppe-3-e0puac2h/) | [qr.html](https://csfcbygdzw-lgtm.github.io/klassenspiele/gruppe-3-e0puac2h/qr.html) |
 | Gruppe 4 | [Spiel](https://csfcbygdzw-lgtm.github.io/klassenspiele/gruppe-4-wnwvvg8j/) | [qr.html](https://csfcbygdzw-lgtm.github.io/klassenspiele/gruppe-4-wnwvvg8j/qr.html) |
 | Gruppe 5 | [Spiel](https://csfcbygdzw-lgtm.github.io/klassenspiele/gruppe-5-f3og9847/) | [qr.html](https://csfcbygdzw-lgtm.github.io/klassenspiele/gruppe-5-f3og9847/qr.html) |
+| Gruppe 6 | [Spiel](https://csfcbygdzw-lgtm.github.io/klassenspiele/gruppe-6-e46h4w74/) | [qr.html](https://csfcbygdzw-lgtm.github.io/klassenspiele/gruppe-6-e46h4w74/qr.html) |
+| Gruppe 7 | [Spiel](https://csfcbygdzw-lgtm.github.io/klassenspiele/gruppe-7-26lml7us/) | [qr.html](https://csfcbygdzw-lgtm.github.io/klassenspiele/gruppe-7-26lml7us/qr.html) |
 
 Regeln für die Arbeit mit Claude stehen in [CLAUDE.md](CLAUDE.md).
