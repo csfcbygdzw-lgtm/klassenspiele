@@ -1,467 +1,451 @@
 <!doctype html>
 <html lang="de">
 <head>
-  <meta charset="UTF-8">
-  <meta name="robots" content="noindex">
-  <meta name="viewport"
-        content="width=device-width, initial-scale=1,
-        maximum-scale=1, user-scalable=no">
+<meta charset="UTF-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Der verwunschene Held</title>
+<style>
+  * {
+    touch-action: manipulation;
+    -webkit-user-select: none;
+    user-select: none;
+  }
 
-  <title>Jump and Wurm</title>
+  body {
+    margin: 0;
+    background: #111;
+    color: white;
+    font-family: monospace;
+    text-align: center;
+  }
 
-  <style>
-    * {
-      box-sizing: border-box;
-      touch-action: manipulation;
-    }
+  h1 {
+    color: #f2c94c;
+    margin: 8px 0 0;
+    font-size: 26px;
+  }
 
-    body {
-      margin: 0;
-      overflow: hidden;
-      background: #182b38;
-      font-family: Arial, sans-serif;
-    }
+  canvas {
+    /* So breit wie möglich, aber nie höher als gut 60 % des Bildschirms */
+    width: min(800px, 95vw, 104vh);
+    border: 5px solid #d6a93a;
+    image-rendering: pixelated;
+    background: #315c35;
+  }
 
-    #spiel {
-      position: relative;
-      width: 100vw;
-      height: 100vh;
-      height: 100dvh; /* auf dem iPad: Höhe ohne die Safari-Leiste */
-      overflow: hidden;
-      background: linear-gradient(#8bdcf5 0 42%, #8b572f 42%);
-    }
+  #info {
+    margin: 6px;
+    font-size: 16px;
+  }
 
-    #anzeige {
-      position: absolute;
-      z-index: 10;
-      top: 10px;
-      left: 10px;
-      right: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 8px;
-      border-radius: 12px;
-      background: rgba(255,255,255,.9);
-      font-weight: bold;
-      font-size: 14px;
-    }
+  /* Touch-Knöpfe fürs iPad */
+  #steuerung {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: min(800px, 95vw);
+    margin: 6px auto;
+  }
 
-    #erde {
-      position: absolute;
-      bottom: 0;
-      width: 100%;
-      height: 58%;
-      background:
-        radial-gradient(#56341f 2px, transparent 2px),
-        #8b572f;
-      background-size: 30px 25px;
-      border-top: 10px solid #5b351e;
-    }
+  #steuerkreuz {
+    display: grid;
+    grid-template-columns: repeat(3, 60px);
+    grid-template-rows: repeat(2, 54px);
+    gap: 6px;
+  }
 
-    #wurm {
-      position: absolute;
-      z-index: 5;
-      left: 50px;
-      bottom: 30%;
-      width: 105px;
-      height: 43px;
-      border: 4px solid #9c493b;
-      border-radius: 50%;
-      background: #e58b73;
-      font-size: 24px;
-      text-align: right;
-      padding: 6px;
-    }
+  #steuerung button {
+    margin: 0;
+    font-size: 24px;
+  }
 
-    #wurm::before {
-      content: "🎉";
-      position: absolute;
-      top: -38px;
-      right: 15px;
-      font-size: 30px;
-    }
+  #angriff {
+    width: 160px;
+    height: 114px;
+    background: #9c3030;
+    border-color: #ff9d9d;
+  }
 
-    .hindernis {
-      position: absolute;
-      z-index: 3;
-      bottom: 30%;
-      padding: 12px;
-      border: 4px solid #432918;
-      border-radius: 8px;
-      background: #6e4b2d;
-      font-size: 30px;
-    }
+  #frage {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #000b;
+    align-items: center;
+    justify-content: center;
+  }
 
-    #stift {
-      left: 45%;
-      transform: rotate(-8deg);
-      background: #efbd43;
-    }
+  #box {
+    background: #252525;
+    border: 3px solid #e5bd4b;
+    padding: 20px;
+    width: 420px;
+    max-width: 85%;
+  }
 
-    #stein {
-      left: 70%;
-      bottom: 24%;
-    }
+  button {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    margin: 8px 0;
+    padding: 10px;
+    font-family: monospace;
+    font-size: 16px;
+    cursor: pointer;
+    background: #3d7548;
+    color: white;
+    border: 2px solid #b7df9d;
+  }
 
-    #frau {
-      position: absolute;
-      z-index: 4;
-      right: 5%;
-      bottom: 31%;
-      font-size: 60px;
-      text-align: center;
-    }
-
-    #frau span {
-      display: block;
-      padding: 5px;
-      border-radius: 8px;
-      background: white;
-      font-size: 14px;
-      font-weight: bold;
-    }
-
-    #steuerung {
-      position: absolute;
-      z-index: 20;
-      bottom: 15px;
-      left: 15px;
-      right: 15px;
-      display: flex;
-      justify-content: space-between;
-    }
-
-    button {
-      min-width: 60px;
-      min-height: 44px;
-      margin: 4px;
-      padding: 14px;
-      border: 0;
-      border-radius: 14px;
-      background: white;
-      color: #3e2718;
-      font-size: 18px;
-      font-weight: bold;
-      box-shadow: 0 4px #63432b;
-    }
-
-    #frageBox,
-    #startBox,
-    #endeBox {
-      position: absolute;
-      z-index: 50;
-      inset: 0;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      background: rgba(0,0,0,.65);
-    }
-
-    .karte {
-      width: 100%;
-      max-width: 570px;
-      padding: 22px;
-      border: 5px solid #744623;
-      border-radius: 20px;
-      background: #fff4d6;
-      text-align: center;
-    }
-
-    .antworten {
-      display: grid;
-      gap: 10px;
-      margin-top: 15px;
-    }
-
-    .antworten button {
-      width: 100%;
-      background: #ffd979;
-    }
-
-    #rueckmeldung {
-      font-weight: bold;
-    }
-
-    @media (orientation: portrait) {
-      #anzeige {
-        font-size: 11px;
-      }
-
-      #wurm {
-        width: 85px;
-        height: 38px;
-      }
-
-      #frau {
-        font-size: 48px;
-      }
-    }
-  </style>
+  button:active {
+    background: #57995e;
+  }
+</style>
 </head>
 
 <body>
 
-<div id="spiel">
+<h1>DER VERWUNSCHENE HELD</h1>
 
-  <div id="erde"></div>
+<div id="info">
+  Leben: <b id="leben">3</b> |
+  Herzen: <b id="herzen">0</b>/3 |
+  Waffe: <b id="waffe">Holzschwert</b>
+</div>
 
-  <div id="anzeige">
-    <span>🪱 Jump and Wurm</span>
-    <span id="levelAnzeige">Level 1</span>
-    <span>⭐ <b id="punkte">0</b></span>
-    <span>❤️ <b id="leben">3</b></span>
+<canvas id="spiel" width="800" height="480"></canvas>
+
+<!-- Knöpfe zum Tippen: Pfeile zum Laufen, roter Knopf zum Angreifen -->
+<div id="steuerung">
+  <div id="steuerkreuz">
+    <span></span>
+    <button data-taste="ArrowUp">▲</button>
+    <span></span>
+    <button data-taste="ArrowLeft">◀</button>
+    <button data-taste="ArrowDown">▼</button>
+    <button data-taste="ArrowRight">▶</button>
   </div>
+  <button id="angriff">⚔️ Angriff</button>
+</div>
 
-  <div id="wurm">👀🙂</div>
-
-  <div id="stift" class="hindernis">✏️</div>
-  <div id="stein" class="hindernis">🪨</div>
-
-  <div id="frau">
-    👩‍🏫
-    <span>Lehrerin</span>
+<div id="frage">
+  <div id="box">
+    <h2 id="titel"></h2>
+    <p id="text"></p>
+    <div id="antworten"></div>
   </div>
-
-  <div id="steuerung">
-    <div>
-      <button onclick="bewegen(-20)">◀</button>
-      <button onclick="bewegen(20)">▶</button>
-    </div>
-
-    <div>
-      <button onclick="springen()">⬆ Springen</button>
-    </div>
-  </div>
-
-  <div id="startBox" style="display:flex">
-    <div class="karte">
-      <h1>🪱 Jump and Wurm</h1>
-      <p>
-        Hilf Wurmi durch 12 Lernlevel.
-        Springe über Hindernisse und beantworte die Fragen der Lehrerin.
-      </p>
-      <button onclick="starten()">Spiel starten</button>
-    </div>
-  </div>
-
-  <div id="frageBox">
-    <div class="karte">
-      <h2>Die Lehrerin fragt:</h2>
-      <p id="frage"></p>
-      <div id="antworten" class="antworten"></div>
-      <p id="rueckmeldung"></p>
-    </div>
-  </div>
-
-  <div id="endeBox">
-    <div class="karte">
-      <h1>🎉 Geschafft!</h1>
-      <p>Du bist ein Regenwurm-Profi!</p>
-      <p>Deine Punkte: <b id="endPunkte">0</b></p>
-      <button onclick="location.reload()">Nochmal spielen</button>
-    </div>
-  </div>
-
 </div>
 
 <!-- Die Fragen stehen in einer eigenen Datei, damit man sie leicht ändern kann -->
 <script src="fragen.js"></script>
 
 <script>
-  let level = 0;
-  let punkte = 0;
-  let leben = 3;
-  let x = 50;
-  let y = 0;
-  let geschwindigkeit = 0;
-  let amBoden = true;
-  let spielLaeuft = false;
-  let frageOffen = false;
+const canvas = document.getElementById("spiel");
+const ctx = canvas.getContext("2d");
 
-  const wurm = document.getElementById("wurm");
+let taste = {};
+let letzterZeit = 0;
 
-  function starten() {
-    document.getElementById("startBox").style.display = "none";
-    spielLaeuft = true;
-    anzeigen();
+let held = {
+  x: 400,
+  y: 240,
+  leben: 3,
+  herzen: 0,
+  waffe: "Holzschwert"
+};
+
+let kisten = [
+  {x: 120, y: 100, offen: false, gegenstand: "Bronzerüstung"},
+  {x: 650, y: 90, offen: false, gegenstand: "Eisenschwert"},
+  {x: 690, y: 380, offen: false, gegenstand: "Heiltrank"}
+];
+
+// "geschafft" wird true, wenn der Boss dieses Dungeons besiegt ist
+let dungeons = [
+  { x: 90,  y: 390, name: "ROM-DUNGEON",                thema: "Rom",           boss: "Minotauros", geschafft: false },
+  { x: 400, y: 55,  name: "MITTELALTER-DUNGEON",        thema: "Mittelalter",   boss: "Medusa",     geschafft: false },
+  { x: 720, y: 220, name: "DUNGEON DER FRÜHEN NEUZEIT", thema: "Frühe Neuzeit", boss: "Hydra",      geschafft: false }
+];
+
+let boss = null;
+let endboss = null;
+
+// Zeigt eine Meldung. Vorher alle Tasten loslassen,
+// sonst läuft der Held nach der Meldung von allein weiter.
+function meldung(nachricht) {
+  taste = {};
+  alert(nachricht);
+}
+
+function rechteck(x, y, breite, hoehe, farbe) {
+  ctx.fillStyle = farbe;
+  ctx.fillRect(x, y, breite, hoehe);
+}
+
+function text(text, x, y, farbe = "white") {
+  ctx.fillStyle = farbe;
+  ctx.font = "14px monospace";
+  ctx.fillText(text, x, y);
+}
+
+function zeichnen() {
+  rechteck(0, 0, 800, 480, "#315c35");
+
+  // Graslinien
+  for (let x = 0; x < 800; x += 40) {
+    rechteck(x, 0, 2, 480, "#3b7040");
   }
 
-  function bewegen(richtung) {
-    if (!spielLaeuft || frageOffen) return;
+  for (let y = 0; y < 480; y += 40) {
+    rechteck(0, y, 800, 2, "#3b7040");
+  }
 
-    x += richtung;
+  // Schloss in der Mitte
+  rechteck(260, 150, 280, 180, "#795333");
+  rechteck(280, 170, 240, 140, "#ad804d");
+  rechteck(310, 210, 45, 100, "#35251e");
+  rechteck(445, 210, 45, 100, "#35251e");
 
-    if (x < 5) x = 5;
-    if (x > window.innerWidth - 120) {
-      x = window.innerWidth - 120;
+  // Dungeon-Eingänge (geschaffte werden grau mit Haken)
+  for (const dungeon of dungeons) {
+    rechteck(dungeon.x - 22, dungeon.y - 22, 44, 44, "#3b2525");
+    rechteck(dungeon.x - 15, dungeon.y - 15, 30, 30, dungeon.geschafft ? "#777" : "#d7a83b");
+    text(dungeon.geschafft ? "✓" : "?", dungeon.x - 4, dungeon.y + 6, "#111");
+  }
+
+  // Kisten
+  for (const kiste of kisten) {
+    rechteck(kiste.x - 12, kiste.y - 10, 24, 20, kiste.offen ? "#69452b" : "#c78c2c");
+    rechteck(kiste.x - 12, kiste.y - 2, 24, 4, "#f5d76e");
+  }
+
+  // Normaler Boss
+  if (boss) {
+    ctx.fillStyle = "#9c3030";
+    ctx.beginPath();
+    ctx.arc(boss.x, boss.y, 23, 0, Math.PI * 2);
+    ctx.fill();
+
+    text(boss.name, boss.x - 35, boss.y - 32);
+    text("Leben: " + boss.leben, boss.x - 35, boss.y + 42);
+  }
+
+  // Graf Dracula
+  if (endboss) {
+    ctx.fillStyle = "#260b35";
+    ctx.beginPath();
+    ctx.arc(endboss.x, endboss.y, 30, 0, Math.PI * 2);
+    ctx.fill();
+
+    rechteck(endboss.x - 24, endboss.y + 15, 48, 35, "#260b35");
+    text("GRAF DRACULA", endboss.x - 55, endboss.y - 42, "#ff5555");
+    text("Leben: " + endboss.leben, endboss.x - 35, endboss.y + 65);
+  }
+
+  // Held
+  rechteck(held.x - 10, held.y - 10, 20, 20, "#3264ba");
+  rechteck(held.x - 6, held.y - 16, 12, 7, "#e9b990");
+
+  if (held.waffe === "Legendenschwert") {
+    rechteck(held.x + 9, held.y - 5, 25, 5, "#f4d35e");
+  } else {
+    rechteck(held.x + 9, held.y - 5, 16, 5, "#a8773e");
+  }
+
+  requestAnimationFrame(zeichnen);
+}
+
+function bewegen(zeit) {
+  let delta = Math.min((zeit - letzterZeit) / 16, 3);
+  letzterZeit = zeit;
+
+  let dx = 0;
+  let dy = 0;
+
+  if (taste["ArrowRight"] || taste["d"]) dx++;
+  if (taste["ArrowLeft"] || taste["a"]) dx--;
+  if (taste["ArrowDown"] || taste["s"]) dy++;
+  if (taste["ArrowUp"] || taste["w"]) dy--;
+
+  held.x += dx * 3 * delta;
+  held.y += dy * 3 * delta;
+
+  held.x = Math.max(15, Math.min(785, held.x));
+  held.y = Math.max(25, Math.min(465, held.y));
+
+  prüfen();
+  requestAnimationFrame(bewegen);
+}
+
+function abstand(a, b) {
+  return Math.hypot(a.x - b.x, a.y - b.y);
+}
+
+function prüfen() {
+  // Kisten öffnen
+  for (const kiste of kisten) {
+    if (!kiste.offen && abstand(held, kiste) < 30) {
+      kiste.offen = true;
+
+      if (kiste.gegenstand === "Eisenschwert") {
+        held.waffe = "Eisenschwert";
+        document.getElementById("waffe").textContent = held.waffe;
+      }
+
+      if (kiste.gegenstand === "Heiltrank") {
+        held.leben = 3;
+        document.getElementById("leben").textContent = held.leben;
+      }
     }
+  }
 
-    anzeigen();
+  // Dungeon betreten (nur, wenn er noch nicht geschafft ist)
+  for (const dungeon of dungeons) {
+    if (!dungeon.geschafft && !boss && !endboss && abstand(held, dungeon) < 38) {
+      frageStellen(dungeon);
+    }
+  }
+}
 
-    // Hat Wurmi drei Viertel des Weges geschafft, kommt die Frage
-    if (x > window.innerWidth * 0.75) {
-      frageAnzeigen();
+// Ein Schlag pro Tastendruck (vorher traf man in jedem Bild einmal,
+// dadurch war jeder Boss sofort besiegt)
+function angreifen() {
+  // Boss angreifen
+  if (boss && abstand(held, boss) < 45) {
+    boss.leben--;
+
+    if (boss.leben <= 0) {
+      boss.dungeon.geschafft = true;
+      boss = null;
+      held.herzen++;
+
+      document.getElementById("herzen").textContent = held.herzen;
+
+      if (held.herzen >= 3) {
+        held.waffe = "Legendenschwert";
+        document.getElementById("waffe").textContent = held.waffe;
+        meldung("Du hast das Legendenschwert erhalten!");
+      }
     }
   }
 
-  function springen() {
-    if (!spielLaeuft || frageOffen || !amBoden) return;
-
-    amBoden = false;
-    geschwindigkeit = 15;
-    springenAnimation();
-  }
-
-  function springenAnimation() {
-    y += geschwindigkeit;
-    geschwindigkeit -= 0.8;
-
-    if (y <= 0) {
-      y = 0;
-      geschwindigkeit = 0;
-      amBoden = true;
-    }
-
-    anzeigen();
-
-    if (!amBoden) {
-      requestAnimationFrame(springenAnimation);
-    }
-  }
-
-  function anzeigen() {
-    wurm.style.left = x + "px";
-    wurm.style.bottom =
-      "calc(30% + " + y + "px)";
-
-    // fragen.length = so viele Fragen stehen in fragen.js
-    document.getElementById("levelAnzeige").textContent =
-      "Level " + Math.min(level + 1, fragen.length) + "/" + fragen.length;
-
-    document.getElementById("punkte").textContent = punkte;
-    document.getElementById("leben").textContent = leben;
-  }
-
-  function frageAnzeigen() {
-    if (frageOffen || level >= fragen.length) return;
-
-    frageOffen = true;
-
-    const aktuelleFrage = fragen[level];
-
-    document.getElementById("frage").textContent =
-      aktuelleFrage.frage;
-
-    document.getElementById("rueckmeldung").textContent = "";
-
-    const antworten =
-      document.getElementById("antworten");
-
-    antworten.innerHTML = "";
-
-    // Reihenfolge mischen, damit die richtige Antwort nicht immer oben steht
-    const reihenfolge = aktuelleFrage.antworten.map(function(a, i) { return i; });
-    reihenfolge.sort(function() { return Math.random() - 0.5; });
-
-    reihenfolge.forEach(function(index) {
-      const button = document.createElement("button");
-
-      button.textContent = aktuelleFrage.antworten[index];
-
-      button.onclick = function() {
-        antwortPruefen(index);
-      };
-
-      antworten.appendChild(button);
-    });
-
-    document.getElementById("frageBox").style.display = "flex";
-  }
-
-  function antwortPruefen(antwort) {
-    const aktuelleFrage = fragen[level];
-    const rueckmeldung =
-      document.getElementById("rueckmeldung");
-
-    const buttons =
-      document.querySelectorAll("#antworten button");
-
-    buttons.forEach(function(button) {
-      button.disabled = true;
-    });
-
-    if (antwort === aktuelleFrage.richtig) {
-      punkte += 10;
-      rueckmeldung.textContent =
-        "Richtig! Wurmi darf weiter.";
-      rueckmeldung.style.color = "green";
-
-      setTimeout(function() {
-        level++;
-        x = 30;
-        frageOffen = false;
-
-        document.getElementById("frageBox").style.display =
-          "none";
-
-        if (level >= fragen.length) {
-          spielLaeuft = false;
-          document.getElementById("endPunkte").textContent =
-            punkte;
-          document.getElementById("endeBox").style.display =
-            "flex";
-        }
-
-        anzeigen();
-      }, 900);
-
+  // Graf Dracula angreifen
+  if (endboss && abstand(held, endboss) < 55) {
+    if (held.waffe !== "Legendenschwert") {
+      meldung("Deine Waffe ist zu schwach! Du brauchst das Legendenschwert.");
     } else {
-      leben--;
+      endboss.leben--;
 
-      // Die richtige Antwort zeigen, damit man daraus lernt
-      rueckmeldung.textContent =
-        "Leider falsch. Richtig ist: " +
-        aktuelleFrage.antworten[aktuelleFrage.richtig];
-      rueckmeldung.style.color = "red";
-
-      // Etwas länger warten, damit man die Lösung lesen kann
-      setTimeout(function() {
-        document.getElementById("frageBox").style.display =
-          "none";
-
-        frageOffen = false;
-        x = 30;
-
-        if (leben <= 0) {
-          alert("Du hast leider keine Leben mehr.");
-          location.reload();
-        }
-
-        anzeigen();
-      }, 2500);
+      if (endboss.leben <= 0) {
+        endboss = null;
+        meldung("Sieg! Du hast Graf Dracula besiegt und die Geschichte gerettet!");
+      }
     }
   }
+}
 
-  window.addEventListener("keydown", function(event) {
-    if (event.key === "ArrowLeft") {
-      bewegen(-20);
-    }
+function frageStellen(dungeon) {
+  if (document.getElementById("frage").style.display === "flex") return;
+  taste = {};
 
-    if (event.key === "ArrowRight") {
-      bewegen(20);
-    }
+  const liste = fragen[dungeon.thema];
+  const frage = liste[Math.floor(Math.random() * liste.length)];
 
-    if (event.key === " " ||
-        event.key === "ArrowUp") {
-      springen();
-    }
+  document.getElementById("titel").textContent = dungeon.name;
+  document.getElementById("text").textContent = frage.frage;
+
+  const antworten = document.getElementById("antworten");
+  antworten.innerHTML = "";
+
+  // Reihenfolge mischen, damit die richtige Antwort nicht immer oben steht
+  const reihenfolge = frage.antworten.map((a, i) => i);
+  reihenfolge.sort(() => Math.random() - 0.5);
+
+  reihenfolge.forEach((index) => {
+    const button = document.createElement("button");
+    button.textContent = frage.antworten[index];
+
+    button.onclick = function () {
+      document.getElementById("frage").style.display = "none";
+
+      // Held ein Stück vom Eingang wegschieben, sonst kommt sofort wieder eine Frage
+      held.x = dungeon.x + (400 - dungeon.x) * 0.25;
+      held.y = dungeon.y + (240 - dungeon.y) * 0.25;
+
+      if (index === frage.richtig) {
+        boss = {
+          x: dungeon.x,
+          y: dungeon.y,
+          name: dungeon.boss,
+          leben: 3,
+          dungeon: dungeon
+        };
+
+        meldung("Richtig! Besiege jetzt " + dungeon.boss + " und erhalte ein Herz.");
+      } else {
+        held.leben--;
+        document.getElementById("leben").textContent = held.leben;
+
+        if (held.leben <= 0) {
+          meldung("Game Over! Das Spiel beginnt von vorn.");
+          location.reload();
+        } else {
+          // Die richtige Antwort zeigen, damit man daraus lernt
+          meldung("Das war leider falsch. Richtig ist: " + frage.antworten[frage.richtig]);
+        }
+      }
+    };
+
+    antworten.appendChild(button);
   });
 
-  window.addEventListener("resize", anzeigen);
+  document.getElementById("frage").style.display = "flex";
+}
 
-  anzeigen();
+// Endboss erscheint nach drei Herzen
+setInterval(function () {
+  if (held.herzen >= 3 && !boss && !endboss) {
+    endboss = {
+      x: 400,
+      y: 240,
+      leben: 8
+    };
+
+    meldung("Graf Dracula ist erschienen! Besiege ihn mit dem Legendenschwert!");
+  }
+}, 1000);
+
+// Tastatur (am Computer)
+window.addEventListener("keydown", function (event) {
+  taste[event.key] = true;
+
+  if (event.key === " ") {
+    event.preventDefault();
+    if (!event.repeat) angreifen();
+  }
+});
+
+window.addEventListener("keyup", function (event) {
+  taste[event.key] = false;
+});
+
+// Touch-Knöpfe (am iPad): Finger drauf = Taste gedrückt, Finger weg = losgelassen
+document.querySelectorAll("[data-taste]").forEach(function (knopf) {
+  const name = knopf.dataset.taste;
+  knopf.addEventListener("pointerdown", function (e) { e.preventDefault(); taste[name] = true; });
+  ["pointerup", "pointercancel", "pointerleave"].forEach(function (art) {
+    knopf.addEventListener(art, function () { taste[name] = false; });
+  });
+});
+
+document.getElementById("angriff").addEventListener("pointerdown", function (e) {
+  e.preventDefault();
+  angreifen();
+});
+
+zeichnen();
+requestAnimationFrame(bewegen);
 </script>
 
 </body>

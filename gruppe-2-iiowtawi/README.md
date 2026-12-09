@@ -2,9 +2,9 @@
 
 Projektordner von Gruppe 2.
 
-- **Spielname:** Jump and Wurm
-- **Idee:** Wurmi kriecht durch 12 Level. Am Ende jedes Levels kommt eine Frage zum Regenwurm. Richtig = nächstes Level, falsch = ein Leben weniger (3 Leben).
-- **Steuerung:** Pfeil-Knöpfe ◀ ▶ zum Kriechen, Knopf „Springen“. Die Fragen stehen in `fragen.js`.
+- **Spielname:** Der verwunschene Held
+- **Idee:** Der Held besucht drei Dungeons (Rom, Mittelalter, Frühe Neuzeit). Richtige Antwort = Boss erscheint, besiegt = ein Herz. Mit 3 Herzen gibt es das Legendenschwert gegen Graf Dracula. Falsche Antwort = ein Leben weniger.
+- **Steuerung:** Pfeil-Knöpfe zum Laufen, roter Knopf „Angriff“ (am Computer: WASD/Pfeile und Leertaste). Die Fragen stehen in `fragen.js`.
 
 Das Spiel startet mit `index.html` in diesem Ordner.
 
