@@ -2,9 +2,9 @@
 
 Projektordner von Gruppe 2.
 
-- **Spielname:** Der verwunschene Held
-- **Idee:** Der Held besucht drei Dungeons (Rom, Mittelalter, Frühe Neuzeit). Richtige Antwort = Boss erscheint, besiegt = ein Herz. Mit 3 Herzen gibt es das Legendenschwert gegen Graf Dracula. Falsche Antwort = ein Leben weniger.
-- **Steuerung:** Pfeil-Knöpfe zum Laufen, roter Knopf „Angriff“ (am Computer: WASD/Pfeile und Leertaste). Die Fragen stehen in `fragen.js`.
+- **Spielname:** Mythos of Olympus
+- **Idee:** Der Held befreit die Tempel von Poseidon, Ares und Hades und findet das Master-Schwert. Am Ende muss er im Olymp-Tempel die Götterprüfung bestehen (alle Fragen richtig), dann kommt Typhon. Falsche Antwort = ein Herz weniger.
+- **Steuerung:** Pfeil-Knöpfe zum Laufen, Knöpfe für Reden, Karte und Schwert (am Computer: WASD/Pfeile, E, M, Leertaste). Die Fragen stehen in `fragen.js`.
 
 Das Spiel startet mit `index.html` in diesem Ordner.
 

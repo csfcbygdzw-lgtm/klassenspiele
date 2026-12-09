@@ -1,452 +1,229 @@
 <!doctype html>
 <html lang="de">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="robots" content="noindex">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Der verwunschene Held</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Mythos of Olympus — 4-Bit Adventure</title>
 <style>
-  * {
-    touch-action: manipulation;
-    -webkit-user-select: none;
-    user-select: none;
-  }
-
-  body {
-    margin: 0;
-    background: #111;
-    color: white;
-    font-family: monospace;
-    text-align: center;
-  }
-
-  h1 {
-    color: #f2c94c;
-    margin: 8px 0 0;
-    font-size: 26px;
-  }
-
-  canvas {
-    /* So breit wie möglich, aber nie höher als gut 60 % des Bildschirms */
-    width: min(800px, 95vw, 104vh);
-    border: 5px solid #d6a93a;
-    image-rendering: pixelated;
-    background: #315c35;
-  }
-
-  #info {
-    margin: 6px;
-    font-size: 16px;
-  }
-
-  /* Touch-Knöpfe fürs iPad */
-  #steuerung {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    width: min(800px, 95vw);
-    margin: 6px auto;
-  }
-
-  #steuerkreuz {
-    display: grid;
-    grid-template-columns: repeat(3, 60px);
-    grid-template-rows: repeat(2, 54px);
-    gap: 6px;
-  }
-
-  #steuerung button {
-    margin: 0;
-    font-size: 24px;
-  }
-
-  #angriff {
-    width: 160px;
-    height: 114px;
-    background: #9c3030;
-    border-color: #ff9d9d;
-  }
-
-  #frage {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: #000b;
-    align-items: center;
-    justify-content: center;
-  }
-
-  #box {
-    background: #252525;
-    border: 3px solid #e5bd4b;
-    padding: 20px;
-    width: 420px;
-    max-width: 85%;
-  }
-
-  button {
-    display: block;
-    width: 100%;
-    min-height: 44px;
-    margin: 8px 0;
-    padding: 10px;
-    font-family: monospace;
-    font-size: 16px;
-    cursor: pointer;
-    background: #3d7548;
-    color: white;
-    border: 2px solid #b7df9d;
-  }
-
-  button:active {
-    background: #57995e;
-  }
+:root{color-scheme:dark}*{box-sizing:border-box;touch-action:manipulation;-webkit-user-select:none;user-select:none}body{margin:0;background:#101820;color:#f6e8bd;font-family:monospace;display:flex;justify-content:center;min-height:100vh;padding:14px}
+/* Breite so wählen, dass alles ohne Scrollen auf den iPad-Bildschirm passt */
+#wrap{width:min(100%,980px,max(480px,calc((100dvh - 380px)*1.6)))}h1{font-size:clamp(18px,3vw,27px);margin:4px 0 8px;color:#f5d477;letter-spacing:2px}
+#sub{color:#b8c5a5;font-size:12px;margin-bottom:10px}
+#gamebox{position:relative;border:4px solid #d5b66b;background:#182b29;box-shadow:0 0 0 4px #604d35;overflow:hidden}
+canvas{display:block;width:100%;height:auto;image-rendering:pixelated;image-rendering:crisp-edges}
+#hud{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;padding:9px 10px;background:#263a35;border:2px solid #a68b54;margin-top:8px;font-size:13px}
+#message{min-height:48px;padding:10px;background:#182b29;border:2px solid #6f6848;margin-top:8px;line-height:1.45;font-size:13px}
+#controls{font-size:12px;color:#c7d0b6;line-height:1.7;margin-top:9px}
+#overlay,#quiz{position:absolute;inset:0;background:#0b1414ef;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px}
+#quiz{display:none}
+.panel{max-width:560px;border:3px solid #d5b66b;background:#20332d;padding:22px;box-shadow:6px 6px #101820}
+.panel h2{color:#f5d477;margin-top:0}.panel p{line-height:1.55;font-size:13px}
+button{font: bold 14px monospace;color:#1b241e;background:#f0d17a;border:0;padding:12px 18px;cursor:pointer;min-height:44px}
+button:active{background:#fff0aa}
+#antworten button{display:block;width:100%;margin:8px 0}
+#maptag{color:#f5d477}
+/* Touch-Knöpfe fürs iPad */
+#touch{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px}
+#pad{display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(2,52px);gap:6px}
+#aktionen{display:flex;gap:8px}
+#touch button{min-width:56px;min-height:52px;font-size:18px;padding:6px 12px}
+/* Wenig Platz in der Höhe (iPad quer): Erklärtext ausblenden, die Knöpfe sind ja beschriftet */
+@media(max-height:760px){#controls{display:none}}
+@media(max-width:600px){body{padding:7px}#hud{font-size:11px;gap:7px}#message{font-size:12px}}
 </style>
 </head>
-
-<body>
-
-<h1>DER VERWUNSCHENE HELD</h1>
-
-<div id="info">
-  Leben: <b id="leben">3</b> |
-  Herzen: <b id="herzen">0</b>/3 |
-  Waffe: <b id="waffe">Holzschwert</b>
+<body><main id="wrap">
+<h1>MYTHOS OF OLYMPUS</h1><div id="sub">Ein kleines 4-Bit-Abenteuer in einer Welt voller Götter, Monster und vergessener Tempel.</div>
+<div id="gamebox"><canvas id="game" width="640" height="400"></canvas>
+<div id="overlay"><div class="panel"><h2>MYTHOS OF OLYMPUS</h2><p>Vor langer Zeit stahl Typhon die Flamme des Olymps. Drei Tempel wurden versiegelt. Du erwachst auf dem Himmelsplateau – und musst die Götterprüfung bestehen, die Tempel öffnen und das Master-Schwert finden.</p><p><b>Dein Ziel:</b> Besiege die Wächter von Poseidon, Ares und Hades. Danach wartet Typhon im Olymp-Tempel. Vorher musst du dort alle Fragen der Götterprüfung richtig beantworten.</p><button id="start">ABENTEUER BEGINNEN</button></div></div>
+<!-- Fragen-Fenster für die Götterprüfung -->
+<div id="quiz"><div class="panel"><h2 id="quiztitel">GÖTTERPRÜFUNG</h2><p id="quizfrage"></p><div id="antworten"></div></div></div>
 </div>
-
-<canvas id="spiel" width="800" height="480"></canvas>
-
-<!-- Knöpfe zum Tippen: Pfeile zum Laufen, roter Knopf zum Angreifen -->
-<div id="steuerung">
-  <div id="steuerkreuz">
-    <span></span>
-    <button data-taste="ArrowUp">▲</button>
-    <span></span>
-    <button data-taste="ArrowLeft">◀</button>
-    <button data-taste="ArrowDown">▼</button>
-    <button data-taste="ArrowRight">▶</button>
+<div id="hud"><span id="hp">♥♥♥♥♥</span><span id="gear">Rüstung: Reisekleidung</span><span id="quest">Tempel: 0/3</span><span id="maptag">KARTE: M</span></div>
+<div id="message">Sprich mit dem alten Orakel am Plateau.</div>
+<!-- Knöpfe zum Tippen: Pfeile = laufen, Schwert, Reden/Öffnen, Karte -->
+<div id="touch">
+  <div id="pad">
+    <span></span><button data-taste="ArrowUp">▲</button><span></span>
+    <button data-taste="ArrowLeft">◀</button><button data-taste="ArrowDown">▼</button><button data-taste="ArrowRight">▶</button>
   </div>
-  <button id="angriff">⚔️ Angriff</button>
-</div>
-
-<div id="frage">
-  <div id="box">
-    <h2 id="titel"></h2>
-    <p id="text"></p>
-    <div id="antworten"></div>
+  <div id="aktionen">
+    <button id="k-reden">💬 Reden</button>
+    <button id="k-karte">🗺️</button>
+    <button id="k-schwert">⚔️ Schwert</button>
   </div>
 </div>
-
+<div id="controls"><b>Steuerung:</b> Pfeil-Knöpfe = laufen · ⚔️ = Schwert · 💬 = reden / Truhe öffnen · 🗺️ = Karte. Mit Tastatur: WASD / Pfeile, Leertaste, E, M.</div>
+</main>
 <!-- Die Fragen stehen in einer eigenen Datei, damit man sie leicht ändern kann -->
 <script src="fragen.js"></script>
-
 <script>
-const canvas = document.getElementById("spiel");
-const ctx = canvas.getContext("2d");
-
-let taste = {};
-let letzterZeit = 0;
-
-let held = {
-  x: 400,
-  y: 240,
-  leben: 3,
-  herzen: 0,
-  waffe: "Holzschwert"
-};
-
-let kisten = [
-  {x: 120, y: 100, offen: false, gegenstand: "Bronzerüstung"},
-  {x: 650, y: 90, offen: false, gegenstand: "Eisenschwert"},
-  {x: 690, y: 380, offen: false, gegenstand: "Heiltrank"}
+(()=>{
+const c=document.getElementById('game'),ctx=c.getContext('2d'),W=640,H=400,T=16,MW=80,MH=50;
+ctx.imageSmoothingEnabled=false;
+const keys={},msg=document.getElementById('message');
+let started=false,showMap=false,frame=0,last=0,attack=0,invuln=0,gameOver=false,ending=false;
+const world=Array.from({length:MH},()=>Array(MW).fill(0));
+// Durch diese Felder kann man nicht laufen: 1 Wasser, 2 Wald, 3 und 4 Felsen.
+// (Vorher waren auch Wege, Plateau und Tempel gesperrt – der Held konnte sich gar nicht bewegen.)
+const solid=new Set([1,2,3,4]);
+function tile(x,y,v){if(x>=0&&y>=0&&x<MW&&y<MH)world[y][x]=v}
+function rect(x,y,w,h,v){for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)tile(i,j,v)}
+// Terrain: sea border, grassland, paths, cliffs and forest.
+for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){if(x<2||y<2||x>MW-3||y>MH-3)tile(x,y,1);else tile(x,y,0)}
+// water pools
+rect(8,7,12,8,1);rect(10,9,8,4,1);rect(55,8,14,10,1);rect(58,10,8,6,1);
+rect(8,35,16,9,1);rect(11,37,10,5,1);rect(54,34,14,10,1);
+// forests and mountain ridges
+for(let y=8;y<43;y++)for(let x=26;x<31;x++)if(!(y>20&&y<29))tile(x,y,2);
+for(let y=7;y<43;y++)for(let x=47;x<51;x++)if(!(y>22&&y<30))tile(x,y,2);
+rect(33,5,10,4,3);rect(34,6,8,2,4);rect(34,39,10,4,3);rect(35,40,8,2,4);
+rect(4,23,9,3,2);rect(68,23,8,3,2);
+// paths
+for(let x=9;x<71;x++)for(let y=24;y<27;y++)tile(x,y,5);
+for(let y=12;y<39;y++)for(let x=38;x<41;x++)tile(x,y,5);
+for(let x=18;x<39;x++)tile(x,18,5);for(let y=18;y<25;y++)tile(18,y,5);
+for(let x=40;x<62;x++)tile(x,34,5);for(let y=25;y<35;y++)tile(61,y,5);
+// plateau and landmarks
+rect(34,20,9,9,6);rect(36,21,5,7,7);
+rect(14,15,7,7,8);rect(57,15,7,7,8);rect(57,29,7,7,8);
+rect(37,4,7,5,9);
+// little decorative flowers
+for(let i=0;i<130;i++){let x=3+Math.floor(Math.random()*74),y=3+Math.floor(Math.random()*44);if(world[y][x]===0&&Math.random()<.7)tile(x,y,10)}
+const player={x:38.5*T,y:25*T,w:11,h:13,speed:1.55,hp:5,max:5,armor:0,hasSword:false,master:false,dir:'down'};
+const oracle={x:39*T,y:23*T,used:false};
+const chests=[
+{x:16*T,y:17*T,kind:'Bronzerüstung',open:false},
+{x:59*T,y:17*T,kind:'Athenaschild',open:false},
+{x:39*T,y:7*T,kind:'Master-Schwert',open:false}
 ];
-
-// "geschafft" wird true, wenn der Boss dieses Dungeons besiegt ist
-let dungeons = [
-  { x: 90,  y: 390, name: "ROM-DUNGEON",                thema: "Rom",           boss: "Minotauros", geschafft: false },
-  { x: 400, y: 55,  name: "MITTELALTER-DUNGEON",        thema: "Mittelalter",   boss: "Medusa",     geschafft: false },
-  { x: 720, y: 220, name: "DUNGEON DER FRÜHEN NEUZEIT", thema: "Frühe Neuzeit", boss: "Hydra",      geschafft: false }
+const temples=[
+{id:'Poseidon',x:17*T,y:18*T,boss:'Hydra',color:'#53c9d2',done:false},
+{id:'Ares',x:60*T,y:18*T,boss:'Minotaurus',color:'#e56d4f',done:false},
+{id:'Hades',x:60*T,y:32*T,boss:'Kerberos',color:'#a78bd5',done:false}
 ];
+let boss=null;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function say(t){msg.textContent=t}
+function updateHud(){document.getElementById('hp').textContent='♥'.repeat(player.hp)+'♡'.repeat(player.max-player.hp);document.getElementById('gear').textContent='Rüstung: '+(player.armor===0?'Reisekleidung':player.armor===1?'Bronzerüstung':'Athenaschild');document.getElementById('quest').textContent='Tempel: '+temples.filter(t=>t.done).length+'/3'}
+function near(a,b,d=25){return Math.hypot((a.x+6)-(b.x+8),(a.y+6)-(b.y+8))<d}
+function blocked(px,py){let pts=[[px,py],[px+10,py],[px,py+12],[px+10,py+12]];return pts.some(([x,y])=>{let v=world[Math.floor(y/T)]?.[Math.floor(x/T)];return solid.has(v)})}
+function move(dx,dy){let nx=player.x+dx,ny=player.y+dy;if(!blocked(nx,player.y))player.x=nx;if(!blocked(player.x,ny))player.y=ny}
 
-let boss = null;
-let endboss = null;
-
-// Zeigt eine Meldung. Vorher alle Tasten loslassen,
-// sonst läuft der Held nach der Meldung von allein weiter.
-function meldung(nachricht) {
-  taste = {};
-  alert(nachricht);
+// ---------- Götterprüfung: die Fragen am Ende, vor dem Kampf gegen Typhon ----------
+// Alle Fragen aus fragen.js nacheinander. Alle richtig = Typhon erscheint.
+// Falsch = ein Herz weniger, die richtige Antwort wird gezeigt, und man kann es mit 💬 nochmal versuchen.
+let quizOffen=false;
+function quizStarten(){
+ quizOffen=true;for(const k in keys)keys[k]=false;
+ const liste=Object.values(fragen).flat();
+ let nr=0;
+ function zeigeFrage(){
+  const f=liste[nr];
+  document.getElementById('quiztitel').textContent='GÖTTERPRÜFUNG – Frage '+(nr+1)+' von '+liste.length;
+  document.getElementById('quizfrage').textContent=f.frage;
+  const box=document.getElementById('antworten');box.innerHTML='';
+  // Antworten mischen, damit die richtige nicht immer oben steht
+  const reihenfolge=f.antworten.map((a,i)=>i).sort(()=>Math.random()-.5);
+  for(const i of reihenfolge){const b=document.createElement('button');b.textContent=f.antworten[i];b.onclick=()=>antwort(i===f.richtig,f);box.appendChild(b)}
+ }
+ function antwort(richtig,f){
+  if(richtig){nr++;if(nr<liste.length){zeigeFrage();return}
+   quizEnde();boss={name:'Typhon',temple:{id:'Olymp',done:false},hp:12,max:12,x:40*T,y:10*T,cd:0};say('Götterprüfung bestanden! TYPHON, der Schrecken des Olymps, erhebt sich! Nur das Master-Schwert kann ihn besiegen.');return}
+  quizEnde();player.hp=Math.max(0,player.hp-1);updateHud();
+  if(player.hp<=0){gameOver=true;say('Falsch! Richtig ist: '+f.antworten[f.richtig]+'. Du bist gefallen – lade die Seite neu.');return}
+  say('Falsch! Richtig ist: '+f.antworten[f.richtig]+'. Du verlierst ein Herz. Tippe 💬, um die Prüfung neu zu beginnen.');
+ }
+ document.getElementById('quiz').style.display='flex';zeigeFrage();
 }
+function quizEnde(){quizOffen=false;document.getElementById('quiz').style.display='none'}
 
-function rechteck(x, y, breite, hoehe, farbe) {
-  ctx.fillStyle = farbe;
-  ctx.fillRect(x, y, breite, hoehe);
+function interact(){
+ if(quizOffen)return;
+ if(boss){say('Der Wächter versperrt dir den Weg. Weiche aus und greife mit dem Schwert an!');return}
+ if(near(player,oracle,35)&&!oracle.used){oracle.used=true;say('Orakel: „Held des Plateaus, drei Götterprüfungen warten. Poseidon im Westen, Ares im Osten und Hades im Süden. In den Truhen findest du Schutz. Im Norden ruht eine uralte Klinge.“');return}
+ let chest=chests.find(z=>!z.open&&near(player,z,28));
+ if(chest){chest.open=true;if(chest.kind==='Bronzerüstung'){player.armor=1;say('Truhe geöffnet! Du erhältst die BRONZERÜSTUNG. Gegnerische Treffer sind nun schwächer.');}
+ else if(chest.kind==='Athenaschild'){player.armor=2;say('Truhe geöffnet! ATHENASCHILD erhalten. Du bist deutlich besser geschützt.');}
+ else{player.master=true;player.hasSword=true;say('Das MASTER-SCHWERT erwacht! Deine Klinge kann nun Typhon verwunden.');}updateHud();return}
+ let temple=temples.find(t=>!t.done&&near(player,t,45));
+ if(temple){boss={name:temple.boss,temple,hp:temple.id==='Hades'?7:6,max:temple.id==='Hades'?7:6,x:temple.x+5,y:temple.y+30,cd:0};say('TEMPEL DER GÖTTER — '+temple.id+'! Der Wächter '+temple.boss+' erscheint. Besiege ihn mit dem Schwert!');return}
+ if(temples.every(t=>t.done)&&near(player,{x:40*T,y:6*T},55)){quizStarten();return}
+ say('Hier gibt es gerade nichts zu tun. Erkunde die Welt und suche nach Tempeln und Truhen.');
 }
-
-function text(text, x, y, farbe = "white") {
-  ctx.fillStyle = farbe;
-  ctx.font = "14px monospace";
-  ctx.fillText(text, x, y);
+function swing(){if(attack>0||quizOffen)return;attack=12;if(boss){let dx=boss.x-player.x,dy=boss.y-player.y,dist=Math.hypot(dx,dy);let facing=(player.dir==='up'&&dy<0)||(player.dir==='down'&&dy>0)||(player.dir==='left'&&dx<0)||(player.dir==='right'&&dx>0);if(dist<43&&facing){let dmg=player.master?3:1;if(boss.name==='Typhon'&&!player.master){say('Deine normale Klinge kann Typhon nichts anhaben! Finde das Master-Schwert.');return}boss.hp-=dmg;say('Treffer! '+boss.name+' verliert '+dmg+' Lebenspunkt'+(dmg>1?'e':'')+'.');if(boss.hp<=0){if(boss.name==='Typhon'){ending=true;gameOver=true;say('Typhon ist besiegt. Die Flamme des Olymps kehrt zurück! Du hast die Welt gerettet.');}
+else{boss.temple.done=true;let n=boss.name;boss=null;player.hp=Math.min(player.max,player.hp+1);say(n+' besiegt! Ein Tempel ist befreit. Du erhältst ein Herz zurück.');updateHud();}}}}
 }
-
-function zeichnen() {
-  rechteck(0, 0, 800, 480, "#315c35");
-
-  // Graslinien
-  for (let x = 0; x < 800; x += 40) {
-    rechteck(x, 0, 2, 480, "#3b7040");
-  }
-
-  for (let y = 0; y < 480; y += 40) {
-    rechteck(0, y, 800, 2, "#3b7040");
-  }
-
-  // Schloss in der Mitte
-  rechteck(260, 150, 280, 180, "#795333");
-  rechteck(280, 170, 240, 140, "#ad804d");
-  rechteck(310, 210, 45, 100, "#35251e");
-  rechteck(445, 210, 45, 100, "#35251e");
-
-  // Dungeon-Eingänge (geschaffte werden grau mit Haken)
-  for (const dungeon of dungeons) {
-    rechteck(dungeon.x - 22, dungeon.y - 22, 44, 44, "#3b2525");
-    rechteck(dungeon.x - 15, dungeon.y - 15, 30, 30, dungeon.geschafft ? "#777" : "#d7a83b");
-    text(dungeon.geschafft ? "✓" : "?", dungeon.x - 4, dungeon.y + 6, "#111");
-  }
-
-  // Kisten
-  for (const kiste of kisten) {
-    rechteck(kiste.x - 12, kiste.y - 10, 24, 20, kiste.offen ? "#69452b" : "#c78c2c");
-    rechteck(kiste.x - 12, kiste.y - 2, 24, 4, "#f5d76e");
-  }
-
-  // Normaler Boss
-  if (boss) {
-    ctx.fillStyle = "#9c3030";
-    ctx.beginPath();
-    ctx.arc(boss.x, boss.y, 23, 0, Math.PI * 2);
-    ctx.fill();
-
-    text(boss.name, boss.x - 35, boss.y - 32);
-    text("Leben: " + boss.leben, boss.x - 35, boss.y + 42);
-  }
-
-  // Graf Dracula
-  if (endboss) {
-    ctx.fillStyle = "#260b35";
-    ctx.beginPath();
-    ctx.arc(endboss.x, endboss.y, 30, 0, Math.PI * 2);
-    ctx.fill();
-
-    rechteck(endboss.x - 24, endboss.y + 15, 48, 35, "#260b35");
-    text("GRAF DRACULA", endboss.x - 55, endboss.y - 42, "#ff5555");
-    text("Leben: " + endboss.leben, endboss.x - 35, endboss.y + 65);
-  }
-
-  // Held
-  rechteck(held.x - 10, held.y - 10, 20, 20, "#3264ba");
-  rechteck(held.x - 6, held.y - 16, 12, 7, "#e9b990");
-
-  if (held.waffe === "Legendenschwert") {
-    rechteck(held.x + 9, held.y - 5, 25, 5, "#f4d35e");
-  } else {
-    rechteck(held.x + 9, held.y - 5, 16, 5, "#a8773e");
-  }
-
-  requestAnimationFrame(zeichnen);
+function update(dt){
+ if(!started||gameOver||quizOffen)return;frame++;
+ let dx=0,dy=0;if(keys.ArrowUp||keys.w){dy=-1;player.dir='up'}if(keys.ArrowDown||keys.s){dy=1;player.dir='down'}if(keys.ArrowLeft||keys.a){dx=-1;player.dir='left'}if(keys.ArrowRight||keys.d){dx=1;player.dir='right'}
+ if(dx&&dy){dx*=.707;dy*=.707}if(dx||dy)move(dx*player.speed,dy*player.speed);
+ if(attack>0)attack--;if(invuln>0)invuln--;
+ if(boss){let vx=player.x-boss.x,vy=player.y-boss.y,d=Math.hypot(vx,vy)||1;if(d>24){boss.x+=vx/d*.48;boss.y+=vy/d*.48}if(d<21&&boss.cd<=0&&invuln<=0){player.hp=Math.max(0,player.hp-(player.armor===2?0.5:player.armor===1?1:1));player.hp=Math.ceil(player.hp);invuln=45;boss.cd=65;say(boss.name+' trifft dich! Weiche seinen Angriffen aus.');updateHud();if(player.hp<=0){gameOver=true;say('Du bist gefallen. Die Götter geben dir eine zweite Chance – lade die Seite neu.');}}if(boss.cd>0)boss.cd--;}
 }
-
-function bewegen(zeit) {
-  let delta = Math.min((zeit - letzterZeit) / 16, 3);
-  letzterZeit = zeit;
-
-  let dx = 0;
-  let dy = 0;
-
-  if (taste["ArrowRight"] || taste["d"]) dx++;
-  if (taste["ArrowLeft"] || taste["a"]) dx--;
-  if (taste["ArrowDown"] || taste["s"]) dy++;
-  if (taste["ArrowUp"] || taste["w"]) dy--;
-
-  held.x += dx * 3 * delta;
-  held.y += dy * 3 * delta;
-
-  held.x = Math.max(15, Math.min(785, held.x));
-  held.y = Math.max(25, Math.min(465, held.y));
-
-  prüfen();
-  requestAnimationFrame(bewegen);
+function drawTile(v,x,y){
+ const px=x*T,py=y*T;
+ const colors={0:'#5b9b52',1:'#286c83',2:'#24543b',3:'#72766b',4:'#aaa28a',5:'#b79b62',6:'#c5a56a',7:'#d9c18a',8:'#8a795c',9:'#b49a62',10:'#5b9b52'};
+ ctx.fillStyle=colors[v]||'#5b9b52';ctx.fillRect(px,py,T,T);
+ if(v===0){ctx.fillStyle='#72b85d';ctx.fillRect(px+3,py+5,2,2);ctx.fillRect(px+11,py+12,2,2)}
+ if(v===1){ctx.fillStyle='#4b9bb0';ctx.fillRect(px+2,py+5,7,1);ctx.fillRect(px+8,py+11,6,1)}
+ if(v===2){ctx.fillStyle='#173f31';ctx.fillRect(px+3,py+2,10,12);ctx.fillStyle='#39734a';ctx.fillRect(px+5,py+1,7,8)}
+ if(v===3){ctx.fillStyle='#8c9185';ctx.fillRect(px+2,py+3,12,9)}
+ if(v===4){ctx.fillStyle='#c8c0a9';ctx.fillRect(px+3,py+4,9,8)}
+ if(v===5){ctx.fillStyle='#d2b579';ctx.fillRect(px,py+4,16,2)}
+ if(v===6){ctx.fillStyle='#e2c47d';ctx.fillRect(px+1,py+1,14,14)}
+ if(v===7){ctx.fillStyle='#c6a45e';ctx.fillRect(px+2,py+2,12,12);ctx.fillStyle='#f0d99c';ctx.fillRect(px+5,py+4,6,8)}
+ if(v===8){ctx.fillStyle='#5e503f';ctx.fillRect(px+2,py+2,12,12);ctx.fillStyle='#b9a17a';ctx.fillRect(px+5,py+5,6,6)}
+ if(v===9){ctx.fillStyle='#e4cc8b';ctx.fillRect(px+2,py+2,12,12);ctx.fillStyle='#8a6c45';ctx.fillRect(px+6,py+4,4,8)}
+ if(v===10){ctx.fillStyle='#f3df9b';ctx.fillRect(px+7,py+5,3,3)}
 }
-
-function abstand(a, b) {
-  return Math.hypot(a.x - b.x, a.y - b.y);
+function drawPerson(x,y,color,hat){ctx.fillStyle='#302a26';ctx.fillRect(x+2,y+9,9,5);ctx.fillStyle=color;ctx.fillRect(x+2,y+4,9,7);ctx.fillStyle='#f1c89b';ctx.fillRect(x+3,y,7,6);ctx.fillStyle=hat;ctx.fillRect(x+2,y,9,2);ctx.fillStyle='#24201c';ctx.fillRect(x+5,y+3,1,1);ctx.fillRect(x+8,y+3,1,1)}
+function draw(){
+ const camX=clamp(player.x-W/2,0,MW*T-W),camY=clamp(player.y-H/2,0,MH*T-H);
+ ctx.fillStyle='#286c83';ctx.fillRect(0,0,W,H);
+ let sx=Math.floor(camX/T),sy=Math.floor(camY/T);
+ // Felder genau an ihrer Stelle zeichnen (vorher waren sie bis zu ein Feld verschoben)
+ for(let y=sy;y<sy+Math.ceil(H/T)+1;y++)for(let x=sx;x<sx+Math.ceil(W/T)+1;x++)drawTile(world[y]?.[x]??1,x-camX/T,y-camY/T);
+ // objects
+ for(const t of temples){let x=t.x-camX,y=t.y-camY;ctx.fillStyle=t.done?'#77745e':t.color;ctx.fillRect(x-9,y-7,35,30);ctx.fillStyle='#292c2b';ctx.fillRect(x-3,y+1,22,22);ctx.fillStyle=t.done?'#c2b98e':'#f7dfa1';ctx.fillRect(x+5,y-3,6,8);ctx.fillStyle='#f5e6b9';ctx.font='8px monospace';ctx.fillText(t.id,x-8,y+34)}
+ for(const z of chests){let x=z.x-camX,y=z.y-camY;ctx.fillStyle=z.open?'#67543a':'#a66a32';ctx.fillRect(x,y+5,14,9);ctx.fillStyle=z.open?'#82765b':'#e5bd55';ctx.fillRect(x,y+3,14,4);ctx.fillStyle='#49372b';ctx.fillRect(x+6,y+5,2,4)}
+ drawPerson(oracle.x-camX,oracle.y-camY,'#d7d1b8','#f4e3a2');
+ drawPerson(player.x-camX,player.y-camY,invuln>0&&frame%8<4?'#ffffff':'#3568a0','#f1d26d');
+ if(player.hasSword){ctx.fillStyle='#e9e9d4';if(player.dir==='up'||player.dir==='down')ctx.fillRect(player.x-camX+11,player.y-camY+7,3,9);else ctx.fillRect(player.x-camX+(player.dir==='right'?10:-4),player.y-camY+8,9,3)}
+ if(attack>0){ctx.strokeStyle='#fff0a5';ctx.lineWidth=3;ctx.beginPath();ctx.arc(player.x-camX+6,player.y-camY+7,19,-.9,.9);ctx.stroke()}
+ if(boss){let x=boss.x-camX,y=boss.y-camY;ctx.fillStyle=boss.name==='Typhon'?'#6c2e45':boss.name==='Minotaurus'?'#9b5636':boss.name==='Kerberos'?'#574b82':'#367d83';ctx.fillRect(x-8,y-7,29,25);ctx.fillStyle='#f7d58a';ctx.fillRect(x-3,y,4,3);ctx.fillRect(x+8,y,4,3);ctx.fillStyle='#f5e6c8';ctx.fillRect(8,8,190,10);ctx.fillStyle='#392d2b';ctx.fillRect(10,10,186,6);ctx.fillStyle='#d84f49';ctx.fillRect(10,10,186*boss.hp/boss.max,6);ctx.fillStyle='#fff0d0';ctx.font='10px monospace';ctx.fillText(boss.name.toUpperCase(),10,31)}
+ // minimap always visible
+ drawMap(camX,camY);
+ if(showMap){ctx.fillStyle='#07100fe8';ctx.fillRect(0,0,W,H);drawLargeMap();ctx.fillStyle='#fff0c2';ctx.font='12px monospace';ctx.fillText('WELTKARTE  •  🗺️ zum Schließen',205,24)}
+ if(gameOver){ctx.fillStyle='#07100fe8';ctx.fillRect(0,0,W,H);ctx.fillStyle='#f5d477';ctx.font='bold 20px monospace';ctx.fillText(ending?'DIE GÖTTER SIND GERETTET!':'ABENTEUER BEENDET',125,180);ctx.fillStyle='#fff0c2';ctx.font='12px monospace';ctx.fillText(ending?'Die Flamme des Olymps leuchtet wieder.':'Lade die Seite neu, um es erneut zu versuchen.',135,207)}
 }
-
-function prüfen() {
-  // Kisten öffnen
-  for (const kiste of kisten) {
-    if (!kiste.offen && abstand(held, kiste) < 30) {
-      kiste.offen = true;
-
-      if (kiste.gegenstand === "Eisenschwert") {
-        held.waffe = "Eisenschwert";
-        document.getElementById("waffe").textContent = held.waffe;
-      }
-
-      if (kiste.gegenstand === "Heiltrank") {
-        held.leben = 3;
-        document.getElementById("leben").textContent = held.leben;
-      }
-    }
-  }
-
-  // Dungeon betreten (nur, wenn er noch nicht geschafft ist)
-  for (const dungeon of dungeons) {
-    if (!dungeon.geschafft && !boss && !endboss && abstand(held, dungeon) < 38) {
-      frageStellen(dungeon);
-    }
-  }
+function drawMap(camX,camY){
+ const ox=W-112,oy=9,scale=1.25;ctx.fillStyle='#101a18';ctx.fillRect(ox-3,oy-3,105,68);
+ for(let y=0;y<MH;y+=2)for(let x=0;x<MW;x+=2){let v=world[y][x],col=v===1?'#286c83':v===2?'#24543b':v===3||v===4?'#888b7b':v===5?'#b79b62':'#5b9b52';ctx.fillStyle=col;ctx.fillRect(ox+x*scale/2,oy+y*scale/2,1.4,1.4)}
+ ctx.fillStyle='#f4e5a0';for(const t of temples){ctx.fillRect(ox+t.x/T*scale/2,oy+t.y/T*scale/2,3,3)}
+ ctx.fillStyle='#ff5a52';ctx.fillRect(ox+player.x/T*scale/2-1,oy+player.y/T*scale/2-1,4,4);
 }
-
-// Ein Schlag pro Tastendruck (vorher traf man in jedem Bild einmal,
-// dadurch war jeder Boss sofort besiegt)
-function angreifen() {
-  // Boss angreifen
-  if (boss && abstand(held, boss) < 45) {
-    boss.leben--;
-
-    if (boss.leben <= 0) {
-      boss.dungeon.geschafft = true;
-      boss = null;
-      held.herzen++;
-
-      document.getElementById("herzen").textContent = held.herzen;
-
-      if (held.herzen >= 3) {
-        held.waffe = "Legendenschwert";
-        document.getElementById("waffe").textContent = held.waffe;
-        meldung("Du hast das Legendenschwert erhalten!");
-      }
-    }
-  }
-
-  // Graf Dracula angreifen
-  if (endboss && abstand(held, endboss) < 55) {
-    if (held.waffe !== "Legendenschwert") {
-      meldung("Deine Waffe ist zu schwach! Du brauchst das Legendenschwert.");
-    } else {
-      endboss.leben--;
-
-      if (endboss.leben <= 0) {
-        endboss = null;
-        meldung("Sieg! Du hast Graf Dracula besiegt und die Geschichte gerettet!");
-      }
-    }
-  }
+function drawLargeMap(){let ox=115,oy=48,s=5;for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){let v=world[y][x],col=v===1?'#286c83':v===2?'#24543b':v===3||v===4?'#888b7b':v===5?'#b79b62':'#5b9b52';ctx.fillStyle=col;ctx.fillRect(ox+x*s,oy+y*s,s,s)}
+ for(const t of temples){ctx.fillStyle=t.done?'#c3c0a1':t.color;ctx.fillRect(ox+t.x/T*s-2,oy+t.y/T*s-2,8,8)}
+ ctx.fillStyle='#ff5a52';ctx.fillRect(ox+player.x/T*s-2,oy+player.y/T*s-2,8,8);
 }
+function loop(t){let dt=Math.min(40,t-last);last=t;update(dt);draw();requestAnimationFrame(loop)}
+document.getElementById('start').onclick=()=>{started=true;document.getElementById('overlay').style.display='none';say('Du erwachst auf dem Himmelsplateau. Das Orakel wartet direkt neben dir. Tippe 💬 Reden.');};
+addEventListener('keydown',e=>{keys[e.key]=true;if([' ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault();if(e.key.toLowerCase()==='e'&&started)interact();if(e.key===' '&&started)swing();if(e.key.toLowerCase()==='m'&&started)showMap=!showMap;});
+addEventListener('keyup',e=>keys[e.key]=false);
+c.addEventListener('pointerdown',()=>{if(started)swing()});
 
-function frageStellen(dungeon) {
-  if (document.getElementById("frage").style.display === "flex") return;
-  taste = {};
-
-  const liste = fragen[dungeon.thema];
-  const frage = liste[Math.floor(Math.random() * liste.length)];
-
-  document.getElementById("titel").textContent = dungeon.name;
-  document.getElementById("text").textContent = frage.frage;
-
-  const antworten = document.getElementById("antworten");
-  antworten.innerHTML = "";
-
-  // Reihenfolge mischen, damit die richtige Antwort nicht immer oben steht
-  const reihenfolge = frage.antworten.map((a, i) => i);
-  reihenfolge.sort(() => Math.random() - 0.5);
-
-  reihenfolge.forEach((index) => {
-    const button = document.createElement("button");
-    button.textContent = frage.antworten[index];
-
-    button.onclick = function () {
-      document.getElementById("frage").style.display = "none";
-
-      // Held ein Stück vom Eingang wegschieben, sonst kommt sofort wieder eine Frage
-      held.x = dungeon.x + (400 - dungeon.x) * 0.25;
-      held.y = dungeon.y + (240 - dungeon.y) * 0.25;
-
-      if (index === frage.richtig) {
-        boss = {
-          x: dungeon.x,
-          y: dungeon.y,
-          name: dungeon.boss,
-          leben: 3,
-          dungeon: dungeon
-        };
-
-        meldung("Richtig! Besiege jetzt " + dungeon.boss + " und erhalte ein Herz.");
-      } else {
-        held.leben--;
-        document.getElementById("leben").textContent = held.leben;
-
-        if (held.leben <= 0) {
-          meldung("Game Over! Das Spiel beginnt von vorn.");
-          location.reload();
-        } else {
-          // Die richtige Antwort zeigen, damit man daraus lernt
-          meldung("Das war leider falsch. Richtig ist: " + frage.antworten[frage.richtig]);
-        }
-      }
-    };
-
-    antworten.appendChild(button);
-  });
-
-  document.getElementById("frage").style.display = "flex";
-}
-
-// Endboss erscheint nach drei Herzen
-setInterval(function () {
-  if (held.herzen >= 3 && !boss && !endboss) {
-    endboss = {
-      x: 400,
-      y: 240,
-      leben: 8
-    };
-
-    meldung("Graf Dracula ist erschienen! Besiege ihn mit dem Legendenschwert!");
-  }
-}, 1000);
-
-// Tastatur (am Computer)
-window.addEventListener("keydown", function (event) {
-  taste[event.key] = true;
-
-  if (event.key === " ") {
-    event.preventDefault();
-    if (!event.repeat) angreifen();
-  }
+// Touch-Knöpfe: Finger drauf = Taste gedrückt, Finger weg = losgelassen
+document.querySelectorAll('[data-taste]').forEach(k=>{
+ const name=k.dataset.taste;
+ k.addEventListener('pointerdown',e=>{e.preventDefault();keys[name]=true});
+ ['pointerup','pointercancel','pointerleave'].forEach(art=>k.addEventListener(art,()=>keys[name]=false));
 });
+document.getElementById('k-reden').addEventListener('pointerdown',e=>{e.preventDefault();if(started)interact()});
+document.getElementById('k-schwert').addEventListener('pointerdown',e=>{e.preventDefault();if(started)swing()});
+document.getElementById('k-karte').addEventListener('pointerdown',e=>{e.preventDefault();if(started)showMap=!showMap});
 
-window.addEventListener("keyup", function (event) {
-  taste[event.key] = false;
-});
-
-// Touch-Knöpfe (am iPad): Finger drauf = Taste gedrückt, Finger weg = losgelassen
-document.querySelectorAll("[data-taste]").forEach(function (knopf) {
-  const name = knopf.dataset.taste;
-  knopf.addEventListener("pointerdown", function (e) { e.preventDefault(); taste[name] = true; });
-  ["pointerup", "pointercancel", "pointerleave"].forEach(function (art) {
-    knopf.addEventListener(art, function () { taste[name] = false; });
-  });
-});
-
-document.getElementById("angriff").addEventListener("pointerdown", function (e) {
-  e.preventDefault();
-  angreifen();
-});
-
-zeichnen();
-requestAnimationFrame(bewegen);
-</script>
-
-</body>
-</html>
+updateHud();requestAnimationFrame(loop);
+})();
+</script></body></html>
