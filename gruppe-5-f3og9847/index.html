@@ -1,233 +1,101 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="de">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="robots" content="noindex">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>BalladenCraft – Version 33</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>BalladenCraft – Version 38</title>
 <style>
-  * { box-sizing: border-box; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; touch-action:manipulation; }
-  html, body { margin:0; width:100%; height:100%; overflow:hidden; background:#17251b; font-family:Arial, sans-serif; color:white; }
-  #app { width:100%; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:8px; }
-  /* Spielfeld so groß wie möglich, aber nie höher als der Bildschirm (quer und hochkant) */
-  #top, #gameWrap, #controls, #hint { width:min(100%, 960px, calc((100vh - 175px) * 16 / 9)); width:min(100%, 960px, calc((100dvh - 175px) * 16 / 9)); }
-  #top { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:5px 8px; font-weight:bold; flex-wrap:wrap; }
-  #gameWrap { position:relative; aspect-ratio:16/9; background:#6ebc5c; border:3px solid #263d2b; border-radius:8px; overflow:hidden; }
-  canvas { width:100%; height:100%; display:block; image-rendering:pixelated; }
-  #question { position:absolute; inset:8% 10%; background:rgba(20,29,39,.96); border:3px solid #f4d35e; border-radius:12px; padding:16px; display:none; text-align:center; overflow:auto; }
-  #question h2 { margin:0 0 12px; font-size:clamp(16px,2.4vw,25px); }
-  #answers { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-  #answers button, #start button { border:0; border-radius:8px; padding:10px; min-height:48px; font-size:clamp(13px,1.8vw,17px); font-weight:bold; background:#e9c46a; color:#222; }
-  #answers button:disabled { opacity:.6; }
-  #answers .weiter { grid-column:1 / -1; background:#8fd18b; opacity:1; }
-  #feedback { min-height:22px; margin-top:10px; font-weight:bold; }
-  #start { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; background:rgba(12,25,17,.88); text-align:center; padding:20px; }
-  #start h1 { font-size:clamp(24px,5vw,44px); margin:0; color:#f4d35e; }
-  #start p { max-width:560px; line-height:1.4; margin:0; }
-  #start button { padding:12px 24px; }
-  #controls { display:flex; justify-content:space-between; align-items:center; padding-top:7px; gap:10px; touch-action:none; }
-  .pad { display:grid; grid-template-columns:repeat(3,52px); grid-template-rows:repeat(2,48px); gap:4px; }
-  .actions { display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end; }
-  .ctrl { border:1px solid #d5d5d5; border-radius:9px; background:#344b3b; color:white; font-weight:bold; min-width:48px; min-height:48px; font-size:18px; touch-action:none; }
-  .actions .ctrl { min-width:96px; min-height:52px; font-size:13px; }
-  .ctrl:active, .ctrl.an { background:#e9c46a; color:#222; }
-  #hint { font-size:11px; opacity:.8; text-align:center; padding-top:4px; }
-  #keys { width:min(100%, 960px); font-size:12px; text-align:center; padding-top:5px; color:#f4d35e; }
-  #keys b { background:#344b3b; border:1px solid #d5d5d5; border-radius:4px; padding:0 4px; color:white; }
-  /* Wenig Platz in der Höhe: alles etwas kleiner, aber Knöpfe bleiben mindestens 44 px groß */
-  @media (max-height:500px) {
-    #app{padding:2px} #top{padding:1px 5px;font-size:12px} #controls{padding-top:2px} #hint, #keys{display:none}
-    .pad{grid-template-columns:repeat(3,44px);grid-template-rows:repeat(2,44px)} .ctrl{min-width:44px;min-height:44px}
-    .actions .ctrl{min-width:80px;min-height:44px}
-    #top, #gameWrap, #controls { width:min(100%, 960px, calc((100vh - 110px) * 16 / 9)); width:min(100%, 960px, calc((100dvh - 110px) * 16 / 9)); }
-  }
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+body{margin:0;background:#17251c;color:#fff;font-family:system-ui,Arial,sans-serif;display:flex;justify-content:center;padding:10px}
+/* Spiel so breit wie möglich, aber so, dass alles auf den Bildschirm passt (quer und hochkant) */
+.game{width:min(100%,1000px,max(480px,calc((100vh - 330px) * 16 / 9)));width:min(100%,1000px,max(480px,calc((100dvh - 330px) * 16 / 9)))}
+.hud{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;font-weight:800;font-size:13px;margin:0 0 7px}
+.hint{font-size:12px;margin:5px 0 8px;color:#d9e8d2}
+.hint b{background:#344b2c;border:1px solid #d9e8d2;border-radius:4px;padding:0 4px;color:#fff}
+canvas{width:100%;height:auto;display:block;aspect-ratio:16/9;border:3px solid #536b46;border-radius:10px;background:#7fc8e8;touch-action:none}
+.stage{position:relative}
+.quiz{display:none;position:absolute;inset:5%;overflow:auto;background:#17251fee;color:white;border:2px solid #f5d76e;border-radius:12px;padding:12px}
+.quiz h2{margin:0 0 8px;font-size:19px}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}
+.answers button,.controls button,#restart,#continue{background:#526d42;color:white;border:2px solid #344b2c;border-radius:9px;padding:9px;font-weight:800;cursor:pointer;min-height:48px}
+.answers button{text-align:left;background:#345b80}
+.answers button:disabled{opacity:.6}
+.feedback{font-weight:bold;margin-top:10px}
+.controls{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;touch-action:none}
+.pad{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,48px);gap:4px}
+.pad button{padding:3px;font-size:18px}
+.controls button:active{background:#f5d76e;color:#222}
+.actions{display:flex;flex-direction:column;gap:5px}
+.actions button{min-width:130px;font-size:12px}
+.small{font-size:11px;color:#d9e8d2;margin-top:6px}
+#message{font-size:13px;margin:8px 0}
+#restart{width:100%}
+@media(orientation:portrait){.hint:after{content:' Drehe dein iPad für eine bessere Ansicht ins Querformat.'}}
 </style>
 </head>
-<body>
-<div id="app">
-  <div id="top">
-    <span>⚔️ BalladenCraft – Version 33</span>
-    <span id="world">Welt: Wiesendorf</span>
-    <span id="stats">❤️❤️❤️　IQ: 0　Level: 1</span>
-  </div>
-  <div id="gameWrap">
-    <canvas id="game" width="960" height="540" aria-label="BalladenCraft Spielfeld"></canvas>
-    <div id="question">
-      <h2 id="questionText"></h2>
-      <div id="answers"></div>
-      <div id="feedback"></div>
-    </div>
-    <div id="start">
-      <h1>BalladenCraft</h1>
-      <p>Besiege die Monster, beschütze die Dorfbewohner und löse die Balladen-Rätsel. Schalte das Tor frei und erreiche die nächste Welt!</p>
-      <button id="startBtn">SPIEL STARTEN</button>
-      <small>Am iPad mit den Knöpfen unten spielen. Mit Tastatur: siehe Tastenliste unten. Enter = Spiel starten.</small>
-    </div>
-  </div>
-  <div id="controls">
-    <div class="pad">
-      <span></span><button class="ctrl" data-key="up">▲</button><span></span>
-      <button class="ctrl" data-key="left">◀</button><button class="ctrl" data-key="down">▼</button><button class="ctrl" data-key="right">▶</button>
-    </div>
-    <div class="actions">
-      <button class="ctrl" data-action="jump">SPRINGEN</button>
-      <button class="ctrl" data-action="talk">ANSPRECHEN (B)</button>
-      <button class="ctrl" data-action="attack">SCHLAGEN ⚔️ (N)</button>
-    </div>
-  </div>
-  <!-- Tastenliste: welche Taste macht was -->
-  <div id="keys">⌨️ ← → oder A D = laufen · ↑ W oder Leertaste = springen · <b>B</b> = reden · <b>N</b> = schlagen · <b>1–4</b> = Antwort · <b>Enter</b> = weiter</div>
-  <div id="hint">Besiege beide Monster, bevor du den Dorfbewohner mit ⭐ ansprichst. Springe über Hindernisse und gehe danach durch das Tor.</div>
-</div>
+<body><main class="game">
+<div class="hud"><span id="world">🌍 Wiesendorf</span><span id="level">Level 1</span><span id="lives">❤️❤️❤️</span><span id="iq">⭐ IQ: 0</span><span id="progress">📜 0/3 Fragen</span><span id="mobcount">👾 1 Monster</span></div>
+<!-- Tastenliste: welche Taste macht was -->
+<div class="hint">Am besten im Querformat spielen · ⌨️ ← → oder A D = laufen · ↑ W oder Leertaste = springen · <b>B</b> = reden · <b>N</b> = schlagen · <b>1–4</b> = Antwort · <b>Enter</b> = weiter</div>
+<div class="stage"><canvas id="screen" width="960" height="540"></canvas><div class="quiz" id="quiz"><h2>📜 Balladen-Frage</h2><div id="question"></div><div class="answers" id="answers"></div><div class="feedback" id="feedback"></div><button id="continue" style="display:none;margin-top:10px">Weiter</button></div></div>
+<div class="controls"><div class="pad"><span></span><button data-dir="up">▲</button><span></span><button data-dir="left">◀</button><button data-dir="down">▼</button><button data-dir="right">▶</button></div><div class="actions"><button id="jump">SPRINGEN</button><button id="talk">ANSPRECHEN (B)</button><button id="attack">SCHLAGEN (N)</button></div></div>
+<div id="message">Besiege alle Monster und beantworte drei Fragen richtig. Dann öffnet sich das Tor!</div><button id="restart">Level neu starten</button>
+</main>
 <!-- Die Fragen stehen in einer eigenen Datei, damit man sie leicht ändern kann -->
 <script src="fragen.js"></script>
 <script>
-(() => {
-  const canvas = document.getElementById('game'), ctx = canvas.getContext('2d');
-  const W=960,H=540, worldNames=['Wiesendorf','Dunkelwald','Schneedorf','Wüstenstadt','Burg der Worte'];
-  const questions=fragen; // kommt aus fragen.js
-  let level=1, iq=0, hearts=3, running=false, gateOpen=false, quizOpen=false, last=0;
-  let keys={}, obstacles=[], monsters=[], particles=[];
-  const player={x:100,y:390,w:34,h:48,vx:0,vy:0,onGround:false,face:1,inv:0,attack:0};
-  const villager={x:760,y:400};
-  const $=id=>document.getElementById(id);
-  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-  function updateHud(){ $('world').textContent='Welt: '+worldNames[(level-1)%worldNames.length]; $('stats').textContent='❤️'.repeat(hearts)+'　IQ: '+iq+'　Level: '+level; }
-  function setupLevel(){
-    player.x=90; player.y=390; player.vx=0; player.vy=0; gateOpen=false;
-    obstacles=[{x:270,y:440,w:80,h:35},{x:500,y:420,w:95,h:55},{x:670,y:445,w:65,h:30}];
-    monsters=[0,1].map((_,i)=>({x:390+i*170,y:408,w:42,h:46,hp:4,max:4,dir:-1,wait:Math.random()*1.5,hit:0}));
-    villager.x=800; updateHud();
-  }
-  function rect(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(x,y,w,h)}
-  function drawTree(x,y){rect(x+13,y+30,12,35,'#70452b');rect(x,y,38,38,'#26743b');rect(x+7,y-12,25,28,'#348c45')}
-  function drawHouse(x,y,w,h,roof){
-    rect(x,y,w,h,'#d7b477');ctx.fillStyle=roof;ctx.beginPath();ctx.moveTo(x-8,y);ctx.lineTo(x+w/2,y-48);ctx.lineTo(x+w+8,y);ctx.closePath();ctx.fill();
-    rect(x+w*.42,y+h-48,w*.2,48,'#65432d');rect(x+15,y+25,25,24,'#8bd3e6');rect(x+w-42,y+25,25,24,'#8bd3e6');
-  }
-  function drawWorld(){
-    const palettes=[['#79c65d','#d6bd7a','#8d5835'],['#355b42','#796b48','#443b37'],['#dceef4','#9dbbc4','#526b83'],['#e6c46e','#d4a44d','#985c36'],['#7c8db2','#a5a9c5','#4a426a']];
-    const p=palettes[(level-1)%5]; rect(0,0,W,H,p[0]); rect(0,450,W,90,p[1]);
-    // Hügel im Hintergrund
-    ctx.fillStyle=level%5===2?'#9ab5a3':'#55964b';ctx.beginPath();ctx.moveTo(0,450);ctx.quadraticCurveTo(180,300,360,450);ctx.quadraticCurveTo(570,315,760,450);ctx.lineTo(960,450);ctx.fill();
-    drawHouse(80,270,150,180,p[2]);drawHouse(610,290,170,160,p[2]);drawHouse(390,330,100,120,p[2]);
-    drawTree(20,350);drawTree(850,350);drawTree(910,360);
-    // Weg
-    rect(0,455,960,85,'#b99b6a');
-    for(let i=0;i<16;i++){rect(i*64+((i%2)*8),477+(i%3)*15,34,13,'#cdb78c')}
-    // Brunnen
-    rect(445,392,70,42,'#777');rect(438,385,84,12,'#999');rect(453,370,54,10,'#684a32');rect(458,375,44,12,'#4c91a5');
-    // Zäune und Blumen
-    for(let x=180;x<300;x+=22){rect(x,432,5,35,'#80552d');rect(x-4,442,13,5,'#80552d')}
-    for(let x of [330,350,570,590,740]){rect(x,445,5,5,'#e84c75');rect(x+5,447,5,5,'#f5d35e')}
-    obstacles.forEach(o=>{rect(o.x,o.y,o.w,o.h,'#80552d');rect(o.x,o.y,o.w,8,'#a87542')});
-    // Tor
-    rect(890,330,16,130,'#5c3928');rect(930,330,16,130,'#5c3928');rect(890,330,56,12,'#70452b');
-    if(!gateOpen){for(let x=900;x<940;x+=15)rect(x,345,5,115,'#453126')} else {rect(900,345,5,115,'#9b7748')}
-    // Laternen
-    for(let x of [245,550,830]){rect(x,300,4,125,'#493b2d');rect(x-6,296,16,18,'#f6d36c')}
-  }
-  function drawPlayer(){
-    if(player.inv>0 && Math.floor(performance.now()/90)%2===0)return;
-    rect(player.x+7,player.y+13,22,25,'#2776ad');rect(player.x+8,player.y,20,18,'#e8b88b');
-    rect(player.x+5,player.y+39,10,9,'#3b2e25');rect(player.x+20,player.y+39,10,9,'#3b2e25');
-    rect(player.x+(player.face===1?25:-7),player.y+18,7,5,'#f2d6a5');
-    // Schwert beim Schlagen
-    if(player.attack>0){rect(player.x+(player.face===1?32:-30),player.y+20,34,5,'#d9e7ed');rect(player.x+(player.face===1?32:-30),player.y+16,5,13,'#9b6b35')}
-  }
-  function drawMonster(m){
-    rect(m.x+6,m.y+12,30,31,'#633b91');rect(m.x+1,m.y+20,40,22,'#7445a5');
-    // Hörner
-    ctx.fillStyle='#e2d7ee';ctx.beginPath();ctx.moveTo(m.x+8,m.y+15);ctx.lineTo(m.x+1,m.y-2);ctx.lineTo(m.x+17,m.y+9);ctx.fill();
-    ctx.beginPath();ctx.moveTo(m.x+32,m.y+15);ctx.lineTo(m.x+41,m.y-2);ctx.lineTo(m.x+24,m.y+9);ctx.fill();
-    rect(m.x+10,m.y+21,7,6,'#ffec70');rect(m.x+26,m.y+21,7,6,'#ffec70');rect(m.x+17,m.y+34,10,4,'#24172e');
-    // Lebensbalken
-    rect(m.x+5,m.y-12,32,5,'#33243c');rect(m.x+5,m.y-12,32*(m.hp/m.max),5,'#e34d57');
-  }
-  function drawVillager(){
-    rect(villager.x,villager.y+15,28,30,'#4f8d55');rect(villager.x+4,villager.y,20,18,'#d9a77d');rect(villager.x+5,villager.y+42,7,8,'#49372c');rect(villager.x+17,villager.y+42,7,8,'#49372c');
-    ctx.fillStyle='#ffdf55';ctx.font='bold 28px Arial';ctx.fillText('★',villager.x-1,villager.y-12);
-  }
-  function draw(){
-    drawWorld(); monsters.forEach(drawMonster);drawVillager();drawPlayer();
-    ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(12,12,250,34);
-    ctx.fillStyle='white';ctx.font='bold 17px Arial';ctx.fillText('Welt: '+worldNames[(level-1)%5],22,35);
-    ctx.font='14px Arial';ctx.fillText(monsters.length?'Besiege die Monster!':(gateOpen?'Geh durch das Tor ➜':'Sprich mit ⭐'),720,30);
-  }
-  function overlaps(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y}
-  function jump(){if(!running||quizOpen)return;if(player.onGround){player.vy=-520;player.onGround=false}}
-  function attack(){
-    if(!running||quizOpen)return; player.attack=.18;
-    monsters.forEach(m=>{if(Math.abs((m.x+21)-(player.x+17))<88&&Math.abs(m.y-player.y)<65&&((m.x>player.x&&player.face===1)||(m.x<player.x&&player.face===-1))){m.hp--;m.hit=.2;if(m.hp<=0){m.dead=true;particles.push({x:m.x,y:m.y,t:.4})}}});
-    monsters=monsters.filter(m=>!m.dead);
-  }
-  function talk(){
-    // Erst Monster besiegen, und wenn das Tor schon offen ist, gibt es keine neue Frage
-    if(!running||quizOpen||monsters.length||gateOpen)return;
-    if(Math.abs(player.x-villager.x)<105){openQuiz()}
-  }
-  function openQuiz(){
-    quizOpen=true;const q=questions[(level-1)%questions.length];$('questionText').textContent=q.q;$('answers').innerHTML='';$('feedback').textContent='';
-    // Antworten mischen, damit die richtige nicht immer oben links steht
-    const order=q.a.map((_,i)=>i).sort(()=>Math.random()-.5);
-    order.forEach((i,n)=>{const b=document.createElement('button');b.textContent=(n+1)+') '+q.a[i];b.onclick=()=>answer(i,q);$('answers').appendChild(b)});
-    $('question').style.display='block';
-  }
-  function answer(i,q){
-    if(i===q.c){iq+=10;gateOpen=true;$('feedback').textContent='Richtig! +10 IQ-Punkte. Das Tor ist offen!';}
-    else{$('feedback').textContent='Leider falsch: −20 IQ-Punkte. '+q.e+' Sprich erneut mit dem Dorfbewohner.';iq=Math.max(0,iq-20);}
-    updateHud();
-    [...$('answers').children].forEach(b=>b.disabled=true);
-    const close=document.createElement('button');close.textContent='Weiter';close.className='weiter';close.onclick=()=>{$('question').style.display='none';quizOpen=false};$('answers').appendChild(close);
-  }
-  function resetAfterDefeat(){hearts=3;level=Math.max(1,level-1);setupLevel();updateHud()}
-  function step(dt){
-    if(!running||quizOpen)return;
-    const left=keys.left||keys.a||keys.ArrowLeft,right=keys.right||keys.d||keys.ArrowRight,up=keys.up||keys.w||keys.ArrowUp;
-    player.vx=(right?230:0)-(left?230:0);if(player.vx)player.face=Math.sign(player.vx);
-    player.x=clamp(player.x+player.vx*dt,0,920);
-    if(up&&player.onGround)jump();
-    player.vy+=1100*dt;player.y+=player.vy*dt;player.onGround=false;
-    if(player.y+player.h>=450){player.y=450-player.h;player.vy=0;player.onGround=true}
-    obstacles.forEach(o=>{if(overlaps(player,o)){if(player.y+player.h-o.y<20&&player.vy>=0){player.y=o.y-player.h;player.vy=0;player.onGround=true}else if(player.x<o.x)player.x=o.x-player.w;else player.x=o.x+o.w}});
-    player.inv=Math.max(0,player.inv-dt);player.attack=Math.max(0,player.attack-dt);
-    monsters.forEach(m=>{
-      const dx=player.x-m.x;m.x+=Math.sign(dx)*1.15*60*dt;
-      m.x=clamp(m.x,0,850); // Monster laufen bis ganz nach links, man kann sich nicht mehr verstecken
-      m.wait-=dt;
-      if(overlaps(player,m)&&m.wait<=0&&player.inv<=0){hearts--;player.inv=1.1;m.wait=.8;updateHud();if(hearts<=0)resetAfterDefeat()}
-    });
-    if(gateOpen&&player.x>875){level++;setupLevel()}
-    updateHud();
-  }
-  function loop(t){const dt=Math.min(.033,(t-last)/1000||0);last=t;step(dt);draw();requestAnimationFrame(loop)}
-  function startGame(){$('start').style.display='none';running=true;setupLevel();try{screen.orientation?.lock?.('landscape').catch(()=>{})}catch(e){}}
-  function keyDown(e){
-    const k=e.key.length===1?e.key.toLowerCase():e.key; // a und A zählen gleich
-    if([' ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Enter'].includes(k))e.preventDefault();
-    if(!running){if(k==='Enter'||k===' ')startGame();return}
-    if(quizOpen){
-      // Im Quiz: 1–4 wählt eine Antwort, Enter oder Leertaste drückt „Weiter“
-      const btns=[...$('answers').children];
-      if(k>='1'&&k<='4'&&btns[k-1]&&!btns[k-1].disabled)btns[k-1].click();
-      if((k==='Enter'||k===' ')&&$('answers').querySelector('.weiter'))$('answers').querySelector('.weiter').click();
-      return;
-    }
-    // B = reden, N = schlagen (E und F gehen auch noch)
-    keys[k]=true;if(k===' ')jump();if(k==='b'||k==='e')talk();if(k==='n'||k==='f')attack();
-  }
-  function keyUp(e){const k=e.key.length===1?e.key.toLowerCase():e.key;keys[k]=false}
-  window.addEventListener('keydown',keyDown);window.addEventListener('keyup',keyUp);
-  window.addEventListener('blur',()=>keys={}); // nichts „klemmt“, wenn man die App verlässt
-  document.querySelectorAll('[data-key]').forEach(b=>{
-    const k=b.dataset.key;
-    b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true;b.classList.add('an')});
-    ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>{keys[k]=false;b.classList.remove('an')}));
-  });
-  document.querySelectorAll('[data-action]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();const a=b.dataset.action;if(a==='jump')jump();if(a==='talk')talk();if(a==='attack')attack()}));
-  $('startBtn').onclick=startGame;
-  setupLevel();draw();requestAnimationFrame(loop);
+(()=>{
+const $=id=>document.getElementById(id),canvas=$('screen'),ctx=canvas.getContext('2d');
+const worlds=['Wiesendorf','Dunkelwald','Schneedorf','Wüstenstadt','Burg der Worte'];
+// Antworten werden pro Frage gemischt, damit die richtige Antwort nicht immer oben steht.
+// bank-Eintrag: [Frage, Antworten, Erklärung]
+const bank=fragen.map(q=>{let a=q.a.map((v,i)=>({v,ok:i===q.c}));for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return [q.q,a,q.e]});
+let level=1,iq=0,lives=3,monsters=[],gate=false,quizOpen=false,current=null,questionsDone=0,used=[],time=0,last=performance.now();
+const p={x:120,feet:425,vy:0,jump:0,walk:0,attack:0,damage:0,face:1,hitDone:false};let held={},keys={};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function hud(){$('world').textContent='🌍 '+worlds[(level-1)%5];$('level').textContent='Level '+level;$('lives').textContent='❤️'.repeat(lives)+'🖤'.repeat(3-lives);$('iq').textContent='⭐ IQ: '+iq;$('progress').textContent='📜 '+questionsDone+'/3 Fragen';$('mobcount').textContent='👾 '+monsters.filter(m=>m.alive).length+' Monster'}
+function spawn(){monsters=Array.from({length:Math.min(level,6)},(_,i)=>({x:470+i*72,hp:3,hit:0,alive:true,id:i,attack:0}));gate=false;questionsDone=0;used=[];p.x=120;p.feet=425;p.jump=0;p.vy=0;hud();$('message').textContent='Besiege alle Monster. Danach kannst du den Stern-Dorfbewohner ansprechen.'}
+function rect(x,y,w,h,col){ctx.fillStyle=col;ctx.fillRect(x,y,w,h)}function poly(points,col){ctx.fillStyle=col;ctx.beginPath();points.forEach((v,i)=>i?ctx.lineTo(v[0],v[1]):ctx.moveTo(v[0],v[1]));ctx.closePath();ctx.fill()}
+function house(x,y,w,h,wall,roof){rect(x,y,w,h,wall);poly([[x-12,y+5],[x+w/2,y-48],[x+w+12,y+5]],roof);rect(x+w*.42,y+h*.53,w*.18,h*.47,'#65432e');rect(x+12,y+22,22,22,'#bde6f3');rect(x+w-34,y+22,22,22,'#bde6f3');rect(x+8,y+h-5,w-16,5,'#805333');rect(x+8,y+18,30,5,'#805333');rect(x+w-38,y+18,30,5,'#805333')}
+function tree(x,y,s=1){ctx.fillStyle='#3b8b45';ctx.beginPath();ctx.arc(x,y-15*s,25*s,0,7);ctx.fill();ctx.fillStyle='#286b36';ctx.beginPath();ctx.arc(x-15*s,y-2*s,18*s,0,7);ctx.fill();rect(x-5*s,y,10*s,38*s,'#765036')}
+function villager(x,y,color,hat=false,star=false){ctx.fillStyle='#e7b27c';ctx.beginPath();ctx.arc(x,y-38,12,0,7);ctx.fill();rect(x-12,y-26,24,33,color);rect(x-10,y+7,8,15,'#49321e');rect(x+3,y+7,8,15,'#49321e');line(x-10,y-18,x-20,y-5,'#e7b27c',5);line(x+10,y-18,x+20,y-5,'#e7b27c',5);if(hat){rect(x-14,y-54,28,6,'#543b2c');rect(x-9,y-64,18,12,'#543b2c')}if(star){ctx.fillStyle='#ffdc4a';ctx.font='bold 25px sans-serif';ctx.fillText('★',x-11,y-70)}}
+function line(x,y,X,Y,col,w=4){ctx.strokeStyle=col;ctx.lineWidth=w;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(X,Y);ctx.stroke()}
+function flower(x,y,color){rect(x,y,3,13,'#397a35');ctx.fillStyle=color;for(let i=0;i<5;i++){ctx.beginPath();ctx.arc(x+Math.cos(i*1.25)*5,y+Math.sin(i*1.25)*5,3,0,7);ctx.fill()}}
+function lamp(x,y){rect(x,y,5,55,'#543d2a');rect(x-5,y-7,15,12,'#5b4632');ctx.fillStyle='#ffe58a';ctx.beginPath();ctx.arc(x+2,y-12,9,0,7);ctx.fill()}
+function drawVillage(){let w=(level-1)%5,snow=w===2,dark=w===1,desert=w===3,castle=w===4;rect(0,0,960,540,snow?'#c9e6f4':dark?'#34445c':desert?'#f4c27b':castle?'#9c9bc4':'#92d7ef');for(let i=0;i<5;i++){ctx.fillStyle=snow?'#f8fcff':'#d7eff8';ctx.beginPath();ctx.arc(110+i*190,65+(i%2)*22,24,0,7);ctx.arc(135+i*190,62+(i%2)*22,30,0,7);ctx.fill()}rect(0,425,960,115,snow?'#f7fbff':dark?'#24452d':desert?'#d8a44f':castle?'#777084':'#68a64e');rect(0,395,960,48,'#b99b6d');rect(420,285,130,160,'#c7aa7a');rect(120,320,42,110,'#c7aa7a');rect(700,320,40,110,'#c7aa7a');
+house(28,220,125,105,'#d7ad79','#854b35');house(190,255,110,90,'#c98e5d','#68432e');house(665,215,130,110,'#d8bd8a','#804c37');house(820,250,110,95,'#bb815b','#60412e');
+// Marktstände und bunte Dächer
+rect(350,285,90,55,'#94663e');rect(340,270,110,17,'#b94b45');rect(560,285,90,55,'#94663e');rect(550,270,110,17,'#4779b5');for(let i=0;i<5;i++){rect(350+i*18,270,9,17,i%2?'#f0d7a0':'#b94b45');rect(560+i*18,270,9,17,i%2?'#f0d7a0':'#4779b5')}for(let i=0;i<4;i++){ctx.fillStyle=['#d44b38','#e4c34d','#6d9e48','#a45a9a'][i];ctx.beginPath();ctx.arc(365+i*17,300,6,0,7);ctx.fill()}
+// Brunnen
+ctx.fillStyle='#888b8c';ctx.beginPath();ctx.ellipse(490,390,58,22,0,0,7);ctx.fill();rect(434,365,112,25,'#9b9c9a');ctx.fillStyle='#66b7d4';ctx.beginPath();ctx.ellipse(490,365,52,15,0,0,7);ctx.fill();ctx.strokeStyle='#d5d9d9';ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(490,365,52,15,0,0,7);ctx.stroke();rect(443,329,5,37,'#70472b');rect(532,329,5,37,'#70472b');rect(438,325,104,6,'#70472b');line(490,331,490,356,'#765036',3);
+tree(175,355,.9);tree(325,365,.65);tree(630,365,.7);tree(800,355,.75);tree(950,370,.8);rect(20,365,80,14,'#347a3c');rect(855,370,75,13,'#347a3c');for(let i=0;i<6;i++){flower(40+i*18,380,['#e85a75','#f4d45d','#fff'][i%3]);flower(865+i*12,385,['#e85a75','#f4d45d','#fff'][i%3])}lamp(315,335);lamp(650,335);lamp(755,350);
+villager(90,425,'#b94b45',true);villager(225,425,'#5b76b9');villager(340,425,'#ad7a39',true);villager(590,425,'#4e8a65');villager(680,425,'#8b5a9e',true);villager(850,425,'#b45b49');villager(420,345,'#477c9d');villager(560,350,'#9a6548',true);villager(790,425,'#396a9a',true,true);
+// Torbogen: geschlossen bis die drei Fragen gelöst sind
+rect(900,325,20,100,gate?'#d9c18a':'#60452f');rect(940,325,20,100,gate?'#d9c18a':'#60452f');rect(900,325,60,12,'#60452f');if(!gate){rect(918,337,24,87,'#704a2e');for(let y=345;y<420;y+=20)line(918,y,942,y,'#b88a50',3)}else{ctx.fillStyle='#fff4a8';ctx.font='bold 18px sans-serif';ctx.fillText('TOR OFFEN!',870,300)}}
+function drawMonster(m){if(!m.alive)return;let bob=Math.sin(time*6+m.id)*3;rect(m.x-18,380+bob,36,45,m.hit>0?'#d5a5a5':'#4b365f');rect(m.x-12,389+bob,7,7,'#f0d7b4');rect(m.x+5,389+bob,7,7,'#f0d7b4');rect(m.x-10,408+bob,20,4,'#e45b57');ctx.fillStyle='white';ctx.font='12px sans-serif';ctx.fillText('♥'.repeat(m.hp),m.x-18,370)}
+function drawPlayer(){let bob=p.jump?0:Math.abs(Math.sin(p.walk*9))*2.5,foot=p.feet-p.jump+bob,head=foot-60;ctx.globalAlpha=.22;ctx.fillStyle='#15251a';ctx.beginPath();ctx.ellipse(p.x,426,p.jump?13:22,6,0,0,7);ctx.fill();ctx.globalAlpha=1;if(p.damage>0&&Math.floor(time*18)%2===0)ctx.globalAlpha=.3;rect(p.x-13,head+15,26,34,'#3472b8');ctx.fillStyle='#e7b27c';ctx.beginPath();ctx.arc(p.x,head,15,0,7);ctx.fill();let stride=p.jump?0:Math.sin(p.walk*9)*13;line(p.x-7,head+48,p.x-10-stride,foot,'#49321e',9);line(p.x+7,head+48,p.x+10+stride,foot,'#49321e',9);line(p.x-10,head+24,p.x-20,head+40,'#e7b27c',7);let a=p.attack>0?Math.sin((1-p.attack/.48)*Math.PI)*.9:0;let sx=p.x+13*p.face,sy=head+24;line(sx,sy,sx+20*p.face,sy+4,'#e7b27c',7);line(sx+20*p.face,sy+4,sx+(40+26*a)*p.face,sy-10-12*a,'#e7b27c',6);line(sx+(40+26*a)*p.face,sy-10-12*a,sx+(65+25*a)*p.face,sy-38-8*a,'#b9c3cf',5);line(sx+(40+26*a)*p.face,sy-10-12*a,sx+(70+25*a)*p.face,sy-5-8*a,'#65452e',4);ctx.globalAlpha=1}
+function draw(){drawVillage();for(const m of monsters)drawMonster(m);drawPlayer();ctx.fillStyle='rgba(0,0,0,.38)';ctx.fillRect(8,8,215,28);ctx.fillStyle='white';ctx.font='bold 15px sans-serif';ctx.fillText('👾 Monster: '+monsters.filter(m=>m.alive).length+'   🚪 '+(gate?'offen':'geschlossen'),18,28)}
+function showQuestion(){if(questionsDone>=3){gate=true;hud();return}let choices=bank.filter((_,i)=>!used.includes(i));if(!choices.length)used=[];let idx=(choices.length?choices:bank)[Math.floor(Math.random()*(choices.length||bank.length))];let qi=bank.indexOf(idx);used.push(qi);current=idx;$('question').textContent=current[0];$('answers').innerHTML='';current[1].forEach((a,i)=>{let b=document.createElement('button');b.textContent=(i+1)+'. '+a.v;b.onclick=()=>answer(a.ok);$('answers').appendChild(b)});$('feedback').textContent='';$('continue').style.display='none';quizOpen=true;$('quiz').style.display='block'}
+// Bei falscher Antwort steht eine kurze Erklärung da, damit man daraus lernt
+function answer(ok){if(!quizOpen||$('continue').style.display!=='none')return;document.querySelectorAll('#answers button').forEach(b=>b.disabled=true);if(ok){iq+=10;questionsDone++;$('feedback').textContent='Richtig! +10 IQ-Punkte.'}else{iq=Math.max(0,iq-20);used.pop();$('feedback').textContent='Leider falsch! −20 IQ-Punkte. '+current[2]+' Sprich den Dorfbewohner erneut an.'}hud();if(questionsDone>=3){gate=true;$('feedback').textContent+=' Das Tor ist jetzt offen!'}$('continue').style.display='inline-block'}
+$('continue').onclick=()=>{$('quiz').style.display='none';quizOpen=false;if(gate)$('message').textContent='Geschafft! Gehe rechts durch das offene Tor zum nächsten Level.'};
+function ask(){if(quizOpen)return;if(monsters.some(m=>m.alive)){$('message').textContent='Besiege zuerst alle Monster!';return}if(Math.abs(p.x-790)>115){$('message').textContent='Gehe näher zum Dorfbewohner mit dem Stern.';return}if(questionsDone<3)showQuestion();else gate=true}
+function attack(){if(quizOpen||p.attack>0)return;p.attack=.48;p.hitDone=false;let target=monsters.filter(m=>m.alive&&Math.abs(m.x-p.x)<105&&Math.sign(m.x-p.x)===p.face).sort((a,b)=>Math.abs(a.x-p.x)-Math.abs(b.x-p.x))[0];if(target){target.hp--;target.hit=.2;if(target.hp<=0)target.alive=false;hud()}}
+function jump(){if(quizOpen)return;if(!p.jump&&!p.vy){p.vy=390}}
+function update(dt){time+=dt;if(quizOpen)return;let dx=0;if(held.left||keys.ArrowLeft||keys.a)dx--;if(held.right||keys.ArrowRight||keys.d)dx++;if(dx){p.x=clamp(p.x+dx*190*dt,18,950);p.face=dx>0?1:-1;p.walk+=dt*8}else p.walk+=dt*2;if((held.up||keys.ArrowUp||keys.w)&&!p.jump&&!p.vy)jump();if(p.vy||p.jump){p.jump+=p.vy*dt;p.vy-=900*dt;if(p.jump<=0){p.jump=0;p.vy=0}}if(p.attack>0)p.attack=Math.max(0,p.attack-dt);if(p.damage>0)p.damage-=dt;
+for(const m of monsters){if(!m.alive)continue;m.hit=Math.max(0,m.hit-dt);let d=p.x-m.x;if(Math.abs(d)>35){m.x+=Math.sign(d)*Math.min(Math.abs(d),45*dt)}else if(p.damage<=0&&Math.abs(p.jump)<5){p.damage=.8;lives--;p.x=clamp(p.x-Math.sign(d||1)*28,20,950);if(lives<=0){lives=3;iq=Math.max(0,iq-10);spawn();$('message').textContent='Du wurdest zurückgesetzt. Versuche es erneut!'}hud()}}
+if(gate&&p.x>915){level++;spawn();$('message').textContent='Neues Level! Die nächste Welt wartet auf dich.'} }
+function frame(now){let dt=Math.min(.035,(now-last)/1000);last=now;update(dt);draw();requestAnimationFrame(frame)}
+function bindHold(el,key){el.addEventListener('pointerdown',e=>{e.preventDefault();held[key]=true});['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev,()=>held[key]=false))}
+document.querySelectorAll('[data-dir]').forEach(b=>bindHold(b,b.dataset.dir));bindHold($('jump'),'up');$('attack').addEventListener('pointerdown',e=>{e.preventDefault();attack()});$('talk').onclick=ask;$('restart').onclick=()=>{lives=3;spawn()};
+// Tastatur: B = reden, N = schlagen (E und F gehen auch), im Quiz 1–4 = Antwort, Enter = weiter
+const norm=k=>k.length===1?k.toLowerCase():k; // a und A zählen gleich
+window.addEventListener('keydown',e=>{const k=norm(e.key);if([' ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Enter'].includes(k))e.preventDefault();
+  if(quizOpen){const b=[...$('answers').children];if(k>='1'&&k<='4'&&b[k-1]&&!b[k-1].disabled)b[k-1].click();if((k==='Enter'||k===' ')&&$('continue').style.display!=='none')$('continue').click();return}
+  keys[k]=true;if(k===' ')jump();if(k==='n'||k==='f')attack();if(k==='b'||k==='e')ask()});
+window.addEventListener('keyup',e=>keys[norm(e.key)]=false);
+window.addEventListener('blur',()=>keys={}); // nichts „klemmt“, wenn man die App verlässt
+spawn();requestAnimationFrame(frame);
 })();
-</script>
-</body>
-</html>
+</script></body></html>
