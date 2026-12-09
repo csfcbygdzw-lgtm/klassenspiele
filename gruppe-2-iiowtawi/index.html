@@ -6,223 +6,568 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Mythos of Olympus — 4-Bit Adventure</title>
 <style>
-:root{color-scheme:dark}*{box-sizing:border-box;touch-action:manipulation;-webkit-user-select:none;user-select:none}body{margin:0;background:#101820;color:#f6e8bd;font-family:monospace;display:flex;justify-content:center;min-height:100vh;padding:14px}
-/* Breite so wählen, dass alles ohne Scrollen auf den iPad-Bildschirm passt */
-#wrap{width:min(100%,980px,max(480px,calc((100dvh - 380px)*1.6)))}h1{font-size:clamp(18px,3vw,27px);margin:4px 0 8px;color:#f5d477;letter-spacing:2px}
-#sub{color:#b8c5a5;font-size:12px;margin-bottom:10px}
+:root{color-scheme:dark}
+*{box-sizing:border-box;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+body{margin:0;background:#101820;color:#f6e8bd;font-family:monospace;padding:10px}
+#wrap{max-width:1200px;margin:0 auto}
+h1{font-size:clamp(18px,3vw,26px);margin:2px 0 4px;color:#f5d477;letter-spacing:2px;text-align:center}
+#sub{color:#b8c5a5;font-size:12px;margin-bottom:6px;text-align:center}
+
+/* Aufteilung: quer = Joystick | Spiel | Knöpfe, hochkant = Spiel oben, Knöpfe unten */
+#spielbereich{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"links mitte rechts";gap:12px;align-items:center}
+#links{grid-area:links}#mitte{grid-area:mitte;width:min(100%,calc((100dvh - 190px)*1.6));margin:0 auto}#rechts{grid-area:rechts}
+@media(orientation:portrait){
+ #spielbereich{grid-template-columns:1fr 1fr;grid-template-areas:"mitte mitte" "links rechts"}
+ #mitte{width:100%}
+ #rechts{justify-self:end}
+}
+@media(max-height:760px){#sub{display:none}}
+
 #gamebox{position:relative;border:4px solid #d5b66b;background:#182b29;box-shadow:0 0 0 4px #604d35;overflow:hidden}
 canvas{display:block;width:100%;height:auto;image-rendering:pixelated;image-rendering:crisp-edges}
-#hud{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;padding:9px 10px;background:#263a35;border:2px solid #a68b54;margin-top:8px;font-size:13px}
-#message{min-height:48px;padding:10px;background:#182b29;border:2px solid #6f6848;margin-top:8px;line-height:1.45;font-size:13px}
-#controls{font-size:12px;color:#c7d0b6;line-height:1.7;margin-top:9px}
-#overlay,#quiz{position:absolute;inset:0;background:#0b1414ef;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px}
-#quiz{display:none}
-.panel{max-width:560px;border:3px solid #d5b66b;background:#20332d;padding:22px;box-shadow:6px 6px #101820}
-.panel h2{color:#f5d477;margin-top:0}.panel p{line-height:1.55;font-size:13px}
-button{font: bold 14px monospace;color:#1b241e;background:#f0d17a;border:0;padding:12px 18px;cursor:pointer;min-height:44px}
+#hud{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;padding:7px 10px;background:#263a35;border:2px solid #a68b54;margin-top:8px;font-size:12px}
+#message{min-height:44px;padding:8px 10px;background:#182b29;border:2px solid #6f6848;margin-top:6px;line-height:1.45;font-size:13px}
+
+/* Joystick: Finger drauf und in jede Richtung ziehen (360 Grad) */
+#stick{width:130px;height:130px;border-radius:50%;background:radial-gradient(circle,#2b3d37 0 55%,#1a2622 56%);border:3px solid #a68b54;position:relative;touch-action:none}
+#knopf{position:absolute;left:37px;top:37px;width:50px;height:50px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff0aa,#d9b24f);box-shadow:0 3px 0 #604d35;pointer-events:none}
+#rechts{display:flex;flex-direction:column;gap:8px}
+#rechts button{width:104px;min-height:58px;font-size:15px;line-height:1.2}
+#k-schwert{min-height:78px!important;background:#e2735a!important;color:#1b0f0b!important}
+
+button{font:bold 14px monospace;color:#1b241e;background:#f0d17a;border:0;padding:10px 14px;cursor:pointer;min-height:44px}
 button:active{background:#fff0aa}
+
+/* Fenster über dem Spiel: Start, Gegenstand, Inventar, Götterprüfung, Ende */
+.fenster{position:fixed;inset:0;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;text-align:center;padding:16px;z-index:10}
+.panel{max-width:560px;width:100%;max-height:100%;overflow:auto;border:3px solid #d5b66b;background:#20332d;padding:20px;box-shadow:6px 6px #101820}
+.panel h2{color:#f5d477;margin-top:0}.panel p{line-height:1.55;font-size:13px}
+#start{display:flex}
+/* der kleine schwarze Bildschirm beim Öffnen einer Truhe */
+#itembox .panel{background:#000;border-color:#f5d477;max-width:440px}
+#itembox .gross{font-size:56px;line-height:1.1;margin:6px 0}
+#itembox .neu{color:#9fe6ff;font-size:12px;letter-spacing:3px}
+#itembox h2{margin:4px 0 2px}
+#itembox .werte{color:#f0d17a;font-size:13px;margin-bottom:6px}
+#itembox .knoepfe{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 #antworten button{display:block;width:100%;margin:8px 0}
-#maptag{color:#f5d477}
-/* Touch-Knöpfe fürs iPad */
-#touch{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px}
-#pad{display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(2,52px);gap:6px}
-#aktionen{display:flex;gap:8px}
-#touch button{min-width:56px;min-height:52px;font-size:18px;padding:6px 12px}
-/* Wenig Platz in der Höhe (iPad quer): Erklärtext ausblenden, die Knöpfe sind ja beschriftet */
-@media(max-height:760px){#controls{display:none}}
-@media(max-width:600px){body{padding:7px}#hud{font-size:11px;gap:7px}#message{font-size:12px}}
+/* Inventar */
+#inventar .panel{max-width:700px;text-align:left}
+.reihe h3{color:#f5d477;font-size:14px;margin:12px 0 6px}
+.karten{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.karte{background:#2d4740;color:#f6e8bd;border:2px solid #6f6848;text-align:center;padding:8px 6px;min-height:96px}
+.karte .ico{font-size:30px;display:block}
+.karte small{display:block;color:#c7d0b6;font-weight:normal;margin-top:2px}
+.karte.an{border-color:#f5d477;background:#3d5a45}
+.karte.an::after{content:"✓ ausgerüstet";display:block;color:#f5d477;font-size:11px;margin-top:3px}
+#invtext{margin-top:12px;padding:10px;background:#000;border:2px solid #6f6848;font-size:13px;line-height:1.5;min-height:60px}
 </style>
 </head>
 <body><main id="wrap">
-<h1>MYTHOS OF OLYMPUS</h1><div id="sub">Ein kleines 4-Bit-Abenteuer in einer Welt voller Götter, Monster und vergessener Tempel.</div>
-<div id="gamebox"><canvas id="game" width="640" height="400"></canvas>
-<div id="overlay"><div class="panel"><h2>MYTHOS OF OLYMPUS</h2><p>Vor langer Zeit stahl Typhon die Flamme des Olymps. Drei Tempel wurden versiegelt. Du erwachst auf dem Himmelsplateau – und musst die Götterprüfung bestehen, die Tempel öffnen und das Master-Schwert finden.</p><p><b>Dein Ziel:</b> Besiege die Wächter von Poseidon, Ares und Hades. Danach wartet Typhon im Olymp-Tempel. Vorher musst du dort alle Fragen der Götterprüfung richtig beantworten.</p><button id="start">ABENTEUER BEGINNEN</button></div></div>
-<!-- Fragen-Fenster für die Götterprüfung -->
-<div id="quiz"><div class="panel"><h2 id="quiztitel">GÖTTERPRÜFUNG</h2><p id="quizfrage"></p><div id="antworten"></div></div></div>
+<h1>MYTHOS OF OLYMPUS</h1>
+<div id="sub">Ein kleines 4-Bit-Abenteuer in einer Welt voller Götter, Monster und vergessener Tempel.</div>
+
+<div id="spielbereich">
+ <div id="links"><div id="stick"><div id="knopf"></div></div></div>
+ <div id="mitte">
+  <div id="gamebox"><canvas id="game" width="640" height="400"></canvas></div>
+  <div id="hud"><span id="h-waffe"></span><span id="h-ruestung"></span><span id="h-schild"></span><span id="h-tempel"></span></div>
+  <div id="message">Sprich mit dem alten Orakel neben dir.</div>
+ </div>
+ <div id="rechts">
+  <button id="k-schwert">⚔️<br>Schwert</button>
+  <button id="k-inventar">🎒<br>Inventar</button>
+  <button id="k-karte">🗺️<br>Karte</button>
+ </div>
 </div>
-<div id="hud"><span id="hp">♥♥♥♥♥</span><span id="gear">Rüstung: Reisekleidung</span><span id="quest">Tempel: 0/3</span><span id="maptag">KARTE: M</span></div>
-<div id="message">Sprich mit dem alten Orakel am Plateau.</div>
-<!-- Knöpfe zum Tippen: Pfeile = laufen, Schwert, Reden/Öffnen, Karte -->
-<div id="touch">
-  <div id="pad">
-    <span></span><button data-taste="ArrowUp">▲</button><span></span>
-    <button data-taste="ArrowLeft">◀</button><button data-taste="ArrowDown">▼</button><button data-taste="ArrowRight">▶</button>
-  </div>
-  <div id="aktionen">
-    <button id="k-reden">💬 Reden</button>
-    <button id="k-karte">🗺️</button>
-    <button id="k-schwert">⚔️ Schwert</button>
-  </div>
-</div>
-<div id="controls"><b>Steuerung:</b> Pfeil-Knöpfe = laufen · ⚔️ = Schwert · 💬 = reden / Truhe öffnen · 🗺️ = Karte. Mit Tastatur: WASD / Pfeile, Leertaste, E, M.</div>
 </main>
+
+<!-- Startbildschirm -->
+<div id="start" class="fenster"><div class="panel"><h2>MYTHOS OF OLYMPUS</h2>
+<p>Vor langer Zeit stahl Typhon die Flamme des Olymps. Das Land zerfiel in vier Reiche: Eis im Nordwesten, Feuer im Nordosten, Blitz im Südwesten und Wasser im Südosten. In jedem Tempel wartet ein Wächter.</p>
+<p><b>Dein Ziel:</b> Besiege die vier Wächter. Dann öffnet sich das Tor zum Königreich in der Mitte. Dort musst du die Götterprüfung bestehen und Typhon besiegen.</p>
+<p>Joystick = laufen · ⚔️ = Schwert · 🎒 = Inventar · 🗺️ = Karte<br>Tastatur: WASD / Pfeile, Leertaste, I, M</p>
+<button id="los">ABENTEUER BEGINNEN</button></div></div>
+
+<!-- kleiner schwarzer Bildschirm: neuer Gegenstand -->
+<div id="itembox" class="fenster"><div class="panel">
+ <div class="neu">NEUER GEGENSTAND</div>
+ <div class="gross" id="i-ico"></div>
+ <h2 id="i-name"></h2>
+ <div class="werte" id="i-werte"></div>
+ <p id="i-text"></p>
+ <div class="knoepfe"><button id="i-an">Jetzt ausrüsten</button><button id="i-weiter">Weiter</button></div>
+</div></div>
+
+<!-- Inventar -->
+<div id="inventar" class="fenster"><div class="panel">
+ <h2>🎒 INVENTAR</h2>
+ <div id="inv"></div>
+ <div id="invtext">Tippe auf einen Gegenstand, um ihn auszurüsten und seine Geschichte zu lesen.</div>
+ <p style="text-align:center"><button id="inv-zu">Schließen</button></p>
+</div></div>
+
+<!-- Götterprüfung -->
+<div id="quiz" class="fenster"><div class="panel"><h2 id="quiztitel">GÖTTERPRÜFUNG</h2><p id="quizfrage"></p><div id="antworten"></div></div></div>
+
+<!-- Ende: gefallen oder gewonnen -->
+<div id="ende" class="fenster"><div class="panel"><h2 id="e-titel"></h2><p id="e-text"></p><button id="e-knopf"></button></div></div>
+
 <!-- Die Fragen stehen in einer eigenen Datei, damit man sie leicht ändern kann -->
 <script src="fragen.js"></script>
 <script>
 (()=>{
-const c=document.getElementById('game'),ctx=c.getContext('2d'),W=640,H=400,T=16,MW=80,MH=50;
+const c=document.getElementById('game'),ctx=c.getContext('2d');
+const W=640,H=400,T=16,MW=96,MH=64;
 ctx.imageSmoothingEnabled=false;
-const keys={},msg=document.getElementById('message');
-let started=false,showMap=false,frame=0,last=0,attack=0,invuln=0,gameOver=false,ending=false;
-const world=Array.from({length:MH},()=>Array(MW).fill(0));
-// Durch diese Felder kann man nicht laufen: 1 Wasser, 2 Wald, 3 und 4 Felsen.
-// (Vorher waren auch Wege, Plateau und Tempel gesperrt – der Held konnte sich gar nicht bewegen.)
-const solid=new Set([1,2,3,4]);
-function tile(x,y,v){if(x>=0&&y>=0&&x<MW&&y<MH)world[y][x]=v}
-function rect(x,y,w,h,v){for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)tile(i,j,v)}
-// Terrain: sea border, grassland, paths, cliffs and forest.
-for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){if(x<2||y<2||x>MW-3||y>MH-3)tile(x,y,1);else tile(x,y,0)}
-// water pools
-rect(8,7,12,8,1);rect(10,9,8,4,1);rect(55,8,14,10,1);rect(58,10,8,6,1);
-rect(8,35,16,9,1);rect(11,37,10,5,1);rect(54,34,14,10,1);
-// forests and mountain ridges
-for(let y=8;y<43;y++)for(let x=26;x<31;x++)if(!(y>20&&y<29))tile(x,y,2);
-for(let y=7;y<43;y++)for(let x=47;x<51;x++)if(!(y>22&&y<30))tile(x,y,2);
-rect(33,5,10,4,3);rect(34,6,8,2,4);rect(34,39,10,4,3);rect(35,40,8,2,4);
-rect(4,23,9,3,2);rect(68,23,8,3,2);
-// paths
-for(let x=9;x<71;x++)for(let y=24;y<27;y++)tile(x,y,5);
-for(let y=12;y<39;y++)for(let x=38;x<41;x++)tile(x,y,5);
-for(let x=18;x<39;x++)tile(x,18,5);for(let y=18;y<25;y++)tile(18,y,5);
-for(let x=40;x<62;x++)tile(x,34,5);for(let y=25;y<35;y++)tile(61,y,5);
-// plateau and landmarks
-rect(34,20,9,9,6);rect(36,21,5,7,7);
-rect(14,15,7,7,8);rect(57,15,7,7,8);rect(57,29,7,7,8);
-rect(37,4,7,5,9);
-// little decorative flowers
-for(let i=0;i<130;i++){let x=3+Math.floor(Math.random()*74),y=3+Math.floor(Math.random()*44);if(world[y][x]===0&&Math.random()<.7)tile(x,y,10)}
-const player={x:38.5*T,y:25*T,w:11,h:13,speed:1.55,hp:5,max:5,armor:0,hasSword:false,master:false,dir:'down'};
-const oracle={x:39*T,y:23*T,used:false};
-const chests=[
-{x:16*T,y:17*T,kind:'Bronzerüstung',open:false},
-{x:59*T,y:17*T,kind:'Athenaschild',open:false},
-{x:39*T,y:7*T,kind:'Master-Schwert',open:false}
-];
-const temples=[
-{id:'Poseidon',x:17*T,y:18*T,boss:'Hydra',color:'#53c9d2',done:false},
-{id:'Ares',x:60*T,y:18*T,boss:'Minotaurus',color:'#e56d4f',done:false},
-{id:'Hades',x:60*T,y:32*T,boss:'Kerberos',color:'#a78bd5',done:false}
-];
-let boss=null;
-const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const $=id=>document.getElementById(id);
+const msg=$('message');
 function say(t){msg.textContent=t}
-function updateHud(){document.getElementById('hp').textContent='♥'.repeat(player.hp)+'♡'.repeat(player.max-player.hp);document.getElementById('gear').textContent='Rüstung: '+(player.armor===0?'Reisekleidung':player.armor===1?'Bronzerüstung':'Athenaschild');document.getElementById('quest').textContent='Tempel: '+temples.filter(t=>t.done).length+'/3'}
-function near(a,b,d=25){return Math.hypot((a.x+6)-(b.x+8),(a.y+6)-(b.y+8))<d}
-function blocked(px,py){let pts=[[px,py],[px+10,py],[px,py+12],[px+10,py+12]];return pts.some(([x,y])=>{let v=world[Math.floor(y/T)]?.[Math.floor(x/T)];return solid.has(v)})}
-function move(dx,dy){let nx=player.x+dx,ny=player.y+dy;if(!blocked(nx,player.y))player.x=nx;if(!blocked(player.x,ny))player.y=ny}
 
-// ---------- Götterprüfung: die Fragen am Ende, vor dem Kampf gegen Typhon ----------
-// Alle Fragen aus fragen.js nacheinander. Alle richtig = Typhon erscheint.
-// Falsch = ein Herz weniger, die richtige Antwort wird gezeigt, und man kann es mit 💬 nochmal versuchen.
-let quizOffen=false;
+// ================= ZUFALL =================
+// hash(x,y) gibt für jedes Feld immer dieselbe "Zufallszahl" (0 bis 1).
+// So sieht die Karte bei jedem Start gleich aus.
+function hash(x,y){let h=(x*374761393+y*668265263)|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296}
+// weiches Rauschen: benachbarte Felder bekommen ähnliche Werte -> natürliche Seen und Wälder
+function rauschen(x,y,s){const gx=Math.floor(x/s),gy=Math.floor(y/s),fx=x/s-gx,fy=y/s-gy,w=t=>t*t*(3-2*t);
+ const a=hash(gx,gy),b=hash(gx+1,gy),c2=hash(gx,gy+1),d=hash(gx+1,gy+1),u=w(fx),v=w(fy);
+ return a+(b-a)*u+(c2-a)*v+(a-b-c2+d)*u*v}
+
+// ================= DIE WELT =================
+// Jede Zahl ist eine Feldart.
+const F={GRAS:0,WASSER:1,BAUM:2,FELS:3,WEG:4,BLUME:5,SCHNEE:6,EISBAUM:7,EIS:8,LAVA:9,ASCHE:10,VULKAN:11,STURM:12,KRISTALL:13,SAND:14,FLACH:15,MAUER:16,BODEN:17,TEMPEL:18,BRUECKE:19,TOTBAUM:20,PALME:21,TEMPELBAU:22,TOR:23,TEPPICH:24,THRON:25,BRUNNEN:26};
+// durch diese Felder kann man nicht laufen
+const fest=new Set([F.WASSER,F.BAUM,F.FELS,F.EISBAUM,F.LAVA,F.VULKAN,F.KRISTALL,F.MAUER,F.TOTBAUM,F.PALME,F.TEMPELBAU,F.TOR,F.THRON,F.BRUNNEN]);
+const welt=Array.from({length:MH},()=>Array(MW).fill(F.GRAS));
+function feld(x,y,v){if(x>=0&&y>=0&&x<MW&&y<MH)welt[y][x]=v}
+function rect(x,y,w,h,v){for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)feld(i,j,v)}
+
+// Welches Reich? Eis oben links, Feuer oben rechts, Blitz unten links, Wasser unten rechts, Königreich in der Mitte.
+function reich(x,y){const nx=x+(rauschen(x,y+50,7)-.5)*8,ny=y+(rauschen(x+50,y,7)-.5)*8;
+ if(nx>=33&&nx<=63&&ny>=16&&ny<=45)return'mitte';
+ if(ny<32)return nx<48?'eis':'feuer';return nx<48?'blitz':'wasser'}
+const boden={eis:F.SCHNEE,feuer:F.ASCHE,blitz:F.STURM,wasser:F.SAND,mitte:F.GRAS};
+
+for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){
+ const r=reich(x,y),n=rauschen(x,y,6),n2=rauschen(x+200,y+200,4),h=hash(x+999,y);let v;
+ if(r==='eis'){v=F.SCHNEE;if(n>.72)v=F.EIS;else if(n2>.64&&h<.6)v=F.EISBAUM;else if(h<.03)v=F.FELS}
+ else if(r==='feuer'){v=F.ASCHE;if(n>.72)v=F.LAVA;else if((n2>.68&&h<.6)||h<.04)v=F.VULKAN}
+ else if(r==='blitz'){v=F.STURM;if(n>.75)v=F.WASSER;else if(n2>.66&&h<.55)v=F.TOTBAUM;else if(h<.035)v=F.KRISTALL}
+ else if(r==='wasser'){v=F.SAND;if(n>.6)v=F.WASSER;else if(n>.54)v=F.FLACH;else if(n2>.7&&h<.5)v=F.PALME;else if(n<.35)v=F.GRAS}
+ else{v=F.GRAS;if(n2>.68&&h<.6)v=F.BAUM;else if(h<.05)v=F.BLUME;else if(h<.07)v=F.FELS}
+ welt[y][x]=v}
+
+// Königreich: Burg mit Wassergraben, Mauern, Tor, Teppich, Thron und zwei Brunnen
+rect(35,19,27,25,F.GRAS);
+rect(36,19,25,24,F.WASSER);rect(37,20,23,22,F.MAUER);rect(38,21,21,20,F.BODEN);
+rect(47,41,3,1,F.TOR);rect(47,42,3,1,F.BRUECKE);
+rect(47,23,3,18,F.TEPPICH);rect(47,21,3,2,F.THRON);
+rect(41,29,2,2,F.BRUNNEN);rect(54,29,2,2,F.BRUNNEN);
+
+// Die vier Tempel
+const tempel=[
+ {id:'eis',name:'Eistempel',x:14,y:10,boss:'Medusa',farbe:'#bfe6ff',dunkel:'#4f7fa8',done:false},
+ {id:'feuer',name:'Feuertempel',x:81,y:10,boss:'Kerberos',farbe:'#ff9a5c',dunkel:'#9b3a22',done:false},
+ {id:'blitz',name:'Blitztempel',x:14,y:53,boss:'Minotaurus',farbe:'#ffe066',dunkel:'#6b4fa0',done:false},
+ {id:'wasser',name:'Wassertempel',x:81,y:53,boss:'Hydra',farbe:'#5ed6d0',dunkel:'#1f6f80',done:false}];
+for(const t of tempel){rect(t.x-5,t.y-3,11,9,F.TEMPEL);rect(t.x-2,t.y-2,5,3,F.TEMPELBAU)}
+
+// Wege (2 Felder breit). Über Wasser und Lava werden es Brücken.
+function weg(x1,y1,x2,y2){for(let y=Math.min(y1,y2);y<=Math.max(y1,y2)+1;y++)for(let x=Math.min(x1,x2);x<=Math.max(x1,x2)+1;x++){
+ const v=welt[y]?.[x];if(v===undefined||[F.TEMPEL,F.TEMPELBAU,F.MAUER,F.TOR,F.BODEN,F.TEPPICH,F.BRUECKE].includes(v))continue;
+ welt[y][x]=(v===F.WASSER||v===F.LAVA)?F.BRUECKE:F.WEG}}
+weg(47,43,47,46);weg(14,46,81,46);weg(14,13,14,46);weg(14,46,14,49);weg(81,13,81,46);weg(81,46,81,49);
+
+// Truhen mit den Gegenständen (x,y = Feld)
+const truhen=[
+ {x:44,y:49,item:'bronze'},{x:26,y:20,item:'frost'},{x:70,y:20,item:'flamme'},
+ {x:26,y:54,item:'aigis'},{x:70,y:54,item:'dreizack'},{x:44,y:26,item:'olymp'}];
+weg(44,47,44,48);weg(15,20,26,20);weg(70,20,81,20);weg(26,47,26,53);weg(70,47,70,53);
+function lichtung(cx,cy){for(let y=cy-1;y<=cy+1;y++)for(let x=cx-1;x<=cx+1;x++){if(fest.has(welt[y][x])&&welt[y][x]!==F.MAUER)welt[y][x]=boden[reich(x,y)]}}
+for(const z of truhen)if(z.item!=='olymp')lichtung(z.x,z.y);
+// Startplatz und Orakel vor dem Burgtor
+rect(43,43,7,3,F.GRAS);rect(47,43,2,3,F.WEG);
+// Rand der Welt: Meer
+for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(x<2||y<2||x>=MW-2||y>=MH-2)welt[y][x]=F.WASSER;
+
+// ================= GEGENSTÄNDE =================
+// art: waffe, ruestung oder schild. schaden/schutz/reichweite verändern den Kampf.
+const ITEMS={
+ holzschwert:{name:'Holzschwert',art:'waffe',ico:'🗡️',schaden:1,reichweite:30,farbe:'#b08a5a',text:'Dein erstes Schwert, geschnitzt aus dem Holz eines alten Olivenbaums. Es ist nicht stark, aber es hat dich bis hierher gebracht.'},
+ flamme:{name:'Flammenschwert',art:'waffe',ico:'🔥',schaden:2,reichweite:32,farbe:'#ff7a3a',text:'Hephaistos, der Schmied der Götter, hat diese Klinge im Feuer seines Vulkans geschmiedet. Sie glüht noch immer.'},
+ dreizack:{name:'Dreizack',art:'waffe',ico:'🔱',schaden:2,reichweite:46,farbe:'#5ed6d0',text:'Eine Nachbildung des Dreizacks von Poseidon, dem Gott des Meeres. Mit ihm triffst du Gegner schon aus größerer Entfernung.'},
+ olymp:{name:'Olymp-Klinge',art:'waffe',ico:'✨',schaden:3,reichweite:36,farbe:'#fff3a8',text:'Die Klinge der Götter, verborgen im Königreich. Nur sie kann Typhon verwunden, den Sturmriesen, der die Flamme des Olymps gestohlen hat.'},
+ reise:{name:'Reisekleidung',art:'ruestung',ico:'👕',schutz:0,farbe:'#3568a0',text:'Einfache Kleidung für lange Wege. Sie schützt vor Wind, aber nicht vor Monstern.'},
+ bronze:{name:'Bronzerüstung',art:'ruestung',ico:'🪖',schutz:1,farbe:'#b0793a',text:'Die Schmiede am Fuß des Olymps hämmerten diese Rüstung aus glänzender Bronze. Viele junge Helden trugen sie auf ihrer ersten Reise.'},
+ frost:{name:'Frostmantel',art:'ruestung',ico:'🧥',schutz:2,farbe:'#9fd3f0',text:'Gewebt aus dem eisigen Atem von Boreas, dem Gott des Nordwinds. Wer ihn trägt, spürt die Hiebe der Monster nur noch schwach.'},
+ aigis:{name:'Aigis',art:'schild',ico:'🛡️',schutz:1,farbe:'#e0b84a',text:'In der Sage gehörte dieser Schild Zeus und später der Göttin Athene. Er schützte sie in den größten Schlachten.'}};
+const inventar=['holzschwert','reise'];
+const an={waffe:'holzschwert',ruestung:'reise',schild:null};
+const waffe=()=>ITEMS[an.waffe];
+const schutz=()=>ITEMS[an.ruestung].schutz+(an.schild?ITEMS[an.schild].schutz:0);
+
+// ================= SPIELFIGUREN =================
+// Leben in halben Herzen: 10 = 5 Herzen
+const START={x:48.5*T,y:44.5*T};
+const spieler={x:START.x,y:START.y,winkel:-Math.PI/2,hp:10,max:10};
+const orakel={x:44*T+8,y:44*T+8,gesprochen:false};
+const thronPlatz={x:48.5*T,y:24*T};
+let boss=null,started=false,showMap=false,frame=0,last=0,attack=0,invuln=0,gameOver=false,sieg=false,quizOffen=false,quizBereit=true,fensterOffen=false,torOffen=false;
+const keys={};let joy={x:0,y:0};
+
+function updateHud(){$('h-waffe').textContent='Waffe: '+waffe().name;$('h-ruestung').textContent='Rüstung: '+ITEMS[an.ruestung].name;$('h-schild').textContent='Schild: '+(an.schild?ITEMS[an.schild].name:'–');$('h-tempel').textContent='Tempel: '+tempel.filter(t=>t.done).length+'/4'}
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+function winkelAbstand(a,b){let d=a-b;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return Math.abs(d)}
+// Kollision: prüft die vier Ecken der Füße
+function blocked(x,y,r=5){return[[x-r,y-3],[x+r,y-3],[x-r,y+6],[x+r,y+6]].some(([px,py])=>fest.has(welt[Math.floor(py/T)]?.[Math.floor(px/T)]??F.WASSER))}
+function schiebe(o,dx,dy,r){if(!blocked(o.x+dx,o.y,r))o.x+=dx;if(!blocked(o.x,o.y+dy,r))o.y+=dy}
+
+// ================= BOSSE =================
+function bossStart(name,x,y,t){const typhon=name==='Typhon';
+ boss={name,x,y,r:typhon?26:18,hp:typhon?18:8,max:typhon?18:8,tempo:typhon?.95:.75,schaden:typhon?5:3,cd:60,blitz:0,tempel:t}}
+function getroffen(halbe){ // der Held wird getroffen
+ spieler.hp=Math.max(0,spieler.hp-halbe);invuln=60;updateHud();
+ if(spieler.hp<=0)gefallen()}
+function gefallen(){gameOver=true;boss=null;zeigeEnde('DU BIST GEFALLEN','Die Götter geben dir eine zweite Chance. Du wachst vor dem Burgtor wieder auf – deine Gegenstände behältst du.','Weiter',()=>{spieler.x=START.x;spieler.y=START.y;spieler.hp=spieler.max;gameOver=false;updateHud();say('Versuch es noch einmal, Held!')})}
+function bossBesiegt(){
+ if(boss.name==='Typhon'){sieg=true;gameOver=true;boss=null;zeigeEnde('DIE GÖTTER SIND GERETTET!','Typhon ist besiegt. Die Flamme des Olymps leuchtet wieder über dem Königreich!','Nochmal spielen',()=>location.reload());return}
+ const t=boss.tempel;t.done=true;boss=null;
+ spieler.max+=2;spieler.hp=Math.min(spieler.max,spieler.hp+4); // ein Herz mehr und Heilung
+ updateHud();
+ if(tempel.every(t=>t.done)){oeffneTor();say(t.boss+' besiegt! Alle vier Tempel sind befreit – das Tor zum Königreich in der Mitte ist offen!')}
+ else say(t.boss+' besiegt! Der '+t.name+' ist befreit. Du bekommst ein Herz dazu.')}
+function oeffneTor(){torOffen=true;for(let x=47;x<50;x++){welt[41][x]=F.BODEN;malFeld(x,41)}}
+
+// ================= SCHWERT (360 Grad) =================
+function swing(){
+ if(attack>0||pausiert())return;attack=14;
+ if(!boss)return;
+ const w=waffe(),zuBoss=Math.atan2(boss.y-spieler.y,boss.x-spieler.x);
+ if(dist(spieler,boss)-boss.r<w.reichweite&&winkelAbstand(spieler.winkel,zuBoss)<1.3){
+  if(boss.name==='Typhon'&&an.waffe!=='olymp'){say('Deine Waffe prallt an Typhon ab! Nur die Olymp-Klinge kann ihn verwunden – rüste sie im Inventar aus.');return}
+  boss.hp-=w.schaden;boss.blitz=10;
+  schiebe(boss,Math.cos(zuBoss)*12,Math.sin(zuBoss)*12,boss.r*.4);
+  if(boss.hp<=0)bossBesiegt();else say('Treffer! '+boss.name+' verliert '+w.schaden+' Lebenspunkt'+(w.schaden>1?'e':'')+'.')}}
+
+// ================= TRUHEN, ORAKEL, TEMPEL (alles durch Hinlaufen) =================
+function pruefeOrte(){
+ if(!orakel.gesprochen&&dist(spieler,orakel)<34){orakel.gesprochen=true;say('Orakel: „Held, vier Wächter halten das Land gefangen: Medusa im Eis, Kerberos im Feuer, der Minotaurus im Blitz und die Hydra im Wasser. Öffne die Truhen auf deinem Weg – und schau ins 🎒 Inventar!“')}
+ for(const z of truhen){if(!z.offen&&dist(spieler,{x:z.x*T+8,y:z.y*T+8})<18){z.offen=true;neuerGegenstand(z.item);return}}
+ if(!boss)for(const t of tempel){const tuer={x:t.x*T+8,y:(t.y+1)*T+8};if(!t.done&&dist(spieler,tuer)<30){bossStart(t.boss,tuer.x,tuer.y+44,t);say(t.name.toUpperCase()+'! Der Wächter '+t.boss+' erscheint. Greif ihn mit ⚔️ an!');return}}
+ // Götterprüfung am Thron: erst wenn man wieder ein Stück weg war, kommt sie erneut
+ const dThron=dist(spieler,thronPlatz);
+ if(dThron>70)quizBereit=true;
+ if(torOffen&&!boss&&quizBereit&&dThron<30)quizStarten();
+}
+
+// kleiner schwarzer Bildschirm mit Name, Werten und Geschichte
+function neuerGegenstand(id){
+ const it=ITEMS[id];inventar.push(id);fensterAuf('itembox');
+ $('i-ico').textContent=it.ico;$('i-name').textContent=it.name;
+ $('i-werte').textContent=werteText(it);$('i-text').textContent=it.text;
+ $('i-an').onclick=()=>{an[it.art]=id;updateHud();fensterZu('itembox');say(it.name+' ausgerüstet!')};
+ $('i-weiter').onclick=()=>{fensterZu('itembox');say(it.name+' liegt jetzt in deinem 🎒 Inventar.')}}
+function werteText(it){return it.art==='waffe'?'Waffe · Schaden '+it.schaden+' · Reichweite '+(it.reichweite>40?'groß':'normal'):it.art==='schild'?'Schild · Schutz +'+it.schutz:'Rüstung · Schutz +'+it.schutz}
+
+// Inventar: Gegenstände sehen und ausrüsten
+function zeigeInventar(){
+ fensterAuf('inventar');const box=$('inv');box.innerHTML='';
+ for(const [art,titel] of [['waffe','Waffen'],['ruestung','Rüstungen'],['schild','Schilde']]){
+  const ids=inventar.filter(i=>ITEMS[i].art===art);if(!ids.length)continue;
+  const reihe=document.createElement('div');reihe.className='reihe';reihe.innerHTML='<h3></h3><div class="karten"></div>';reihe.querySelector('h3').textContent=titel;
+  for(const id of ids){const it=ITEMS[id],k=document.createElement('button');k.className='karte'+(an[art]===id?' an':'');
+   k.innerHTML='<span class="ico"></span><span class="nm"></span><small></small>';
+   k.querySelector('.ico').textContent=it.ico;k.querySelector('.nm').textContent=it.name;k.querySelector('small').textContent=werteText(it).split(' · ').slice(1).join(' · ');
+   k.onclick=()=>{an[art]=id;updateHud();zeigeInventar();$('invtext').textContent=it.name+': '+it.text};
+   reihe.querySelector('.karten').appendChild(k)}
+  box.appendChild(reihe)}}
+
+// ================= GÖTTERPRÜFUNG (Fragen aus fragen.js) =================
+// Alle Fragen richtig = Typhon erscheint. Falsch = ein Herz weniger und zurück vor die Treppe.
 function quizStarten(){
- quizOffen=true;for(const k in keys)keys[k]=false;
- const liste=Object.values(fragen).flat();
- let nr=0;
- function zeigeFrage(){
-  const f=liste[nr];
-  document.getElementById('quiztitel').textContent='GÖTTERPRÜFUNG – Frage '+(nr+1)+' von '+liste.length;
-  document.getElementById('quizfrage').textContent=f.frage;
-  const box=document.getElementById('antworten');box.innerHTML='';
-  // Antworten mischen, damit die richtige nicht immer oben steht
-  const reihenfolge=f.antworten.map((a,i)=>i).sort(()=>Math.random()-.5);
-  for(const i of reihenfolge){const b=document.createElement('button');b.textContent=f.antworten[i];b.onclick=()=>antwort(i===f.richtig,f);box.appendChild(b)}
- }
+ quizOffen=true;fensterAuf('quiz');const liste=Object.values(fragen).flat();let nr=0;
+ function zeigeFrage(){const f=liste[nr];
+  $('quiztitel').textContent='GÖTTERPRÜFUNG – Frage '+(nr+1)+' von '+liste.length;$('quizfrage').textContent=f.frage;
+  const box=$('antworten');box.innerHTML='';
+  const reihenfolge=f.antworten.map((a,i)=>i).sort(()=>Math.random()-.5); // Antworten mischen
+  for(const i of reihenfolge){const b=document.createElement('button');b.textContent=f.antworten[i];b.onclick=()=>antwort(i===f.richtig,f);box.appendChild(b)}}
  function antwort(richtig,f){
   if(richtig){nr++;if(nr<liste.length){zeigeFrage();return}
-   quizEnde();boss={name:'Typhon',temple:{id:'Olymp',done:false},hp:12,max:12,x:40*T,y:10*T,cd:0};say('Götterprüfung bestanden! TYPHON, der Schrecken des Olymps, erhebt sich! Nur das Master-Schwert kann ihn besiegen.');return}
-  quizEnde();player.hp=Math.max(0,player.hp-1);updateHud();
-  if(player.hp<=0){gameOver=true;say('Falsch! Richtig ist: '+f.antworten[f.richtig]+'. Du bist gefallen – lade die Seite neu.');return}
-  say('Falsch! Richtig ist: '+f.antworten[f.richtig]+'. Du verlierst ein Herz. Tippe 💬, um die Prüfung neu zu beginnen.');
- }
- document.getElementById('quiz').style.display='flex';zeigeFrage();
-}
-function quizEnde(){quizOffen=false;document.getElementById('quiz').style.display='none'}
+   quizEnde();bossStart('Typhon',48.5*T,30*T,null);say('Götterprüfung bestanden! TYPHON, der Sturmriese, erhebt sich!'+(an.waffe==='olymp'?'':' Ohne die Olymp-Klinge kannst du ihn nicht verwunden!'));return}
+  quizEnde();quizBereit=false;spieler.y+=40;
+  say('Falsch! Richtig ist: '+f.antworten[f.richtig]+'. Du verlierst ein Herz. Geh noch einmal zum Thron, um die Prüfung neu zu beginnen.');
+  getroffen(2)}
+ zeigeFrage()}
+function quizEnde(){quizOffen=false;fensterZu('quiz')}
 
-function interact(){
- if(quizOffen)return;
- if(boss){say('Der Wächter versperrt dir den Weg. Weiche aus und greife mit dem Schwert an!');return}
- if(near(player,oracle,35)&&!oracle.used){oracle.used=true;say('Orakel: „Held des Plateaus, drei Götterprüfungen warten. Poseidon im Westen, Ares im Osten und Hades im Süden. In den Truhen findest du Schutz. Im Norden ruht eine uralte Klinge.“');return}
- let chest=chests.find(z=>!z.open&&near(player,z,28));
- if(chest){chest.open=true;if(chest.kind==='Bronzerüstung'){player.armor=1;say('Truhe geöffnet! Du erhältst die BRONZERÜSTUNG. Gegnerische Treffer sind nun schwächer.');}
- else if(chest.kind==='Athenaschild'){player.armor=2;say('Truhe geöffnet! ATHENASCHILD erhalten. Du bist deutlich besser geschützt.');}
- else{player.master=true;player.hasSword=true;say('Das MASTER-SCHWERT erwacht! Deine Klinge kann nun Typhon verwunden.');}updateHud();return}
- let temple=temples.find(t=>!t.done&&near(player,t,45));
- if(temple){boss={name:temple.boss,temple,hp:temple.id==='Hades'?7:6,max:temple.id==='Hades'?7:6,x:temple.x+5,y:temple.y+30,cd:0};say('TEMPEL DER GÖTTER — '+temple.id+'! Der Wächter '+temple.boss+' erscheint. Besiege ihn mit dem Schwert!');return}
- if(temples.every(t=>t.done)&&near(player,{x:40*T,y:6*T},55)){quizStarten();return}
- say('Hier gibt es gerade nichts zu tun. Erkunde die Welt und suche nach Tempeln und Truhen.');
-}
-function swing(){if(attack>0||quizOffen)return;attack=12;if(boss){let dx=boss.x-player.x,dy=boss.y-player.y,dist=Math.hypot(dx,dy);let facing=(player.dir==='up'&&dy<0)||(player.dir==='down'&&dy>0)||(player.dir==='left'&&dx<0)||(player.dir==='right'&&dx>0);if(dist<43&&facing){let dmg=player.master?3:1;if(boss.name==='Typhon'&&!player.master){say('Deine normale Klinge kann Typhon nichts anhaben! Finde das Master-Schwert.');return}boss.hp-=dmg;say('Treffer! '+boss.name+' verliert '+dmg+' Lebenspunkt'+(dmg>1?'e':'')+'.');if(boss.hp<=0){if(boss.name==='Typhon'){ending=true;gameOver=true;say('Typhon ist besiegt. Die Flamme des Olymps kehrt zurück! Du hast die Welt gerettet.');}
-else{boss.temple.done=true;let n=boss.name;boss=null;player.hp=Math.min(player.max,player.hp+1);say(n+' besiegt! Ein Tempel ist befreit. Du erhältst ein Herz zurück.');updateHud();}}}}
-}
+function fensterAuf(id){fensterOffen=true;for(const k in keys)keys[k]=false;$(id).style.display='flex'}
+function fensterZu(id){$(id).style.display='none';fensterOffen=['itembox','inventar','quiz','ende'].some(i=>$(i).style.display==='flex')}
+function zeigeEnde(titel,text,knopf,aktion){fensterAuf('ende');$('e-titel').textContent=titel;$('e-text').textContent=text;$('e-knopf').textContent=knopf;$('e-knopf').onclick=()=>{fensterZu('ende');aktion()}}
+const pausiert=()=>!started||gameOver||fensterOffen||showMap;
+
+// ================= BEWEGUNG =================
 function update(dt){
- if(!started||gameOver||quizOffen)return;frame++;
- let dx=0,dy=0;if(keys.ArrowUp||keys.w){dy=-1;player.dir='up'}if(keys.ArrowDown||keys.s){dy=1;player.dir='down'}if(keys.ArrowLeft||keys.a){dx=-1;player.dir='left'}if(keys.ArrowRight||keys.d){dx=1;player.dir='right'}
- if(dx&&dy){dx*=.707;dy*=.707}if(dx||dy)move(dx*player.speed,dy*player.speed);
- if(attack>0)attack--;if(invuln>0)invuln--;
- if(boss){let vx=player.x-boss.x,vy=player.y-boss.y,d=Math.hypot(vx,vy)||1;if(d>24){boss.x+=vx/d*.48;boss.y+=vy/d*.48}if(d<21&&boss.cd<=0&&invuln<=0){player.hp=Math.max(0,player.hp-(player.armor===2?0.5:player.armor===1?1:1));player.hp=Math.ceil(player.hp);invuln=45;boss.cd=65;say(boss.name+' trifft dich! Weiche seinen Angriffen aus.');updateHud();if(player.hp<=0){gameOver=true;say('Du bist gefallen. Die Götter geben dir eine zweite Chance – lade die Seite neu.');}}if(boss.cd>0)boss.cd--;}
+ if(pausiert())return;
+ const f=Math.min(3,dt/16.67);frame+=f;
+ // Richtung aus Joystick und Tastatur zusammen
+ let vx=joy.x,vy=joy.y;
+ if(keys.ArrowUp||keys.w)vy-=1;if(keys.ArrowDown||keys.s)vy+=1;if(keys.ArrowLeft||keys.a)vx-=1;if(keys.ArrowRight||keys.d)vx+=1;
+ const stark=Math.min(1,Math.hypot(vx,vy));
+ if(stark>.15){spieler.winkel=Math.atan2(vy,vx); // in jede Richtung drehen
+  const tempo=1.8*stark*f;schiebe(spieler,Math.cos(spieler.winkel)*tempo,Math.sin(spieler.winkel)*tempo,5)}
+ if(attack>0)attack-=f;if(invuln>0)invuln-=f;
+ pruefeOrte();
+ if(boss){
+  const zu=Math.atan2(spieler.y-boss.y,spieler.x-boss.x),d=dist(spieler,boss);
+  if(d>boss.r+8)schiebe(boss,Math.cos(zu)*boss.tempo*f,Math.sin(zu)*boss.tempo*f,boss.r*.4);
+  if(boss.cd>0)boss.cd-=f;if(boss.blitz>0)boss.blitz-=f;
+  if(d<boss.r+10&&boss.cd<=0&&invuln<=0){
+   const halbe=Math.max(1,boss.schaden-schutz()); // Rüstung und Schild fangen Schaden ab
+   boss.cd=55;schiebe(spieler,Math.cos(zu)*24,Math.sin(zu)*24,5);
+   say(boss.name+' trifft dich! ('+(halbe/2)+' Herz'+(halbe>2?'en':'')+')');getroffen(halbe)}}
 }
-function drawTile(v,x,y){
- const px=x*T,py=y*T;
- const colors={0:'#5b9b52',1:'#286c83',2:'#24543b',3:'#72766b',4:'#aaa28a',5:'#b79b62',6:'#c5a56a',7:'#d9c18a',8:'#8a795c',9:'#b49a62',10:'#5b9b52'};
- ctx.fillStyle=colors[v]||'#5b9b52';ctx.fillRect(px,py,T,T);
- if(v===0){ctx.fillStyle='#72b85d';ctx.fillRect(px+3,py+5,2,2);ctx.fillRect(px+11,py+12,2,2)}
- if(v===1){ctx.fillStyle='#4b9bb0';ctx.fillRect(px+2,py+5,7,1);ctx.fillRect(px+8,py+11,6,1)}
- if(v===2){ctx.fillStyle='#173f31';ctx.fillRect(px+3,py+2,10,12);ctx.fillStyle='#39734a';ctx.fillRect(px+5,py+1,7,8)}
- if(v===3){ctx.fillStyle='#8c9185';ctx.fillRect(px+2,py+3,12,9)}
- if(v===4){ctx.fillStyle='#c8c0a9';ctx.fillRect(px+3,py+4,9,8)}
- if(v===5){ctx.fillStyle='#d2b579';ctx.fillRect(px,py+4,16,2)}
- if(v===6){ctx.fillStyle='#e2c47d';ctx.fillRect(px+1,py+1,14,14)}
- if(v===7){ctx.fillStyle='#c6a45e';ctx.fillRect(px+2,py+2,12,12);ctx.fillStyle='#f0d99c';ctx.fillRect(px+5,py+4,6,8)}
- if(v===8){ctx.fillStyle='#5e503f';ctx.fillRect(px+2,py+2,12,12);ctx.fillStyle='#b9a17a';ctx.fillRect(px+5,py+5,6,6)}
- if(v===9){ctx.fillStyle='#e4cc8b';ctx.fillRect(px+2,py+2,12,12);ctx.fillStyle='#8a6c45';ctx.fillRect(px+6,py+4,4,8)}
- if(v===10){ctx.fillStyle='#f3df9b';ctx.fillRect(px+7,py+5,3,3)}
-}
-function drawPerson(x,y,color,hat){ctx.fillStyle='#302a26';ctx.fillRect(x+2,y+9,9,5);ctx.fillStyle=color;ctx.fillRect(x+2,y+4,9,7);ctx.fillStyle='#f1c89b';ctx.fillRect(x+3,y,7,6);ctx.fillStyle=hat;ctx.fillRect(x+2,y,9,2);ctx.fillStyle='#24201c';ctx.fillRect(x+5,y+3,1,1);ctx.fillRect(x+8,y+3,1,1)}
-function draw(){
- const camX=clamp(player.x-W/2,0,MW*T-W),camY=clamp(player.y-H/2,0,MH*T-H);
- ctx.fillStyle='#286c83';ctx.fillRect(0,0,W,H);
- let sx=Math.floor(camX/T),sy=Math.floor(camY/T);
- // Felder genau an ihrer Stelle zeichnen (vorher waren sie bis zu ein Feld verschoben)
- for(let y=sy;y<sy+Math.ceil(H/T)+1;y++)for(let x=sx;x<sx+Math.ceil(W/T)+1;x++)drawTile(world[y]?.[x]??1,x-camX/T,y-camY/T);
- // objects
- for(const t of temples){let x=t.x-camX,y=t.y-camY;ctx.fillStyle=t.done?'#77745e':t.color;ctx.fillRect(x-9,y-7,35,30);ctx.fillStyle='#292c2b';ctx.fillRect(x-3,y+1,22,22);ctx.fillStyle=t.done?'#c2b98e':'#f7dfa1';ctx.fillRect(x+5,y-3,6,8);ctx.fillStyle='#f5e6b9';ctx.font='8px monospace';ctx.fillText(t.id,x-8,y+34)}
- for(const z of chests){let x=z.x-camX,y=z.y-camY;ctx.fillStyle=z.open?'#67543a':'#a66a32';ctx.fillRect(x,y+5,14,9);ctx.fillStyle=z.open?'#82765b':'#e5bd55';ctx.fillRect(x,y+3,14,4);ctx.fillStyle='#49372b';ctx.fillRect(x+6,y+5,2,4)}
- drawPerson(oracle.x-camX,oracle.y-camY,'#d7d1b8','#f4e3a2');
- drawPerson(player.x-camX,player.y-camY,invuln>0&&frame%8<4?'#ffffff':'#3568a0','#f1d26d');
- if(player.hasSword){ctx.fillStyle='#e9e9d4';if(player.dir==='up'||player.dir==='down')ctx.fillRect(player.x-camX+11,player.y-camY+7,3,9);else ctx.fillRect(player.x-camX+(player.dir==='right'?10:-4),player.y-camY+8,9,3)}
- if(attack>0){ctx.strokeStyle='#fff0a5';ctx.lineWidth=3;ctx.beginPath();ctx.arc(player.x-camX+6,player.y-camY+7,19,-.9,.9);ctx.stroke()}
- if(boss){let x=boss.x-camX,y=boss.y-camY;ctx.fillStyle=boss.name==='Typhon'?'#6c2e45':boss.name==='Minotaurus'?'#9b5636':boss.name==='Kerberos'?'#574b82':'#367d83';ctx.fillRect(x-8,y-7,29,25);ctx.fillStyle='#f7d58a';ctx.fillRect(x-3,y,4,3);ctx.fillRect(x+8,y,4,3);ctx.fillStyle='#f5e6c8';ctx.fillRect(8,8,190,10);ctx.fillStyle='#392d2b';ctx.fillRect(10,10,186,6);ctx.fillStyle='#d84f49';ctx.fillRect(10,10,186*boss.hp/boss.max,6);ctx.fillStyle='#fff0d0';ctx.font='10px monospace';ctx.fillText(boss.name.toUpperCase(),10,31)}
- // minimap always visible
- drawMap(camX,camY);
- if(showMap){ctx.fillStyle='#07100fe8';ctx.fillRect(0,0,W,H);drawLargeMap();ctx.fillStyle='#fff0c2';ctx.font='12px monospace';ctx.fillText('WELTKARTE  •  🗺️ zum Schließen',205,24)}
- if(gameOver){ctx.fillStyle='#07100fe8';ctx.fillRect(0,0,W,H);ctx.fillStyle='#f5d477';ctx.font='bold 20px monospace';ctx.fillText(ending?'DIE GÖTTER SIND GERETTET!':'ABENTEUER BEENDET',125,180);ctx.fillStyle='#fff0c2';ctx.font='12px monospace';ctx.fillText(ending?'Die Flamme des Olymps leuchtet wieder.':'Lade die Seite neu, um es erneut zu versuchen.',135,207)}
-}
-function drawMap(camX,camY){
- const ox=W-112,oy=9,scale=1.25;ctx.fillStyle='#101a18';ctx.fillRect(ox-3,oy-3,105,68);
- for(let y=0;y<MH;y+=2)for(let x=0;x<MW;x+=2){let v=world[y][x],col=v===1?'#286c83':v===2?'#24543b':v===3||v===4?'#888b7b':v===5?'#b79b62':'#5b9b52';ctx.fillStyle=col;ctx.fillRect(ox+x*scale/2,oy+y*scale/2,1.4,1.4)}
- ctx.fillStyle='#f4e5a0';for(const t of temples){ctx.fillRect(ox+t.x/T*scale/2,oy+t.y/T*scale/2,3,3)}
- ctx.fillStyle='#ff5a52';ctx.fillRect(ox+player.x/T*scale/2-1,oy+player.y/T*scale/2-1,4,4);
-}
-function drawLargeMap(){let ox=115,oy=48,s=5;for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){let v=world[y][x],col=v===1?'#286c83':v===2?'#24543b':v===3||v===4?'#888b7b':v===5?'#b79b62':'#5b9b52';ctx.fillStyle=col;ctx.fillRect(ox+x*s,oy+y*s,s,s)}
- for(const t of temples){ctx.fillStyle=t.done?'#c3c0a1':t.color;ctx.fillRect(ox+t.x/T*s-2,oy+t.y/T*s-2,8,8)}
- ctx.fillStyle='#ff5a52';ctx.fillRect(ox+player.x/T*s-2,oy+player.y/T*s-2,8,8);
-}
-function loop(t){let dt=Math.min(40,t-last);last=t;update(dt);draw();requestAnimationFrame(loop)}
-document.getElementById('start').onclick=()=>{started=true;document.getElementById('overlay').style.display='none';say('Du erwachst auf dem Himmelsplateau. Das Orakel wartet direkt neben dir. Tippe 💬 Reden.');};
-addEventListener('keydown',e=>{keys[e.key]=true;if([' ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault();if(e.key.toLowerCase()==='e'&&started)interact();if(e.key===' '&&started)swing();if(e.key.toLowerCase()==='m'&&started)showMap=!showMap;});
-addEventListener('keyup',e=>keys[e.key]=false);
-c.addEventListener('pointerdown',()=>{if(started)swing()});
 
-// Touch-Knöpfe: Finger drauf = Taste gedrückt, Finger weg = losgelassen
-document.querySelectorAll('[data-taste]').forEach(k=>{
- const name=k.dataset.taste;
- k.addEventListener('pointerdown',e=>{e.preventDefault();keys[name]=true});
- ['pointerup','pointercancel','pointerleave'].forEach(art=>k.addEventListener(art,()=>keys[name]=false));
-});
-document.getElementById('k-reden').addEventListener('pointerdown',e=>{e.preventDefault();if(started)interact()});
-document.getElementById('k-schwert').addEventListener('pointerdown',e=>{e.preventDefault();if(started)swing()});
-document.getElementById('k-karte').addEventListener('pointerdown',e=>{e.preventDefault();if(started)showMap=!showMap});
+// ================= FELDER ZEICHNEN (einmal auf eine große Karte) =================
+const karte=document.createElement('canvas');karte.width=MW*T;karte.height=MH*T;const kc=karte.getContext('2d');
+const mini=document.createElement('canvas');mini.width=MW;mini.height=MH;const mc=mini.getContext('2d');
+const R=(g,x,y,w,h,f)=>{g.fillStyle=f;g.fillRect(x,y,w,h)};
+const K=(g,x,y,r,f)=>{g.fillStyle=f;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
+const schatten=(g,px,py,w=6)=>{g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(px+8,py+13,w,2.5,0,0,7);g.fill()};
+function grund(g,px,py,h,a,b,c){R(g,px,py,16,16,a);R(g,px+(h*13|0),py+((h*97%1)*13|0),3,2,b);R(g,px+((h*7%1)*14|0),py+((h*31%1)*14|0),1,2,c);R(g,px+((h*53%1)*14|0),py+((h*17%1)*14|0),1,2,c);R(g,px+((h*71%1)*14|0),py+((h*43%1)*13|0),2,1,b)}
+const GRAS=(g,px,py,h)=>grund(g,px,py,h,'#5b9b52','#4e8a47','#7cc068');
+const SCHNEE=(g,px,py,h)=>{grund(g,px,py,h,'#e8f1f8','#cfdff0','#ffffff');if(h<.2)R(g,px+(h*60|0)%14,py+6,1,1,'#bcd3ea')};
+const ASCHE=(g,px,py,h)=>{grund(g,px,py,h,'#4a403a','#3d3430','#5e524a');if(h<.15)R(g,px+(h*90|0)%14,py+(h*70|0)%14,1,1,'#f97316')};
+const STURM=(g,px,py,h)=>grund(g,px,py,h,'#3f5a4a','#33493c','#5a7a62');
+const SAND=(g,px,py,h)=>grund(g,px,py,h,'#e3cf91','#cdb877','#f4e6b8');
+const STEIN=(g,px,py,h)=>{R(g,px,py,16,16,'#c9bfa6');R(g,px,py+7,16,1,'#b3a98f');R(g,px+(h<.5?4:11),py,1,7,'#b3a98f');R(g,px+(h<.5?11:4),py+8,1,8,'#b3a98f');R(g,px+1,py+1,3,1,'#ddd4bd')};
+function malTile(g,v,px,py,x,y){
+ const h=hash(x,y);
+ switch(v){
+ case F.GRAS:GRAS(g,px,py,h);break;
+ case F.BLUME:{GRAS(g,px,py,h);const col=['#f4e06d','#f28ab2','#ffffff','#9ec9ff'][h*4|0];for(const [ox,oy] of [[4,4],[10,9]]){R(g,px+ox-1,py+oy,3,1,col);R(g,px+ox,py+oy-1,1,3,col);R(g,px+ox,py+oy,1,1,'#f3c13a')}break}
+ case F.BAUM:GRAS(g,px,py,h);schatten(g,px,py,7);R(g,px+7,py+10,3,5,'#6b4a2b');K(g,px+8,py+7,7,'#2f6b3a');K(g,px+7,py+6,5,'#3f8a49');K(g,px+6,py+4,2,'#5fae5f');R(g,px+10,py+8,1,1,'#2a5a32');break;
+ case F.FELS:GRAS(g,px,py,h);schatten(g,px,py);K(g,px+8,py+9,6,'#6f736c');K(g,px+7,py+8,5,'#9a9d94');R(g,px+5,py+5,2,2,'#c2c4bb');R(g,px+9,py+9,3,1,'#5f625c');break;
+ case F.WASSER:R(g,px,py,16,16,'#286c83');R(g,px,py+10,16,6,'#22607a');R(g,px+(h*10|0),py+4,5,1,'#4b9bb0');R(g,px+((h*37%1)*10|0),py+11,4,1,'#3f8ea6');break;
+ case F.FLACH:R(g,px,py,16,16,'#4aa3b5');R(g,px+(h*10|0),py+5,5,1,'#7cc6d1');R(g,px+3,py+12,2,1,'#d9c58f');R(g,px+((h*29%1)*12|0),py+9,3,1,'#6ab8c6');break;
+ case F.WEG:R(g,px,py,16,16,'#b79b62');R(g,px,py,16,1,'#a8905b');R(g,px+(h*12|0),py+(h*91%1*12|0),2,2,'#d2b579');R(g,px+((h*41%1)*13|0),py+((h*19%1)*13|0),2,1,'#8f7748');R(g,px+((h*23%1)*13|0),py+((h*67%1)*13|0),1,1,'#e2c98f');break;
+ case F.SAND:SAND(g,px,py,h);break;
+ case F.SCHNEE:SCHNEE(g,px,py,h);break;
+ case F.EISBAUM:SCHNEE(g,px,py,h);schatten(g,px,py,6);R(g,px+7,py+12,2,3,'#5a4030');
+  g.fillStyle='#2e5d4f';g.beginPath();g.moveTo(px+8,py+1);g.lineTo(px+14,py+12);g.lineTo(px+2,py+12);g.fill();
+  g.fillStyle='#3d7562';g.beginPath();g.moveTo(px+8,py+1);g.lineTo(px+8,py+12);g.lineTo(px+2,py+12);g.fill();
+  R(g,px+6,py+4,4,1,'#ffffff');R(g,px+4,py+8,4,1,'#ffffff');R(g,px+9,py+10,4,1,'#eaf4fb');break;
+ case F.EIS:R(g,px,py,16,16,'#a9dcef');R(g,px+2,py+3,6,1,'#d6f1fb');R(g,px+4,py+5,4,1,'#d6f1fb');R(g,px+(h*10|0),py+11,5,1,'#7fbfd8');R(g,px+((h*10|0)+4)%14,py+9,1,2,'#7fbfd8');break;
+ case F.LAVA:R(g,px,py,16,16,'#b8350b');K(g,px+4+(h*6|0),py+5,3,'#f97316');K(g,px+10,py+11-(h*4|0),2.5,'#f97316');R(g,px+4+(h*6|0),py+4,2,1,'#fde047');break;
+ case F.ASCHE:ASCHE(g,px,py,h);break;
+ case F.VULKAN:ASCHE(g,px,py,h);schatten(g,px,py);K(g,px+8,py+9,6.5,'#211b19');K(g,px+7,py+8,5,'#3a312e');R(g,px+5,py+6,2,1,'#5a4e48');R(g,px+8,py+9,1,4,'#ea580c');R(g,px+9,py+12,3,1,'#ea580c');break;
+ case F.STURM:STURM(g,px,py,h);break;
+ case F.KRISTALL:STURM(g,px,py,h);schatten(g,px,py);
+  for(const [ox,hh,col] of [[4,9,'#a78bfa'],[8,12,'#c4b5fd'],[11,7,'#facc15']]){g.fillStyle=col;g.beginPath();g.moveTo(px+ox,py+14-hh);g.lineTo(px+ox+2,py+14);g.lineTo(px+ox-2,py+14);g.fill()}
+  R(g,px+8,py+4,1,3,'#ffffff');break;
+ case F.TOTBAUM:STURM(g,px,py,h);schatten(g,px,py,5);g.strokeStyle='#6b6258';g.lineWidth=2;g.beginPath();g.moveTo(px+8,py+14);g.lineTo(px+8,py+5);g.lineTo(px+4,py+2);g.moveTo(px+8,py+8);g.lineTo(px+12,py+4);g.moveTo(px+8,py+6);g.lineTo(px+10,py+1);g.stroke();R(g,px+7,py+10,1,3,'#8a8075');break;
+ case F.PALME:SAND(g,px,py,h);schatten(g,px,py,5);for(let i=0;i<5;i++)R(g,px+6+i*.5,py+13-i*2.2,3,2,i%2?'#8b6a3e':'#a07a48');
+  g.strokeStyle='#2f8f4e';g.lineWidth=2;g.beginPath();for(const [dx,dy] of [[-6,1],[6,1],[-4,-4],[4,-4],[0,-6]]){g.moveTo(px+9,py+4);g.quadraticCurveTo(px+9+dx*.6,py+4+dy-2,px+9+dx,py+4+dy+1)}g.stroke();K(g,px+9,py+5,1.5,'#6b4a2b');break;
+ case F.MAUER:R(g,px,py,16,16,'#8a8478');for(let r=0;r<4;r++){R(g,px,py+r*4+3,16,1,'#6e695f');R(g,px+((r%2)*6+4),py+r*4,1,3,'#6e695f');R(g,px+((r%2)*6+11)%16,py+r*4,1,3,'#6e695f')}R(g,px,py,16,1,'#a8a293');break;
+ case F.BODEN:case F.THRON:case F.BRUNNEN:STEIN(g,px,py,h);break;
+ case F.TEPPICH:STEIN(g,px,py,h);R(g,px+(x===47?3:0),py,x===49?13:16-(x===47?3:0),16,'#9b1c31');if(x===47)R(g,px+3,py,2,16,'#e0b84a');if(x===49)R(g,px+11,py,2,16,'#e0b84a');if(x===48&&y%2)R(g,px+6,py+6,4,4,'#c43b52');break;
+ case F.TEMPEL:case F.TEMPELBAU:R(g,px,py,16,16,'#e9e4d8');R(g,px,py+15,16,1,'#d0c8b4');R(g,px+15,py,1,16,'#d0c8b4');if(h<.3)R(g,px+(h*40|0)%12,py+6,4,1,'#ddd5c2');break;
+ case F.BRUECKE:R(g,px,py,16,16,'#8b6a3e');for(let i=0;i<4;i++)R(g,px,py+i*4+3,16,1,'#6e5230');R(g,px,py,2,16,'#5a4026');R(g,px+14,py,2,16,'#5a4026');R(g,px+5,py+1,1,1,'#3a2a1a');R(g,px+10,py+9,1,1,'#3a2a1a');break;
+ case F.TOR:STEIN(g,px,py,h);R(g,px,py,16,16,'#6b4a2b');for(let i=0;i<4;i++)R(g,px+i*4+3,py,1,16,'#5a3d23');R(g,px,py+3,16,2,'#3a3a3a');R(g,px,py+11,16,2,'#3a3a3a');R(g,px+2,py+3,1,1,'#bbb');R(g,px+13,py+11,1,1,'#bbb');break;
+ }}
+const miniFarbe={0:'#5b9b52',1:'#286c83',2:'#2f6b3a',3:'#888b7b',4:'#b79b62',5:'#5b9b52',6:'#e8f1f8',7:'#2e5d4f',8:'#a9dcef',9:'#e2571b',10:'#4a403a',11:'#211b19',12:'#3f5a4a',13:'#a78bfa',14:'#e3cf91',15:'#4aa3b5',16:'#8a8478',17:'#c9bfa6',18:'#e9e4d8',19:'#8b6a3e',20:'#6b6258',21:'#2f8f4e',22:'#e9e4d8',23:'#6b4a2b',24:'#9b1c31',25:'#e0b84a',26:'#5ed6d0'};
+function malFeld(x,y){malTile(kc,welt[y][x],x*T,y*T,x,y);mc.fillStyle=miniFarbe[welt[y][x]];mc.fillRect(x,y,1,1)}
+for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)malFeld(x,y);
+
+// ================= GEBÄUDE UND FIGUREN =================
+function malTempel(t,sx,sy){ // sx,sy = linke obere Ecke des Tempelbaus
+ const fertig=t.done,dach=fertig?'#9a978a':t.farbe,dunkel=fertig?'#6a685e':t.dunkel;
+ R(ctx,sx-4,sy+40,88,10,'#d6cfbd');R(ctx,sx,sy+36,80,6,'#e9e4d8');R(ctx,sx-4,sy+40,88,1,'#f6f2e8'); // Treppe
+ R(ctx,sx+2,sy+6,76,30,'#cfc7b2'); // Rückwand
+ R(ctx,sx+32,sy+14,16,22,'#2a2622'); // Eingang
+ for(let i=0;i<5;i++){const cx=sx+4+i*17;if(i===2)continue;R(ctx,cx,sy+8,8,28,'#f3eee2');R(ctx,cx+6,sy+8,2,28,'#cfc7b2');R(ctx,cx+2,sy+8,1,28,'#ffffff');R(ctx,cx-1,sy+6,10,3,'#e2dccd');R(ctx,cx-1,sy+34,10,2,'#e2dccd')}
+ R(ctx,sx-2,sy+2,84,5,dunkel); // Balken
+ ctx.fillStyle=dach;ctx.beginPath();ctx.moveTo(sx-4,sy+2);ctx.lineTo(sx+40,sy-16);ctx.lineTo(sx+84,sy+2);ctx.fill(); // Giebel
+ ctx.fillStyle=dunkel;ctx.beginPath();ctx.moveTo(sx+6,sy);ctx.lineTo(sx+40,sy-12);ctx.lineTo(sx+74,sy);ctx.fill();
+ // Zeichen des Elements im Giebel
+ const ex=sx+40,ey=sy-5;ctx.strokeStyle=ctx.fillStyle=fertig?'#cfcbb8':'#ffffff';ctx.lineWidth=1.5;ctx.beginPath();
+ if(t.id==='eis'){for(let i=0;i<3;i++){const a=i*Math.PI/3;ctx.moveTo(ex-Math.cos(a)*5,ey-Math.sin(a)*5);ctx.lineTo(ex+Math.cos(a)*5,ey+Math.sin(a)*5)}ctx.stroke()}
+ else if(t.id==='feuer'){ctx.moveTo(ex,ey-6);ctx.quadraticCurveTo(ex+6,ey,ex,ey+4);ctx.quadraticCurveTo(ex-6,ey,ex,ey-6);ctx.fill()}
+ else if(t.id==='blitz'){ctx.moveTo(ex+2,ey-6);ctx.lineTo(ex-3,ey+1);ctx.lineTo(ex+1,ey+1);ctx.lineTo(ex-2,ey+6);ctx.lineTo(ex+4,ey-1);ctx.lineTo(ex,ey-1);ctx.closePath();ctx.fill()}
+ else{ctx.moveTo(ex-6,ey+1);ctx.quadraticCurveTo(ex-3,ey-4,ex,ey+1);ctx.quadraticCurveTo(ex+3,ey+6,ex+6,ey+1);ctx.stroke()}
+ // Namensschild
+ R(ctx,sx+16,sy+52,48,11,'#20332d');ctx.fillStyle=fertig?'#9fe6a0':'#f5e6b9';ctx.font='8px monospace';ctx.textAlign='center';ctx.fillText((fertig?'✓ ':'')+t.name,sx+40,sy+60);ctx.textAlign='left'}
+function malTurm(sx,sy){ // runder Burgturm
+ ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(sx,sy+12,15,5,0,0,7);ctx.fill();
+ R(ctx,sx-13,sy-10,26,22,'#8a8478');R(ctx,sx-13,sy-10,5,22,'#a8a293');R(ctx,sx+8,sy-10,5,22,'#6e695f');
+ for(let i=0;i<4;i++)R(ctx,sx-13+i*7,sy-15,5,5,'#a8a293');
+ ctx.fillStyle='#7a2b3a';ctx.beginPath();ctx.moveTo(sx-11,sy-15);ctx.lineTo(sx,sy-34);ctx.lineTo(sx+11,sy-15);ctx.fill();
+ ctx.fillStyle='#5a1f2b';ctx.beginPath();ctx.moveTo(sx,sy-34);ctx.lineTo(sx+11,sy-15);ctx.lineTo(sx+3,sy-15);ctx.fill();
+ R(ctx,sx,sy-42,1,8,'#3a3a3a');R(ctx,sx+1,sy-42,7,4,'#e0b84a');R(ctx,sx-2,sy-4,4,7,'#2a2622')}
+function malThron(sx,sy){
+ R(ctx,sx-22,sy-6,44,30,'#7a1726');R(ctx,sx-22,sy-6,44,2,'#e0b84a'); // Teppich vor dem Thron
+ R(ctx,sx-12,sy-30,24,26,'#c9a227');R(ctx,sx-9,sy-27,18,20,'#9b1c31');R(ctx,sx-14,sy-8,28,8,'#e0b84a');R(ctx,sx-14,sy-34,4,30,'#e0b84a');R(ctx,sx+10,sy-34,4,30,'#e0b84a');K(ctx,sx-12,sy-35,3,'#fff3a8');K(ctx,sx+12,sy-35,3,'#fff3a8');
+ // Feuerschale: leer, bis Typhon besiegt ist
+ for(const bx of [sx-34,sx+34]){R(ctx,bx-2,sy-10,4,14,'#6e695f');R(ctx,bx-7,sy-14,14,5,'#8a8478');
+  if(sieg){K(ctx,bx,sy-18,5+Math.sin(frame/5+bx)*1,'#f97316');K(ctx,bx,sy-19,3,'#fde047')}}}
+function malBrunnen(sx,sy){K(ctx,sx,sy,15,'#8a8478');K(ctx,sx,sy,12,'#3f8ea6');K(ctx,sx,sy,4,'#a8a293');
+ for(let i=0;i<4;i++){const a=frame/12+i*1.57;R(ctx,sx+Math.cos(a)*8,sy+Math.sin(a)*8-((frame/2+i*5)%8),1.5,1.5,'#cfefff')}R(ctx,sx-1,sy-8,2,8,'#cfefff')}
+function malTruhe(z,sx,sy){
+ ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(sx+8,sy+15,8,2.5,0,0,7);ctx.fill();
+ R(ctx,sx,sy+5,16,10,'#8a5226');R(ctx,sx,sy+8,16,1,'#6b3e1c');R(ctx,sx+2,sy+5,1,10,'#e0b84a');R(ctx,sx+13,sy+5,1,10,'#e0b84a');
+ if(z.offen){R(ctx,sx,sy,16,4,'#6b3e1c');R(ctx,sx+1,sy+4,14,3,'#1a120c')}
+ else{R(ctx,sx,sy+1,16,5,'#a66a32');R(ctx,sx,sy+1,16,1,'#c98a48');R(ctx,sx+7,sy+5,2,3,'#e0b84a');if(Math.floor(frame/20)%3===0)R(ctx,sx+12,sy,2,2,'#fff3a8')}}
+function malPerson(x,y,rock,haar){ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(x,y+8,6,2,0,0,7);ctx.fill();R(ctx,x-5,y-1,10,9,rock);R(ctx,x-4,y-8,8,7,'#f1c89b');R(ctx,x-5,y-9,10,3,haar);R(ctx,x-2,y-5,1,1,'#24201c');R(ctx,x+1,y-5,1,1,'#24201c')}
+
+// Der Held von oben: dreht sich in jede Richtung (spieler.winkel)
+function malHeld(x,y){
+ if(invuln>0&&Math.floor(frame/4)%2)return; // blinken nach einem Treffer
+ ctx.fillStyle='rgba(0,0,0,.28)';ctx.beginPath();ctx.ellipse(x,y+7,8,3,0,0,7);ctx.fill();
+ ctx.save();ctx.translate(x,y);ctx.rotate(spieler.winkel);
+ const w=waffe(),ruest=ITEMS[an.ruestung];
+ // Schwert (beim Angriff schwingt es von links nach rechts)
+ const schwung=attack>0?(-1.2+2.4*(1-attack/14)):.35;
+ ctx.save();ctx.rotate(schwung);const len=w.reichweite-14;
+ R(ctx,4,4,4,3,'#6b4a2b');R(ctx,7,2,2,7,'#8a8478');R(ctx,9,4,len,3,w.farbe);R(ctx,9,4,len,1,'#ffffff');
+ if(an.waffe==='dreizack'){R(ctx,9+len-2,1,6,1.5,w.farbe);R(ctx,9+len-2,8,6,1.5,w.farbe);R(ctx,9+len,4,5,3,w.farbe)}
+ ctx.restore();
+ // Schild auf der linken Seite
+ if(an.schild){K(ctx,1,-8,5,'#c9a227');K(ctx,1,-8,3.5,'#e0b84a');R(ctx,0,-9,2,2,'#7a2b3a')}
+ // Körper, Arme, Kopf
+ ctx.fillStyle=ruest.farbe;ctx.beginPath();ctx.ellipse(-1,0,6,8,0,0,7);ctx.fill();
+ ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.ellipse(-3,0,3,7,0,0,7);ctx.fill();
+ K(ctx,3,6,2.5,'#f1c89b');K(ctx,3,-6,2.5,'#f1c89b');
+ K(ctx,0,0,4.6,'#f1c89b');ctx.fillStyle='#6b4a2b';ctx.beginPath();ctx.arc(-.5,0,4.8,Math.PI*.55,Math.PI*1.45);ctx.fill();
+ R(ctx,2.5,-1.8,1.2,1.2,'#24201c');R(ctx,2.5,.8,1.2,1.2,'#24201c');
+ ctx.restore();
+ if(attack>0){ctx.strokeStyle='rgba(255,240,165,'+(attack/14)+')';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,w.reichweite-4,spieler.winkel-1.2,spieler.winkel-1.2+2.4*(1-attack/14));ctx.stroke()}}
+
+// ---------- So sehen die Bosse aus ----------
+function malBoss(b,x,y){
+ if(b.blitz>0&&Math.floor(frame/3)%2)return; // blinkt, wenn getroffen
+ const t=frame,s=b.name==='Typhon'?1.6:1.1;
+ ctx.save();ctx.translate(x,y);ctx.scale(s,s);
+ ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(0,16,18,5,0,0,7);ctx.fill();
+ const bob=Math.sin(t/10)*1.2;
+ if(b.name==='Medusa'){ // Schlangenkörper, Gewand, Schlangenhaare
+  for(let i=0;i<3;i++){const a=t/30+i*2.1;R(ctx,Math.cos(a)*22-1,Math.sin(a)*8-6,3,3,'#dff6ff')}
+  ctx.fillStyle='#3f7d4a';ctx.beginPath();ctx.ellipse(0,11,14,6,0,0,7);ctx.fill();
+  ctx.strokeStyle='#3f7d4a';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(10,12);ctx.quadraticCurveTo(20,14,18+Math.sin(t/8)*2,6);ctx.stroke();
+  for(let i=-10;i<=10;i+=4)R(ctx,i,10,2,1,'#2f5f38');
+  ctx.fillStyle='#7fb7d9';ctx.beginPath();ctx.moveTo(-7,9);ctx.lineTo(7,9);ctx.lineTo(5,-5+bob);ctx.lineTo(-5,-5+bob);ctx.fill();R(ctx,-1,-4+bob,2,13,'#5f97b9');
+  R(ctx,-9,-4+bob,3,8,'#a8d5a2');R(ctx,6,-4+bob,3,8,'#a8d5a2');
+  K(ctx,0,-11+bob,6,'#a8d5a2');
+  ctx.lineWidth=2;for(let i=0;i<7;i++){const a=-2.8+i*.43,wig=Math.sin(t/6+i)*2;ctx.strokeStyle='#2f8f4e';ctx.beginPath();ctx.moveTo(Math.cos(a)*5,-11+bob+Math.sin(a)*5);ctx.quadraticCurveTo(Math.cos(a)*9+wig,-11+bob+Math.sin(a)*9,Math.cos(a)*12,-11+bob+Math.sin(a)*12);ctx.stroke();K(ctx,Math.cos(a)*12,-11+bob+Math.sin(a)*12,1.6,'#1f5f33')}
+  R(ctx,-3,-12+bob,2,1,'#e8ff6a');R(ctx,1,-12+bob,2,1,'#e8ff6a');R(ctx,-1,-8+bob,2,1,'#5a2e2e')}
+ else if(b.name==='Kerberos'){ // dreiköpfiger Höllenhund mit Flammen
+  for(let i=0;i<5;i++){const fx=-16+i*8,fh=4+Math.abs(Math.sin(t/4+i))*5;ctx.fillStyle=i%2?'#f97316':'#fde047';ctx.beginPath();ctx.moveTo(fx-3,15);ctx.lineTo(fx,15-fh);ctx.lineTo(fx+3,15);ctx.fill()}
+  R(ctx,-13,8,4,8,'#1d1212');R(ctx,9,8,4,8,'#1d1212');R(ctx,-6,9,4,7,'#2a1a1a');R(ctx,3,9,4,7,'#2a1a1a');
+  ctx.fillStyle='#2a1a1a';ctx.beginPath();ctx.ellipse(0,5,16,9,0,0,7);ctx.fill();ctx.fillStyle='#4a2a24';ctx.beginPath();ctx.ellipse(-3,2,9,4,0,0,7);ctx.fill();
+  ctx.strokeStyle='#2a1a1a';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(15,4);ctx.quadraticCurveTo(22,0,20,-6);ctx.stroke();K(ctx,20,-7,2.5,'#f97316');
+  for(const [hx,hy] of [[-11,-6],[0,-10],[11,-6]]){const yy=hy+Math.sin(t/7+hx)*1;
+   R(ctx,hx-6,yy+3,12,2,'#8a8a8a');for(let k=-5;k<=5;k+=3)R(ctx,hx+k,yy+2,1,2,'#cfcfcf');
+   ctx.fillStyle='#3a2420';ctx.beginPath();ctx.ellipse(hx,yy-2,6,5,0,0,7);ctx.fill();
+   ctx.beginPath();ctx.moveTo(hx-6,yy-4);ctx.lineTo(hx-4,yy-11);ctx.lineTo(hx-2,yy-5);ctx.moveTo(hx+6,yy-4);ctx.lineTo(hx+4,yy-11);ctx.lineTo(hx+2,yy-5);ctx.fill();
+   R(ctx,hx-3,yy+1,6,3,'#1d1212');R(ctx,hx-2,yy+3,1,2,'#fff');R(ctx,hx+1,yy+3,1,2,'#fff');
+   R(ctx,hx-4,yy-4,2,2,'#ffb020');R(ctx,hx+2,yy-4,2,2,'#ffb020')}}
+ else if(b.name==='Minotaurus'){ // Stiermensch mit Doppelaxt
+  if(Math.floor(t/6)%5===0){ctx.strokeStyle='#ffe066';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(18,-20);ctx.lineTo(14,-12);ctx.lineTo(19,-10);ctx.lineTo(15,-2);ctx.stroke()}
+  R(ctx,-7,7,5,9,'#5a3a24');R(ctx,2,7,5,9,'#5a3a24');R(ctx,-8,15,6,2,'#222');R(ctx,2,15,6,2,'#222');
+  ctx.fillStyle='#8b5a3c';ctx.beginPath();ctx.moveTo(-11,-6+bob);ctx.lineTo(11,-6+bob);ctx.lineTo(7,8);ctx.lineTo(-7,8);ctx.fill();
+  R(ctx,-4,-3+bob,3,5,'#a06e4c');R(ctx,1,-3+bob,3,5,'#a06e4c');R(ctx,-8,5,16,3,'#3a2a1a');R(ctx,-2,5,4,3,'#e0b84a');
+  R(ctx,-15,-5+bob,4,11,'#8b5a3c');R(ctx,11,-5+bob,4,11,'#8b5a3c');
+  ctx.strokeStyle='#6b4a2b';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(13,6);ctx.lineTo(19,-16);ctx.stroke();
+  ctx.fillStyle='#c0c6cc';ctx.beginPath();ctx.moveTo(19,-16);ctx.quadraticCurveTo(28,-14,25,-6);ctx.lineTo(19,-12);ctx.quadraticCurveTo(10,-20,13,-24);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#5a3a24';ctx.beginPath();ctx.ellipse(0,-12+bob,7,6,0,0,7);ctx.fill();
+  ctx.strokeStyle='#f3efe0';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(-5,-15+bob);ctx.quadraticCurveTo(-13,-16+bob,-12,-23+bob);ctx.moveTo(5,-15+bob);ctx.quadraticCurveTo(13,-16+bob,12,-23+bob);ctx.stroke();
+  R(ctx,-4,-10+bob,8,5,'#c9a27a');R(ctx,-2,-8+bob,1,1,'#3a2a1a');R(ctx,1,-8+bob,1,1,'#3a2a1a');ctx.strokeStyle='#e0b84a';ctx.lineWidth=1;ctx.beginPath();ctx.arc(0,-5+bob,2,0,Math.PI);ctx.stroke();
+  R(ctx,-4,-14+bob,2,2,'#ff3b3b');R(ctx,2,-14+bob,2,2,'#ff3b3b')}
+ else if(b.name==='Hydra'){ // Wasserschlange mit fünf Köpfen
+  for(let i=0;i<4;i++){const a=t/20+i*1.6;R(ctx,Math.cos(a)*20,10+Math.sin(a)*4-((t/3+i*4)%10),2,2,'#8fe3ff')}
+  ctx.fillStyle='#1f7a6e';ctx.beginPath();ctx.ellipse(0,8,17,9,0,0,7);ctx.fill();ctx.fillStyle='#7fd1b8';ctx.beginPath();ctx.ellipse(0,11,11,4,0,0,7);ctx.fill();
+  for(let i=-2;i<=2;i++){const hx=i*9+Math.sin(t/12+i)*2.5,hy=-16+Math.abs(i)*4+Math.cos(t/9+i)*2;
+   ctx.strokeStyle='#1f7a6e';ctx.lineWidth=4.5;ctx.beginPath();ctx.moveTo(i*5,4);ctx.quadraticCurveTo(i*8,-4,hx,hy);ctx.stroke();
+   ctx.strokeStyle='#2a9d8f';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(i*5-1,4);ctx.quadraticCurveTo(i*8-1,-4,hx-1,hy);ctx.stroke();
+   ctx.fillStyle='#2a9d8f';ctx.beginPath();ctx.ellipse(hx,hy-1,4.5,3.5,0,0,7);ctx.fill();R(ctx,hx-2,hy-3,1.5,1.5,'#ffe066');R(ctx,hx+1,hy-3,1.5,1.5,'#ffe066');
+   if(Math.floor(t/8+i)%4===0)R(ctx,hx-.5,hy+2,1,3,'#e23b3b')}}
+ else{ // Typhon: Sturmriese mit Flügeln, Schlangen und Gewitterwolken
+  ctx.fillStyle='#2b2540';for(const [cx,cy,rr] of [[-14,12,8],[0,14,9],[14,12,8]]){ctx.beginPath();ctx.arc(cx,cy,rr,0,7);ctx.fill()}
+  ctx.fillStyle='#2b1d33';for(const sgn of [-1,1]){ctx.beginPath();ctx.moveTo(sgn*7,-8+bob);ctx.lineTo(sgn*28,-20+Math.sin(t/8)*3);ctx.lineTo(sgn*24,-6);ctx.lineTo(sgn*30,0);ctx.lineTo(sgn*20,2);ctx.lineTo(sgn*8,2);ctx.fill();
+   ctx.strokeStyle='#4a3358';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(sgn*8,-6+bob);ctx.lineTo(sgn*24,-6);ctx.moveTo(sgn*8,-2);ctx.lineTo(sgn*20,2);ctx.stroke()}
+  ctx.strokeStyle='#3b5a3a';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-5,6);ctx.quadraticCurveTo(-16,16,-6,16);ctx.moveTo(5,6);ctx.quadraticCurveTo(16,16,6,16);ctx.stroke();
+  ctx.fillStyle='#5a2e5f';ctx.beginPath();ctx.moveTo(-10,-10+bob);ctx.lineTo(10,-10+bob);ctx.lineTo(6,8);ctx.lineTo(-6,8);ctx.fill();R(ctx,-5,-6+bob,4,5,'#6d3a72');R(ctx,1,-6+bob,4,5,'#6d3a72');
+  ctx.lineWidth=1.5;for(const [sx2,sy2] of [[-10,-10],[10,-10],[-12,-4],[12,-4]]){const w2=Math.sin(t/7+sx2)*2;ctx.strokeStyle='#3b7a3a';ctx.beginPath();ctx.moveTo(sx2,sy2+bob);ctx.quadraticCurveTo(sx2*1.4,sy2-4+w2,sx2*1.6,sy2-7);ctx.stroke();K(ctx,sx2*1.6,sy2-7,1.5,'#2a5a2a')}
+  K(ctx,0,-15+bob,6,'#5a2e5f');ctx.fillStyle='#f97316';for(let i=-2;i<=2;i++){ctx.beginPath();ctx.moveTo(i*2.5-1.5,-19+bob);ctx.lineTo(i*2.5,-25-Math.abs(Math.sin(t/5+i))*3+bob);ctx.lineTo(i*2.5+1.5,-19+bob);ctx.fill()}
+  R(ctx,-3,-16+bob,2,2,'#ff2a2a');R(ctx,1,-16+bob,2,2,'#ff2a2a');
+  if(Math.floor(t/5)%7===0){ctx.strokeStyle='#fff3a8';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(-20,-24);ctx.lineTo(-16,-14);ctx.lineTo(-20,-12);ctx.lineTo(-15,-2);ctx.stroke()}}
+ ctx.restore()}
+
+// Herzen oben links (halbe Herzen möglich)
+const HERZ=['.##.##.','#######','#######','.#####.','..###..','...#...'];
+function malHerzen(){for(let i=0;i<spieler.max/2;i++){const voll=Math.max(0,Math.min(2,spieler.hp-i*2));
+ for(let r=0;r<HERZ.length;r++)for(let k=0;k<7;k++)if(HERZ[r][k]==='#'){const rot=voll===2||(voll===1&&k<4);R(ctx,10+i*17+k*2,10+r*2,2,2,rot?'#e23b3b':'#3a2a2a')}
+ R(ctx,12+i*17,12,2,2,voll?'#ff9a9a':'#3a2a2a')}}
+
+function draw(){
+ const camX=Math.round(Math.max(0,Math.min(MW*T-W,spieler.x-W/2))),camY=Math.round(Math.max(0,Math.min(MH*T-H,spieler.y-H/2)));
+ ctx.drawImage(karte,camX,camY,W,H,0,0,W,H);
+ // bewegtes Wasser und glühende Lava
+ const sx=Math.floor(camX/T),sy=Math.floor(camY/T);
+ for(let y=sy;y<=sy+H/T+1;y++)for(let x=sx;x<=sx+W/T+1;x++){const v=welt[y]?.[x],px=x*T-camX,py=y*T-camY,h=hash(x,y);
+  if(v===F.WASSER||v===F.FLACH){R(ctx,px+((frame/10+h*16)%14),py+(h*12|0)+2,3,1,'rgba(255,255,255,.28)')}
+  else if(v===F.LAVA){ctx.globalAlpha=.35+.3*Math.sin(frame/15+h*6);K(ctx,px+8,py+8,4,'#fde047');ctx.globalAlpha=1}
+  else if(v===F.STURM&&h<.02&&Math.floor(frame/4+h*100)%40===0){R(ctx,px+6,py+2,1,10,'#fff3a8')}}
+ // Burg
+ malThron(48.5*T-camX,22*T-camY);for(const [bx,by] of [[42,30],[55,30]])malBrunnen(bx*T-camX,by*T-camY);
+ for(const [tx,ty] of [[37,20],[59,20],[37,41],[59,41]])malTurm(tx*T+8-camX,ty*T+8-camY);
+ for(const bx of [45,51]){R(ctx,bx*T+4-camX,41*T-2-camY,8,14,'#9b1c31');R(ctx,bx*T+4-camX,41*T-2-camY,8,2,'#e0b84a');K(ctx,bx*T+8-camX,41*T+5-camY,2,'#e0b84a')}
+ for(const t of tempel)malTempel(t,(t.x-2)*T-camX,(t.y-2)*T-camY);
+ for(const z of truhen)malTruhe(z,z.x*T-camX,z.y*T-camY);
+ malPerson(orakel.x-camX,orakel.y-camY,'#d7d1b8','#f4e3a2');R(ctx,orakel.x+6-camX,orakel.y-14-camY,1,22,'#8b6a3e');K(ctx,orakel.x+6.5-camX,orakel.y-15-camY,2.5,'#9fe6ff');
+ if(!orakel.gesprochen&&Math.floor(frame/20)%2){R(ctx,orakel.x-2-camX,orakel.y-24-camY,4,7,'#f5d477');R(ctx,orakel.x-2-camX,orakel.y-15-camY,4,3,'#f5d477')}
+ // Boss und Held: wer weiter unten steht, wird später (vorne) gezeichnet
+ const figuren=[{y:spieler.y,mal:()=>malHeld(spieler.x-camX,spieler.y-camY)}];
+ if(boss)figuren.push({y:boss.y,mal:()=>malBoss(boss,boss.x-camX,boss.y-camY)});
+ figuren.sort((a,b)=>a.y-b.y).forEach(f=>f.mal());
+ // Anzeigen
+ malHerzen();
+ if(boss){R(ctx,W/2-120,H-26,240,14,'#f5e6c8');R(ctx,W/2-118,H-24,236,10,'#392d2b');R(ctx,W/2-118,H-24,236*Math.max(0,boss.hp)/boss.max,10,'#d84f49');ctx.fillStyle='#fff0d0';ctx.font='bold 11px monospace';ctx.textAlign='center';ctx.fillText(boss.name.toUpperCase(),W/2,H-30);ctx.textAlign='left'}
+ // kleine Karte oben rechts
+ R(ctx,W-104,6,100,68,'#101a18');ctx.drawImage(mini,W-102,8,96,64);
+ for(const t of tempel)R(ctx,W-102+t.x-1,8+t.y-1,3,3,t.done?'#c3c0a1':t.farbe);
+ if(frame%30<20)R(ctx,W-102+spieler.x/T-1.5,8+spieler.y/T-1.5,3,3,'#ff5a52');
+ if(showMap)malGrosseKarte();
+}
+function malGrosseKarte(){
+ R(ctx,0,0,W,H,'rgba(7,16,15,.92)');const s=5.5,ox=(W-MW*s)/2,oy=36;
+ ctx.drawImage(mini,ox,oy,MW*s,MH*s);
+ ctx.font='10px monospace';ctx.textAlign='center';
+ for(const t of tempel){R(ctx,ox+t.x*s-5,oy+t.y*s-5,10,10,t.done?'#c3c0a1':t.farbe);ctx.fillStyle='#fff0c2';ctx.fillText((t.done?'✓ ':'')+t.name,ox+t.x*s,oy+t.y*s+18)}
+ ctx.fillText('KÖNIGREICH'+(torOffen?'':' (Tor zu)'),ox+48.5*s,oy+30*s);
+ for(const z of truhen)if(!z.offen)R(ctx,ox+z.x*s-2,oy+z.y*s-2,4,4,'#e0b84a');
+ R(ctx,ox+spieler.x/T*s-4,oy+spieler.y/T*s-4,8,8,'#ff5a52');
+ ctx.fillStyle='#fff0c2';ctx.font='12px monospace';ctx.fillText('WELTKARTE  •  🗺️ zum Schließen',W/2,22);ctx.textAlign='left'}
+
+function loop(t){const dt=Math.min(50,t-last||16);last=t;update(dt);draw();requestAnimationFrame(loop)}
+
+// ================= STEUERUNG =================
+$('los').onclick=()=>{started=true;fensterZu('start');$('start').style.display='none';say('Du stehst vor dem Burgtor des Königreichs. Das Orakel links neben dir weiß Rat. Ziehe den Joystick, um zu laufen.')};
+addEventListener('keydown',e=>{keys[e.key]=true;if([' ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault();
+ if(e.key===' '&&!e.repeat)swing();
+ if(e.key.toLowerCase()==='m'&&started&&!fensterOffen)showMap=!showMap;
+ if(e.key.toLowerCase()==='i'&&started&&!gameOver){if($('inventar').style.display==='flex')fensterZu('inventar');else if(!fensterOffen)zeigeInventar()}});
+addEventListener('keyup',e=>keys[e.key]=false);
+$('k-schwert').addEventListener('pointerdown',e=>{e.preventDefault();swing()});
+$('k-karte').addEventListener('pointerdown',e=>{e.preventDefault();if(started&&!fensterOffen)showMap=!showMap});
+$('k-inventar').addEventListener('pointerdown',e=>{e.preventDefault();if(started&&!fensterOffen&&!gameOver)zeigeInventar()});
+$('inv-zu').onclick=()=>fensterZu('inventar');
+c.addEventListener('pointerdown',()=>swing());
+// Joystick: Abstand vom Mittelpunkt = Richtung und Tempo
+const stick=$('stick'),knopf=$('knopf');let joyId=null;
+function joySetzen(e){const r=stick.getBoundingClientRect();let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);const max=r.width/2-14,d=Math.hypot(dx,dy);if(d>max){dx*=max/d;dy*=max/d}
+ knopf.style.transform='translate('+dx+'px,'+dy+'px)';joy={x:dx/max,y:dy/max}}
+stick.addEventListener('pointerdown',e=>{e.preventDefault();joyId=e.pointerId;stick.setPointerCapture(e.pointerId);joySetzen(e)});
+stick.addEventListener('pointermove',e=>{if(e.pointerId===joyId)joySetzen(e)});
+['pointerup','pointercancel','lostpointercapture'].forEach(a=>stick.addEventListener(a,e=>{if(e.pointerId!==joyId)return;joyId=null;joy={x:0,y:0};knopf.style.transform=''}));
 
 updateHud();requestAnimationFrame(loop);
 })();

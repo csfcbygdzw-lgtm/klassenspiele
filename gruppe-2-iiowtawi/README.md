@@ -3,8 +3,8 @@
 Projektordner von Gruppe 2.
 
 - **Spielname:** Mythos of Olympus
-- **Idee:** Der Held befreit die Tempel von Poseidon, Ares und Hades und findet das Master-Schwert. Am Ende muss er im Olymp-Tempel die Götterprüfung bestehen (alle Fragen richtig), dann kommt Typhon. Falsche Antwort = ein Herz weniger.
-- **Steuerung:** Pfeil-Knöpfe zum Laufen, Knöpfe für Reden, Karte und Schwert (am Computer: WASD/Pfeile, E, M, Leertaste). Die Fragen stehen in `fragen.js`.
+- **Idee:** Abenteuer von oben gesehen. Vier Reiche (Eis oben links, Feuer oben rechts, Blitz unten links, Wasser unten rechts) mit je einem Tempel-Wächter (Medusa, Kerberos, Minotaurus, Hydra). Danach öffnet sich das Königreich in der Mitte: Götterprüfung (Fragen aus `fragen.js`) und Endkampf gegen Typhon. Truhen öffnen sich beim Hinlaufen, Gegenstände kann man im Inventar ausrüsten.
+- **Steuerung:** Joystick (360 Grad), Knöpfe Schwert, Inventar, Karte (am Computer: WASD/Pfeile, Leertaste, I, M).
 
 Das Spiel startet mit `index.html` in diesem Ordner.
 
