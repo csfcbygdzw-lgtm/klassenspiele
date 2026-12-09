@@ -18,7 +18,8 @@ canvas{width:100%;height:auto;display:block;aspect-ratio:16/9;border:3px solid #
 .quiz{display:none;position:absolute;inset:5%;overflow:auto;background:#17251fee;color:white;border:2px solid #f5d76e;border-radius:12px;padding:12px}
 .quiz h2{margin:0 0 8px;font-size:19px}
 .answers{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}
-.answers button,.controls button,#restart,#continue{background:#526d42;color:white;border:2px solid #344b2c;border-radius:9px;padding:9px;font-weight:800;cursor:pointer;min-height:48px}
+#cancel{background:#7a3b36}
+.answers button,.controls button,#restart,#continue,#cancel{background:#526d42;color:white;border:2px solid #344b2c;border-radius:9px;padding:9px;font-weight:800;cursor:pointer;min-height:48px}
 .answers button{text-align:left;background:#345b80}
 .answers button:disabled{opacity:.6}
 .feedback{font-weight:bold;margin-top:10px}
@@ -38,7 +39,7 @@ canvas{width:100%;height:auto;display:block;aspect-ratio:16/9;border:3px solid #
 <div class="hud"><span id="world">🌍 Wiesendorf</span><span id="level">Level 1</span><span id="lives">❤️❤️❤️</span><span id="iq">⭐ IQ: 0</span><span id="progress">📜 0/3 Fragen</span><span id="mobcount">👾 1 Monster</span></div>
 <!-- Tastenliste: welche Taste macht was -->
 <div class="hint">Am besten im Querformat spielen · ⌨️ ← → oder A D = laufen · ↑ W oder Leertaste = springen · <b>B</b> = reden · <b>N</b> = schlagen · <b>1–4</b> = Antwort · <b>Enter</b> = weiter</div>
-<div class="stage"><canvas id="screen" width="960" height="540"></canvas><div class="quiz" id="quiz"><h2>📜 Balladen-Frage</h2><div id="question"></div><div class="answers" id="answers"></div><div class="feedback" id="feedback"></div><button id="continue" style="display:none;margin-top:10px">Weiter</button></div></div>
+<div class="stage"><canvas id="screen" width="960" height="540"></canvas><div class="quiz" id="quiz"><h2>📜 Balladen-Frage</h2><div id="question"></div><div class="answers" id="answers"></div><div class="feedback" id="feedback"></div><button id="continue" style="display:none;margin-top:10px">Weiter</button> <button id="cancel" style="margin-top:10px">✖ Abbrechen (Esc)</button></div></div>
 <div class="controls"><div class="pad"><span></span><button data-dir="up">▲</button><span></span><button data-dir="left">◀</button><button data-dir="down">▼</button><button data-dir="right">▶</button></div><div class="actions"><button id="jump">SPRINGEN</button><button id="talk">ANSPRECHEN (B)</button><button id="attack">SCHLAGEN (N)</button></div></div>
 <div id="message">Besiege alle Monster und beantworte drei Fragen richtig. Dann öffnet sich das Tor!</div><button id="restart">Level neu starten</button>
 </main>
@@ -63,22 +64,43 @@ function villager(x,y,color,hat=false,star=false){ctx.fillStyle='#e7b27c';ctx.be
 function line(x,y,X,Y,col,w=4){ctx.strokeStyle=col;ctx.lineWidth=w;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(X,Y);ctx.stroke()}
 function flower(x,y,color){rect(x,y,3,13,'#397a35');ctx.fillStyle=color;for(let i=0;i<5;i++){ctx.beginPath();ctx.arc(x+Math.cos(i*1.25)*5,y+Math.sin(i*1.25)*5,3,0,7);ctx.fill()}}
 function lamp(x,y){rect(x,y,5,55,'#543d2a');rect(x-5,y-7,15,12,'#5b4632');ctx.fillStyle='#ffe58a';ctx.beginPath();ctx.arc(x+2,y-12,9,0,7);ctx.fill()}
-function drawVillage(){let w=(level-1)%5,snow=w===2,dark=w===1,desert=w===3,castle=w===4;rect(0,0,960,540,snow?'#c9e6f4':dark?'#34445c':desert?'#f4c27b':castle?'#9c9bc4':'#92d7ef');for(let i=0;i<5;i++){ctx.fillStyle=snow?'#f8fcff':'#d7eff8';ctx.beginPath();ctx.arc(110+i*190,65+(i%2)*22,24,0,7);ctx.arc(135+i*190,62+(i%2)*22,30,0,7);ctx.fill()}rect(0,425,960,115,snow?'#f7fbff':dark?'#24452d':desert?'#d8a44f':castle?'#777084':'#68a64e');rect(0,395,960,48,'#b99b6d');rect(420,285,130,160,'#c7aa7a');rect(120,320,42,110,'#c7aa7a');rect(700,320,40,110,'#c7aa7a');
-house(28,220,125,105,'#d7ad79','#854b35');house(190,255,110,90,'#c98e5d','#68432e');house(665,215,130,110,'#d8bd8a','#804c37');house(820,250,110,95,'#bb815b','#60412e');
-// Marktstände und bunte Dächer
-rect(350,285,90,55,'#94663e');rect(340,270,110,17,'#b94b45');rect(560,285,90,55,'#94663e');rect(550,270,110,17,'#4779b5');for(let i=0;i<5;i++){rect(350+i*18,270,9,17,i%2?'#f0d7a0':'#b94b45');rect(560+i*18,270,9,17,i%2?'#f0d7a0':'#4779b5')}for(let i=0;i<4;i++){ctx.fillStyle=['#d44b38','#e4c34d','#6d9e48','#a45a9a'][i];ctx.beginPath();ctx.arc(365+i*17,300,6,0,7);ctx.fill()}
+function drawVillage(){let w=(level-1)%5,snow=w===2,dark=w===1,desert=w===3,castle=w===4;rect(0,0,960,540,snow?'#c9e6f4':dark?'#34445c':desert?'#f4c27b':castle?'#9c9bc4':'#92d7ef');for(let i=0;i<5;i++){ctx.fillStyle=snow?'#f8fcff':'#d7eff8';ctx.beginPath();ctx.arc(110+i*190,65+(i%2)*22,24,0,7);ctx.arc(135+i*190,62+(i%2)*22,30,0,7);ctx.fill()}rect(0,425,960,115,snow?'#f7fbff':dark?'#24452d':desert?'#d8a44f':castle?'#777084':'#68a64e');rect(0,395,960,48,'#b99b6d');
+// Häuser stehen jetzt auf dem Weg (Unterkante bei y=395), nicht mehr in der Luft. Weniger Häuser = ruhigeres Bild.
+house(28,290,125,105,'#d7ad79','#854b35');house(190,305,110,90,'#c98e5d','#68432e');house(665,285,130,110,'#d8bd8a','#804c37');
+// Ein Marktstand, ebenfalls auf dem Boden
+rect(350,340,90,55,'#94663e');rect(340,325,110,17,'#b94b45');for(let i=0;i<5;i++)rect(350+i*18,325,9,17,i%2?'#f0d7a0':'#b94b45');for(let i=0;i<4;i++){ctx.fillStyle=['#d44b38','#e4c34d','#6d9e48','#a45a9a'][i];ctx.beginPath();ctx.arc(365+i*17,355,6,0,7);ctx.fill()}
 // Brunnen
 ctx.fillStyle='#888b8c';ctx.beginPath();ctx.ellipse(490,390,58,22,0,0,7);ctx.fill();rect(434,365,112,25,'#9b9c9a');ctx.fillStyle='#66b7d4';ctx.beginPath();ctx.ellipse(490,365,52,15,0,0,7);ctx.fill();ctx.strokeStyle='#d5d9d9';ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(490,365,52,15,0,0,7);ctx.stroke();rect(443,329,5,37,'#70472b');rect(532,329,5,37,'#70472b');rect(438,325,104,6,'#70472b');line(490,331,490,356,'#765036',3);
-tree(175,355,.9);tree(325,365,.65);tree(630,365,.7);tree(800,355,.75);tree(950,370,.8);rect(20,365,80,14,'#347a3c');rect(855,370,75,13,'#347a3c');for(let i=0;i<6;i++){flower(40+i*18,380,['#e85a75','#f4d45d','#fff'][i%3]);flower(865+i*12,385,['#e85a75','#f4d45d','#fff'][i%3])}lamp(315,335);lamp(650,335);lamp(755,350);
-villager(90,425,'#b94b45',true);villager(225,425,'#5b76b9');villager(340,425,'#ad7a39',true);villager(590,425,'#4e8a65');villager(680,425,'#8b5a9e',true);villager(850,425,'#b45b49');villager(420,345,'#477c9d');villager(560,350,'#9a6548',true);villager(790,425,'#396a9a',true,true);
+// Bäume und Laternen stehen mit dem Fuß auf dem Weg
+tree(172,361,.9);tree(840,366,.75);for(let i=0;i<5;i++)flower(560+i*18,382,['#e85a75','#f4d45d','#fff'][i%3]);lamp(315,340);lamp(620,340);
+// Nur noch zwei Dorfbewohner, damit der mit dem Stern auffällt
+villager(590,425,'#4e8a65');villager(790,425,'#396a9a',true,true);
 // Torbogen: geschlossen bis die drei Fragen gelöst sind
 rect(900,325,20,100,gate?'#d9c18a':'#60452f');rect(940,325,20,100,gate?'#d9c18a':'#60452f');rect(900,325,60,12,'#60452f');if(!gate){rect(918,337,24,87,'#704a2e');for(let y=345;y<420;y+=20)line(918,y,942,y,'#b88a50',3)}else{ctx.fillStyle='#fff4a8';ctx.font='bold 18px sans-serif';ctx.fillText('TOR OFFEN!',870,300)}}
 function drawMonster(m){if(!m.alive)return;let bob=Math.sin(time*6+m.id)*3;rect(m.x-18,380+bob,36,45,m.hit>0?'#d5a5a5':'#4b365f');rect(m.x-12,389+bob,7,7,'#f0d7b4');rect(m.x+5,389+bob,7,7,'#f0d7b4');rect(m.x-10,408+bob,20,4,'#e45b57');ctx.fillStyle='white';ctx.font='12px sans-serif';ctx.fillText('♥'.repeat(m.hp),m.x-18,370)}
-function drawPlayer(){let bob=p.jump?0:Math.abs(Math.sin(p.walk*9))*2.5,foot=p.feet-p.jump+bob,head=foot-60;ctx.globalAlpha=.22;ctx.fillStyle='#15251a';ctx.beginPath();ctx.ellipse(p.x,426,p.jump?13:22,6,0,0,7);ctx.fill();ctx.globalAlpha=1;if(p.damage>0&&Math.floor(time*18)%2===0)ctx.globalAlpha=.3;rect(p.x-13,head+15,26,34,'#3472b8');ctx.fillStyle='#e7b27c';ctx.beginPath();ctx.arc(p.x,head,15,0,7);ctx.fill();let stride=p.jump?0:Math.sin(p.walk*9)*13;line(p.x-7,head+48,p.x-10-stride,foot,'#49321e',9);line(p.x+7,head+48,p.x+10+stride,foot,'#49321e',9);line(p.x-10,head+24,p.x-20,head+40,'#e7b27c',7);let a=p.attack>0?Math.sin((1-p.attack/.48)*Math.PI)*.9:0;let sx=p.x+13*p.face,sy=head+24;line(sx,sy,sx+20*p.face,sy+4,'#e7b27c',7);line(sx+20*p.face,sy+4,sx+(40+26*a)*p.face,sy-10-12*a,'#e7b27c',6);line(sx+(40+26*a)*p.face,sy-10-12*a,sx+(65+25*a)*p.face,sy-38-8*a,'#b9c3cf',5);line(sx+(40+26*a)*p.face,sy-10-12*a,sx+(70+25*a)*p.face,sy-5-8*a,'#65452e',4);ctx.globalAlpha=1}
+// Spielfigur: Kopf, Körper und Beine im Verhältnis wie bei den Dorfbewohnern,
+// Arm und Schwert kürzer (vorher waren sie fast doppelt so lang wie der Körper)
+function drawPlayer(){let bob=p.jump?0:Math.abs(Math.sin(p.walk*9))*2,foot=p.feet-p.jump+bob,head=foot-58,f=p.face;
+ctx.globalAlpha=.22;ctx.fillStyle='#15251a';ctx.beginPath();ctx.ellipse(p.x,426,p.jump?11:18,5,0,0,7);ctx.fill();ctx.globalAlpha=1;
+if(p.damage>0&&Math.floor(time*18)%2===0)ctx.globalAlpha=.3;
+let stride=p.jump?0:Math.sin(p.walk*9)*7;
+line(p.x-5,head+38,p.x-6-stride,foot,'#49321e',7);line(p.x+5,head+38,p.x+6+stride,foot,'#49321e',7); // Beine
+line(p.x-8*f,head+17,p.x-13*f,head+32,'#e7b27c',5); // hinterer Arm
+rect(p.x-11,head+11,22,29,'#3472b8'); // Körper
+ctx.fillStyle='#e7b27c';ctx.beginPath();ctx.arc(p.x,head,12,0,7);ctx.fill(); // Kopf
+// Schwertarm: beim Schlagen schwingt die Hand nach vorne
+let a=p.attack>0?Math.sin((1-p.attack/.48)*Math.PI):0;let sx=p.x+8*f,sy=head+17,ex=sx+9*f,ey=sy+8,hx=sx+(15+8*a)*f,hy=sy+3-6*a;
+line(sx,sy,ex,ey,'#e7b27c',5);line(ex,ey,hx,hy,'#e7b27c',5);
+line(hx,hy,hx+(6+16*a)*f,hy-20+8*a,'#b9c3cf',3); // Klinge
+line(hx-4*f,hy+2,hx+5*f,hy-3,'#65452e',3); // Griff/Parierstange
+ctx.globalAlpha=1}
 function draw(){drawVillage();for(const m of monsters)drawMonster(m);drawPlayer();ctx.fillStyle='rgba(0,0,0,.38)';ctx.fillRect(8,8,215,28);ctx.fillStyle='white';ctx.font='bold 15px sans-serif';ctx.fillText('👾 Monster: '+monsters.filter(m=>m.alive).length+'   🚪 '+(gate?'offen':'geschlossen'),18,28)}
-function showQuestion(){if(questionsDone>=3){gate=true;hud();return}let choices=bank.filter((_,i)=>!used.includes(i));if(!choices.length)used=[];let idx=(choices.length?choices:bank)[Math.floor(Math.random()*(choices.length||bank.length))];let qi=bank.indexOf(idx);used.push(qi);current=idx;$('question').textContent=current[0];$('answers').innerHTML='';current[1].forEach((a,i)=>{let b=document.createElement('button');b.textContent=(i+1)+'. '+a.v;b.onclick=()=>answer(a.ok);$('answers').appendChild(b)});$('feedback').textContent='';$('continue').style.display='none';quizOpen=true;$('quiz').style.display='block'}
+function showQuestion(){if(questionsDone>=3){gate=true;hud();return}let choices=bank.filter((_,i)=>!used.includes(i));if(!choices.length)used=[];let idx=(choices.length?choices:bank)[Math.floor(Math.random()*(choices.length||bank.length))];let qi=bank.indexOf(idx);used.push(qi);current=idx;$('question').textContent=current[0];$('answers').innerHTML='';current[1].forEach((a,i)=>{let b=document.createElement('button');b.textContent=(i+1)+'. '+a.v;b.onclick=()=>answer(a.ok);$('answers').appendChild(b)});$('feedback').textContent='';$('continue').style.display='none';$('cancel').style.display='inline-block';quizOpen=true;$('quiz').style.display='block'}
 // Bei falscher Antwort steht eine kurze Erklärung da, damit man daraus lernt
-function answer(ok){if(!quizOpen||$('continue').style.display!=='none')return;document.querySelectorAll('#answers button').forEach(b=>b.disabled=true);if(ok){iq+=10;questionsDone++;$('feedback').textContent='Richtig! +10 IQ-Punkte.'}else{iq=Math.max(0,iq-20);used.pop();$('feedback').textContent='Leider falsch! −20 IQ-Punkte. '+current[2]+' Sprich den Dorfbewohner erneut an.'}hud();if(questionsDone>=3){gate=true;$('feedback').textContent+=' Das Tor ist jetzt offen!'}$('continue').style.display='inline-block'}
+function answer(ok){if(!quizOpen||$('continue').style.display!=='none')return;document.querySelectorAll('#answers button').forEach(b=>b.disabled=true);if(ok){iq+=10;questionsDone++;$('feedback').textContent='Richtig! +10 IQ-Punkte.'}else{iq=Math.max(0,iq-20);used.pop();$('feedback').textContent='Leider falsch! −20 IQ-Punkte. '+current[2]+' Sprich den Dorfbewohner erneut an.'}hud();if(questionsDone>=3){gate=true;$('feedback').textContent+=' Das Tor ist jetzt offen!'}$('continue').style.display='inline-block';$('cancel').style.display='none'}
+// Abbrechen: Frage schließen, ohne zu antworten. Keine Punkte weg, die Frage kann später wiederkommen.
+function cancelQuiz(){if(!quizOpen||$('continue').style.display!=='none')return;used.pop();$('quiz').style.display='none';quizOpen=false;$('message').textContent='Frage abgebrochen. Sprich den Dorfbewohner wieder an, wenn du bereit bist.'}
+$('cancel').onclick=cancelQuiz;
 $('continue').onclick=()=>{$('quiz').style.display='none';quizOpen=false;if(gate)$('message').textContent='Geschafft! Gehe rechts durch das offene Tor zum nächsten Level.'};
 function ask(){if(quizOpen)return;if(monsters.some(m=>m.alive)){$('message').textContent='Besiege zuerst alle Monster!';return}if(Math.abs(p.x-790)>115){$('message').textContent='Gehe näher zum Dorfbewohner mit dem Stern.';return}if(questionsDone<3)showQuestion();else gate=true}
 function attack(){if(quizOpen||p.attack>0)return;p.attack=.48;p.hitDone=false;let target=monsters.filter(m=>m.alive&&Math.abs(m.x-p.x)<105&&Math.sign(m.x-p.x)===p.face).sort((a,b)=>Math.abs(a.x-p.x)-Math.abs(b.x-p.x))[0];if(target){target.hp--;target.hit=.2;if(target.hp<=0)target.alive=false;hud()}}
@@ -92,7 +114,7 @@ document.querySelectorAll('[data-dir]').forEach(b=>bindHold(b,b.dataset.dir));bi
 // Tastatur: B = reden, N = schlagen (E und F gehen auch), im Quiz 1–4 = Antwort, Enter = weiter
 const norm=k=>k.length===1?k.toLowerCase():k; // a und A zählen gleich
 window.addEventListener('keydown',e=>{const k=norm(e.key);if([' ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Enter'].includes(k))e.preventDefault();
-  if(quizOpen){const b=[...$('answers').children];if(k>='1'&&k<='4'&&b[k-1]&&!b[k-1].disabled)b[k-1].click();if((k==='Enter'||k===' ')&&$('continue').style.display!=='none')$('continue').click();return}
+  if(quizOpen){if(k==='Escape')return cancelQuiz();const b=[...$('answers').children];if(k>='1'&&k<='4'&&b[k-1]&&!b[k-1].disabled)b[k-1].click();if((k==='Enter'||k===' ')&&$('continue').style.display!=='none')$('continue').click();return}
   keys[k]=true;if(k===' ')jump();if(k==='n'||k==='f')attack();if(k==='b'||k==='e')ask()});
 window.addEventListener('keyup',e=>keys[norm(e.key)]=false);
 window.addEventListener('blur',()=>keys={}); // nichts „klemmt“, wenn man die App verlässt
