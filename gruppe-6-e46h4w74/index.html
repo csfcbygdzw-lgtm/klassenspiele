@@ -1,17 +1,70 @@
 <!doctype html>
-<html lang="de">
-<head>
-  <meta charset="utf-8">
-  <meta name="robots" content="noindex">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Gruppe 6 – Klassenspiele</title>
-  <link rel="stylesheet" href="../gemeinsam/stil.css">
+<html lang="de"><head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blick Schule – Brüche lernen</title>
+<style>
+:root{--green:#4caf50;--dark:#17251c;--light:#f4f7ed;--gold:#ffd34e;--red:#d9534f}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(135deg,#8bc34a,#1976d2);color:var(--dark);min-height:100vh}
+.app{max-width:900px;margin:auto;padding:18px}.card{background:rgba(255,255,255,.94);border:4px solid #263238;border-radius:14px;box-shadow:0 8px 0 rgba(0,0,0,.25);padding:22px;margin:12px 0}h1{font-size:clamp(2rem,6vw,4rem);margin:5px 0;text-shadow:3px 3px #b7d889}h2{margin-top:0}.subtitle{font-size:1.1rem}.top{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}.stats{display:flex;gap:10px;flex-wrap:wrap}.badge{background:#263238;color:white;padding:9px 13px;border-radius:8px;font-weight:bold}.worlds{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}.world{border:3px solid #455a64;border-radius:10px;padding:17px 10px;text-align:center;background:#dcedc8;cursor:pointer;font-size:1.05rem;font-weight:bold}.world:hover,.world.active{background:#ffe082;transform:translateY(-2px)}button{border:0;border-radius:8px;padding:12px 17px;font-size:1rem;font-weight:bold;cursor:pointer;background:var(--green);color:white;box-shadow:0 4px 0 #2e7d32}button:active{transform:translateY(3px);box-shadow:0 1px 0 #2e7d32}button.secondary{background:#607d8b;box-shadow:0 4px 0 #37474f}.answers{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:18px 0}.answer{background:#fff;color:#263238;border:3px solid #607d8b;box-shadow:0 4px 0 #90a4ae}.answer:hover{background:#e3f2fd}.answer.correct{background:#81c784;border-color:#2e7d32}.answer.wrong{background:#ef9a9a;border-color:#b71c1c}.question{font-size:clamp(2rem,8vw,4rem);text-align:center;margin:25px 0;font-weight:bold}.feedback{text-align:center;font-size:1.2rem;font-weight:bold;min-height:32px}.bar{height:18px;background:#cfd8dc;border-radius:10px;overflow:hidden}.fill{height:100%;background:var(--gold);width:0%;transition:width .3s}.hidden{display:none}.small{font-size:.9rem;color:#455a64}.npc{font-size:3rem;text-align:center}.danger{background:#ffecb3;border-left:6px solid #f9a825;padding:10px;border-radius:5px}
+/* iPad: Knöpfe mindestens 44 px hoch */
+button{min-height:48px}
+.erklaerung{background:#fff8e1;border-left:6px solid #f9a825;padding:10px 14px;border-radius:6px;margin:10px 0;font-size:1.1rem}
+#weiterBtn{display:block;margin:10px auto}
+</style>
 </head>
 <body>
-  <main class="platzhalter">
-    <div class="symbol">🌍</div>
-    <h1>Gruppe 6</h1>
-    <p>Hier entsteht bald unser Spiel. Schau später wieder vorbei!</p>
-  </main>
-</body>
-</html>
+<div class="app">
+  <section class="card" id="start">
+    <div class="npc">👩‍🏫 🧑‍🌾 👩‍🌾</div>
+    <h1>Blick Schule</h1>
+    <p class="subtitle">Eine Lern-App im Pixel-Block-Stil für die 6. Klasse</p>
+    <p>Übe Brüche, sammle Sterne und entdecke fünf Lernwelten – ganz ohne Monster und ohne Internet.</p>
+    <h2>Wähle deine Welt</h2>
+    <div class="worlds" id="worlds"></div>
+    <button id="startBtn">Spiel starten</button>
+  </section>
+
+  <section class="card hidden" id="game">
+    <div class="top"><h2 id="worldTitle">🌳 Wald</h2><div class="stats"><span class="badge">⭐ <span id="score">0</span></span><span class="badge">Level <span id="level">1</span>/5</span></div></div>
+    <div class="bar"><div class="fill" id="progress"></div></div>
+    <p id="hint" class="small">Wähle die richtige Antwort.</p>
+    <div class="question" id="question"></div>
+    <div class="answers" id="answers"></div>
+    <div class="feedback" id="feedback"></div>
+    <!-- Erklärung bei falscher Antwort, mit Weiter-Knopf -->
+    <div class="erklaerung hidden" id="erklaerung"></div>
+    <button class="hidden" id="weiterBtn">Weiter ➜</button>
+    <button class="secondary" id="backBtn">Zurück zur Weltkarte</button>
+  </section>
+</div>
+<!-- Die Fragen stehen in fragen.js, damit man sie leicht ändern kann -->
+<script src="fragen.js"></script>
+<script>
+const worlds=[
+ {name:'🌳 Wald',color:'#dcedc8'},
+ {name:'🏘️ Dorf',color:'#ffe0b2'},
+ {name:'🏫 Schule',color:'#bbdefb'},
+ {name:'🕳️ Höhle',color:'#d1c4e9'},
+ {name:'🌋 Lava-Welt',color:'#ffcdd2'}
+];
+// tasks = die 5 Fragen der gewählten Welt (kommen aus fragen.js)
+let tasks=fragen[0];
+let selected=0,score=0,level=0,locked=false;
+const $=id=>document.getElementById(id);
+worlds.forEach((w,i)=>{let b=document.createElement('button');b.className='world'+(i===0?' active':'');b.textContent=w.name;b.style.background=w.color;b.onclick=()=>{selected=i;document.querySelectorAll('.world').forEach(x=>x.classList.remove('active'));b.classList.add('active')};$('worlds').appendChild(b)});
+$('startBtn').onclick=()=>{score=0;level=0;$('start').classList.add('hidden');$('game').classList.remove('hidden');$('worldTitle').textContent=worlds[selected].name;tasks=fragen[selected];showTask()};
+function showTask(){locked=false;let t=tasks[level];$('level').textContent=level+1;$('score').textContent=score;$('progress').style.width=(level/5*100)+'%';$('question').textContent=t.q;$('feedback').textContent='';$('erklaerung').classList.add('hidden');$('weiterBtn').classList.add('hidden');$('answers').innerHTML='';
+ // Antworten mischen, damit die richtige nicht immer an derselben Stelle steht
+ let reihe=t.a.map((x,i)=>i).sort(()=>Math.random()-0.5);
+ reihe.forEach(i=>{let b=document.createElement('button');b.className='answer';b.textContent=t.a[i];b.dataset.nr=i;b.onclick=()=>answer(i,b);$('answers').appendChild(b)})}
+function answer(i,b){if(locked)return;locked=true;let t=tasks[level];if(i===t.c){score+=10;b.classList.add('correct');$('feedback').textContent='✅ Richtig! Du bekommst 10 Sterne.';$('score').textContent=score;setTimeout(next,1200)}else{
+ // Falsch: richtige Antwort grün zeigen, Erklärung einblenden und auf „Weiter“ warten
+ b.classList.add('wrong');document.querySelector('.answer[data-nr="'+t.c+'"]').classList.add('correct');$('feedback').textContent='💡 Fast! Die grüne Antwort ist richtig.';$('erklaerung').textContent=t.e;$('erklaerung').classList.remove('hidden');$('weiterBtn').classList.remove('hidden')}}
+function next(){if(level<tasks.length-1){level++;showTask()}else{$('erklaerung').classList.add('hidden');$('weiterBtn').classList.add('hidden');$('progress').style.width='100%';$('question').textContent='🎉 Level geschafft!';$('answers').innerHTML='<p style="text-align:center">Du hast '+score+' Sterne gesammelt.</p>';$('feedback').textContent='Wähle eine andere Welt oder spiele noch einmal.'}}
+$('weiterBtn').onclick=next;
+$('backBtn').onclick=()=>{$('game').classList.add('hidden');$('start').classList.remove('hidden')};
+</script>
+
+</body></html>
