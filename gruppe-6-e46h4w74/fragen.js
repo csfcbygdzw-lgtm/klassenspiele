@@ -1,4 +1,4 @@
-// Fragen für „Blick Schule – Brüche lernen“.
+// Fragen für „Blockschule – Brüche lernen“.
 // 4 Welten in dieser Reihenfolge: Dorf, Schneewald, Höhle, Lava-Welt.
 // In jeder Welt stehen 5 Dorfbewohner. Bewohner 1 stellt Frage 1, Bewohner 2 Frage 2 usw.
 // q = Frage, a = Antworten, c = Nummer der richtigen Antwort (0 = erste),

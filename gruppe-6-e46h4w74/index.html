@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Blick Schule – Brüche lernen</title>
+<title>Blockschule – Brüche lernen</title>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 html,body{margin:0;height:100%}
@@ -16,6 +16,7 @@ button{font:inherit;font-size:1.1rem;min-height:52px;min-width:52px;padding:10px
   box-shadow:inset -4px -4px 0 #3a3a3a,inset 4px 4px 0 #a8a8a8;text-shadow:2px 2px 0 #222;cursor:pointer;touch-action:manipulation}
 button:active{box-shadow:inset 4px 4px 0 #3a3a3a,inset -4px -4px 0 #a8a8a8}
 button.gruen{background:#3f8f2f;box-shadow:inset -4px -4px 0 #24561b,inset 4px 4px 0 #7cc96a}
+button.rot{background:#a33;box-shadow:inset -4px -4px 0 #6b1f1f,inset 4px 4px 0 #d66}
 button:disabled{opacity:.45}
 
 /* Startbildschirm mit Weltkarte */
@@ -31,23 +32,9 @@ h1{font-size:clamp(2rem,7vw,3.6rem);margin:0 0 6px;color:#fff;text-shadow:4px 4p
 .leiste{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;background:#3a3a3a;border-bottom:4px solid #111;flex-wrap:wrap}
 .leiste .info{display:flex;gap:14px;align-items:center;font-size:1.25rem;text-shadow:2px 2px 0 #111}
 #szene{position:relative;flex:1;overflow:hidden;min-height:260px;touch-action:none}
-.boden{position:absolute;left:0;right:0;bottom:0;height:22%;z-index:2}
-.deko{position:absolute;transform:translateX(-50%);z-index:1}
-.deko img{height:100%;display:block}
-/* Figuren: höchstens 18 % der Szene hoch, im Hochformat schmaler, damit sie nicht aneinanderstoßen */
-.figur{position:absolute;bottom:22%;height:min(18%,14vw);transform:translateX(-50%);z-index:3}
-.figur img{height:100%;display:block}
-.schild{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);margin-bottom:4px;white-space:nowrap;
-  background:rgba(0,0,0,.65);color:#fff;padding:2px 6px;font-size:.8rem}
-#spieler{z-index:4}
-#hinweis{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:5;background:rgba(0,0,0,.75);padding:8px 14px;
+#leinwand{position:absolute;top:0;left:0;width:100%;height:100%;display:block}
+#hinweis{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.75);padding:8px 14px;
   font-size:1.05rem;text-align:center;max-width:90%}
-.wolke{position:absolute;background:#fff;height:5%;z-index:0}
-.schneefall{position:absolute;left:0;right:0;top:0;bottom:22%;z-index:1;pointer-events:none;
-  background:radial-gradient(#fff 2px,transparent 3px) 0 0/60px 60px,radial-gradient(#fff 2px,transparent 3px) 30px 30px/60px 60px;
-  animation:schnee 4s linear infinite}
-@keyframes schnee{to{background-position:0 60px,30px 90px}}
-.lavafall{position:absolute;top:0;bottom:22%;width:5%;z-index:0;background:linear-gradient(#ffcc33,#ff6a00);box-shadow:0 0 30px #ff6a00}
 .steuerung{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#3a3a3a;border-top:4px solid #111;gap:10px}
 .steuerung button{min-width:96px;min-height:72px;font-size:2rem}
 .tipp{font-size:.95rem;text-align:center;flex:1}
@@ -55,8 +42,11 @@ h1{font-size:clamp(2rem,7vw,3.6rem);margin:0 0 6px;color:#fff;text-shadow:4px 4p
 /* Fenster für Fragen und Meldungen */
 .fenster{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:14px;z-index:10}
 .fenster .block{max-width:640px;width:100%;max-height:100%;overflow:auto}
-.sprecher{display:flex;align-items:center;gap:12px;font-size:1.15rem}
-.sprecher img{height:72px}
+.sprecher{display:flex;align-items:center;gap:14px;font-size:1.15rem}
+/* kleiner Block-Kopf des Dorfbewohners: Hut oben, zwei Augen */
+.kopf{flex:none;width:60px;height:60px;background:#e8b27a;border:3px solid #111;border-top-width:18px;position:relative}
+.kopf::before,.kopf::after{content:"";position:absolute;top:10px;width:9px;height:9px;background:#222}
+.kopf::before{left:10px}.kopf::after{right:10px}
 .frage{font-size:clamp(1.6rem,5vw,2.4rem);text-align:center;margin:16px 0}
 .antworten{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
 .antworten button{font-size:1.6rem;min-height:84px;background:#8b8b8b}
@@ -76,8 +66,8 @@ h1{font-size:clamp(2rem,7vw,3.6rem);margin:0 0 6px;color:#fff;text-shadow:4px 4p
 <!-- Startbildschirm -->
 <section id="start">
   <div class="block">
-    <h1>Blick Schule</h1>
-    <p>Brüche lernen im Pixel-Block-Stil</p>
+    <h1>Blockschule</h1>
+    <p>Brüche lernen in der 3D-Blockwelt</p>
     <p>Laufe durch die Welten und hilf den Dorfbewohnern bei ihren Bruch-Fragen.
       Für jede richtige Antwort bekommst du eine Münze 🪙. Mit 5 Münzen öffnet sich das Tor zur nächsten Welt.</p>
     <div class="weltkarte" id="weltkarte"></div>
@@ -91,7 +81,7 @@ h1{font-size:clamp(2rem,7vw,3.6rem);margin:0 0 6px;color:#fff;text-shadow:4px 4p
     <div class="info"><span id="weltName"></span><span>🪙 <span id="muenzen">0</span>/5</span></div>
     <button id="karteBtn">🗺️ Karte</button>
   </div>
-  <div id="szene"></div>
+  <div id="szene"><canvas id="leinwand"></canvas><div id="hinweis" class="hidden"></div></div>
   <div class="steuerung">
     <button id="linksBtn" aria-label="nach links">◀</button>
     <div class="tipp">Halte ◀ ▶ gedrückt oder tippe auf den Boden, um zu laufen.</div>
@@ -102,12 +92,16 @@ h1{font-size:clamp(2rem,7vw,3.6rem);margin:0 0 6px;color:#fff;text-shadow:4px 4p
 <!-- Fenster für eine Frage -->
 <div class="fenster hidden" id="frageFenster">
   <div class="block">
-    <div class="sprecher"><img id="sprecherBild" alt=""><span id="sprecherText"></span></div>
+    <div class="sprecher"><div class="kopf" id="sprecherKopf"></div><span id="sprecherText"></span></div>
     <div class="frage" id="frage"></div>
     <div class="antworten" id="antworten"></div>
     <div class="meldung" id="meldung"></div>
     <div class="erklaerung hidden" id="erklaerung"></div>
-    <div class="knopfreihe"><button class="gruen hidden" id="weiterBtn">Weiter ➜</button><button class="hidden" id="nochmalBtn">Nochmal versuchen</button></div>
+    <div class="knopfreihe">
+      <button class="gruen hidden" id="weiterBtn">Weiter ➜</button>
+      <button class="hidden" id="nochmalBtn">Nochmal versuchen</button>
+      <button class="rot" id="abbrechenBtn">✖ Abbrechen</button>
+    </div>
   </div>
 </div>
 
@@ -123,59 +117,25 @@ h1{font-size:clamp(2rem,7vw,3.6rem);margin:0 0 6px;color:#fff;text-shadow:4px 4p
 <!-- Die Fragen stehen in fragen.js, damit man sie leicht ändern kann -->
 <script src="fragen.js"></script>
 <script>
-// ---------- Pixel-Bilder ----------
-// Jede Textzeile ist eine Reihe Pixel. Jeder Buchstabe steht für eine Farbe, "." ist durchsichtig.
-function bild(zeilen,farben){
-  let r='';
-  zeilen.forEach((z,y)=>[...z].forEach((c,x)=>{if(c!=='.')r+='<rect x="'+x+'" y="'+y+'" width="1" height="1" fill="'+farben[c]+'"/>'}));
-  let w=zeilen[0].length,h=zeilen.length;
-  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="'+w*8+'" height="'+h*8+'" viewBox="0 0 '+w+' '+h+'" shape-rendering="crispEdges">'+r+'</svg>');
-}
-const MENSCH_SPIELER=[
- '..rrrr..','.rrrrrr.','.hsssss.','.sesses.','.ssssss.','..ssss..','.gggggg.',
- 'sggggggs','sggggggs','.gggggg.','.bbbbbb.','.bb..bb.','.bb..bb.','.kk..kk.'];
-const MENSCH_BEWOHNER=[
- '..tttt..','.tttttt.','tttttttt','.ssssss.','.sesses.','.ssssss.','..ssss..',
- '.cccccc.','sccccccs','sccddccs','.cccccc.','.cccccc.','.cccccc.','.kk..kk.'];
-const BAUM=[
- '..gggggg..','.gggggggg.','gggggggggg','gggggggggg','.gggggggg.','....bb....','....bb....','....bb....'];
-const TANNE=[
- '....ww....','...wggw...','..gggggg..','...wwww...','..wggggw..','.gggggggg.','..wwwwww..','.wggggggw.',
- 'gggggggggg','....bb....','....bb....'];
-const HAUS=[
- '......rrrr......','....rrrrrrrr....','..rrrrrrrrrrrr..','rrrrrrrrrrrrrrrr','.wwwwwwwwwwwwww.',
- '.wffwwwwwwwwffw.','.wffwwwddwwwffw.','.wwwwwwddwwwwww.','.wwwwwwddwwwwww.','.wwwwwwddwwwwww.'];
-const FACKEL=['.y.','yoy','.o.','.b.','.b.','.b.'];
-const TOR=['ffffffffffff','fppppppppppf','fpgpgpgpgppf','fppppppppppf','fpgpgpgpgppf','fppppppppppf','fpgpgpgpgppf',
- 'fppppppppppf','fpgpgpgpgppf','fppppppppppf','fpgpgpgpgppf','fppppppppppf','fpgpgpgpgppf','fppppppppppf','ffffffffffff'];
-
-const spielerBild=bild(MENSCH_SPIELER,{r:'#c62828',h:'#4a2f1b',s:'#f1c27d',e:'#222',g:'#2e7d32',b:'#37474f',k:'#222'});
-// Jeder Bewohner hat eigene Farben für Hut (t) und Kleidung (c)
-const bewohnerFarben=[['#8e24aa','#ba68c8'],['#1565c0','#64b5f6'],['#ef6c00','#ffb74d'],['#00838f','#4dd0e1'],['#6d4c41','#a1887f']];
-const bewohnerBilder=bewohnerFarben.map(f=>bild(MENSCH_BEWOHNER,{t:f[0],c:f[1],s:'#e0ac69',e:'#222',d:'#3e2723',k:'#222'}));
-const torZu=bild(TOR,{f:'#c9a227',p:'#2a2a2a',g:'#777'});
-const torOffen=bild(TOR,{f:'#c9a227',p:'#4dd0e1',g:'#b2ebf2'});
+const $=id=>document.getElementById(id);
 
 // ---------- Die vier Welten (in dieser Reihenfolge) ----------
+// himmel = Farben oben/unten, oben = Farbe der Block-Oberseite, unten = Erde, tiefe = wie weit der Boden nach hinten geht
 const welten=[
- {name:'🏘️ Dorf', leute:['Bäckerin','Schmied','Hirtin','Fischer','Müllerin'],
-  himmel:'linear-gradient(#7ec8ff,#cdeeff)', oben:'#5fa83a', unten:'#8a5a35',
-  deko:[[HAUS,{r:'#7b4a2a',w:'#c8a165',f:'#7ec8ff',d:'#5a3a1a'},27,30],[HAUS,{r:'#9c3d2a',w:'#d9b98a',f:'#7ec8ff',d:'#5a3a1a'},58,26],
-        [BAUM,{g:'#3f8f2f',b:'#6d4c2f'},9,30],[BAUM,{g:'#4c9a36',b:'#6d4c2f'},43,26],[BAUM,{g:'#3f8f2f',b:'#6d4c2f'},75,32]], wolken:true},
- {name:'🌲 Schneewald', leute:['Försterin','Holzfäller','Eisfischer','Skiläuferin','Waldhüter'],
-  himmel:'linear-gradient(#b8d8f0,#eef6fb)', oben:'#f4f8fb', unten:'#8a5a35',
-  deko:[[TANNE,{w:'#fff',g:'#1f5f3a',b:'#5a3a1a'},7,38],[TANNE,{w:'#fff',g:'#2a6e45',b:'#5a3a1a'},27,32],[TANNE,{w:'#fff',g:'#1f5f3a',b:'#5a3a1a'},43,40],
-        [TANNE,{w:'#fff',g:'#2a6e45',b:'#5a3a1a'},58,34],[TANNE,{w:'#fff',g:'#1f5f3a',b:'#5a3a1a'},74,38]], schnee:true, wolken:true},
- {name:'🕳️ Höhle', leute:['Bergmann','Steinmetzin','Sammlerin','Forscher','Lampenwart'],
-  himmel:'linear-gradient(90deg,rgba(0,0,0,.25) 3px,transparent 3px) 0 0/56px 56px,linear-gradient(rgba(0,0,0,.25) 3px,transparent 3px) 0 0/56px 56px,#4a4a4a',
-  oben:'#7a7a7a', unten:'#555',
-  deko:[[FACKEL,{y:'#ffeb3b',o:'#ff9800',b:'#6d4c2f'},12,9,48],[FACKEL,{y:'#ffeb3b',o:'#ff9800',b:'#6d4c2f'},42,9,48],[FACKEL,{y:'#ffeb3b',o:'#ff9800',b:'#6d4c2f'},72,9,48]]},
- {name:'🌋 Lava-Welt', leute:['Glasbläser','Schmiedin','Forscherin','Töpferin','Wächter'],
-  himmel:'linear-gradient(#3a0d0d,#8a2a10)', oben:'#5a3a3a', unten:'#2e1d1d', deko:[], lava:[27,57,88]}
+ {name:'🏘️ Dorf', leute:['Bäckerin','Schmied','Hirtin','Fischer','Müllerin'], art:'dorf',
+  himmel:['#5aa9ea','#cdeeff'], oben:'#6cbf43', unten:'#8a5a35', tiefe:-12},
+ {name:'🌲 Schneewald', leute:['Försterin','Holzfäller','Eisfischer','Skiläuferin','Waldhüter'], art:'schnee',
+  himmel:['#9fc3e0','#eef6fb'], oben:'#f4f8fb', unten:'#8a5a35', tiefe:-12},
+ {name:'🕳️ Höhle', leute:['Bergmann','Steinmetzin','Sammlerin','Forscher','Lampenwart'], art:'hoehle',
+  himmel:['#151515','#2c2c2c'], oben:'#8a8a8a', unten:'#5e5e5e', tiefe:-5},
+ {name:'🌋 Lava-Welt', leute:['Glasbläser','Schmiedin','Forscherin','Töpferin','Wächter'], art:'lava',
+  himmel:['#2a0808','#8a2a10'], oben:'#5a3a3a', unten:'#2e1d1d', tiefe:-12}
 ];
-const BEWOHNER_X=[20,35,50,65,80]; // wo die Bewohner stehen (Prozent von links)
-const TOR_X=92;                     // wo das Tor steht
-const TEMPO=18;                     // Prozent der Breite pro Sekunde
+const BEWOHNER_X=[7,12,17,22,27]; // wo die Bewohner stehen (in Blöcken von links)
+const TOR_X=32;                    // wo das Tor steht
+const TEMPO=4;                     // Blöcke pro Sekunde
+const SPIELER_Z=0.6;               // der Spieler läuft etwas vor den Bewohnern
+const bewohnerFarben=[['#8e24aa','#ba68c8'],['#1565c0','#64b5f6'],['#ef6c00','#ffb74d'],['#00838f','#4dd0e1'],['#6d4c41','#a1887f']];
 
 // ---------- Fortschritt (nur in diesem Browser gespeichert) ----------
 function ladeFortschritt(){try{return +localStorage.getItem('g6-blick-fortschritt')||0}catch(e){return 0}}
@@ -190,18 +150,93 @@ function bruchHTML(text){
          : '<span class="bruch"><span>'+z2+'</span><span>'+n2+'</span></span>');
 }
 
-const $=id=>document.getElementById(id);
-let welt=0, x=5, richtung=0, ziel=null, pause=true, muenzen=0, bewohner=[], spielerEl, torEl, torSchild, hinweisZeit=0;
+// ---------- 3D-Zeichnen ----------
+// Die Welt besteht aus Quadern (Blöcken). Eine "Kamera" schaut schräg von oben darauf.
+// Jeder Eckpunkt wird auf den Bildschirm umgerechnet; weiter entfernte Flächen malen wir zuerst.
+const cv=$('leinwand'), ctx=cv.getContext('2d');
+let B=0,H=0,F=1;
+const kam={x:6,y:3.4,z:10}, NEIG=0.28, SN=Math.sin(NEIG), CS=Math.cos(NEIG);
+function groesse(){
+  const r=cv.getBoundingClientRect(), dpr=Math.min(window.devicePixelRatio||1,2);
+  B=r.width;H=r.height;cv.width=Math.round(B*dpr);cv.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
+  F=Math.min(H*1.1,B*0.75); // Zoom: im Hochformat etwas weiter weg
+}
+addEventListener('resize',groesse);
+// Punkt in der Welt -> [x auf dem Bildschirm, y auf dem Bildschirm, Entfernung]
+function pr(px,py,pz){
+  const dx=px-kam.x,dy=py-kam.y,dz=pz-kam.z;
+  const D=Math.max(0.2,-dy*SN-dz*CS), Y=dy*CS-dz*SN;
+  return [B/2+F*dx/D, H*0.55-F*Y/D, D];
+}
+// Farbe heller oder dunkler machen (für Licht und Schatten)
+function ton(hex,f){const n=parseInt(hex.slice(1),16);return 'rgb('+Math.min(255,Math.round((n>>16&255)*f))+','+Math.min(255,Math.round((n>>8&255)*f))+','+Math.min(255,Math.round((n&255)*f))+')'}
+// Eine viereckige Fläche malen. fuge = dunkle Linie wie zwischen Blöcken
+function flaeche(a,b,c,d,farbe,fuge){
+  ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.lineTo(c[0],c[1]);ctx.lineTo(d[0],d[1]);ctx.closePath();
+  ctx.fillStyle=farbe;ctx.fill();
+  ctx.strokeStyle=fuge?'rgba(0,0,0,.25)':farbe;ctx.lineWidth=1;ctx.stroke();
+}
+// Einen Quader malen: nur die Seiten, die die Kamera sehen kann (oben hell, vorne mittel, Seite dunkel)
+function quader([x0,y0,z0,x1,y1,z1,hex,fuge]){
+  if(kam.x<x0) flaeche(pr(x0,y0,z0),pr(x0,y0,z1),pr(x0,y1,z1),pr(x0,y1,z0),ton(hex,.7),fuge);
+  if(kam.x>x1) flaeche(pr(x1,y0,z0),pr(x1,y0,z1),pr(x1,y1,z1),pr(x1,y1,z0),ton(hex,.7),fuge);
+  flaeche(pr(x0,y0,z1),pr(x1,y0,z1),pr(x1,y1,z1),pr(x0,y1,z1),ton(hex,.86),fuge);
+  if(kam.y>y1) flaeche(pr(x0,y1,z0),pr(x1,y1,z0),pr(x1,y1,z1),pr(x0,y1,z1),ton(hex,1),fuge);
+}
+
+// ---------- Bausteine für die Deko ----------
+// Ein Quader ist [x0,y0,z0, x1,y1,z1, Farbe, Fugen?]
+function haus(L,x,z,wand,dach){
+  L.push([x-1.5,0,z-1,x+1.5,2.2,z+1,wand,1]);
+  L.push([x-1.8,2.2,z-1.3,x+1.8,2.6,z+1.3,dach,1]);
+  L.push([x-1.3,2.6,z-.8,x+1.3,3,z+.8,dach,1]);
+  L.push([x-.8,3,z-.3,x+.8,3.4,z+.3,dach,1]);
+  L.push([x-.3,0,z+1,x+.3,1.3,z+1.03,'#5a3a1a',0]);       // Tür
+  L.push([x-1.2,1.1,z+1,x-.6,1.7,z+1.03,'#7ec8ff',0]);    // Fenster
+  L.push([x+.6,1.1,z+1,x+1.2,1.7,z+1.03,'#7ec8ff',0]);
+}
+function baum(L,x,z){
+  L.push([x-.2,0,z-.2,x+.2,1.6,z+.2,'#6d4c2f',1]);
+  L.push([x-1,1.4,z-1,x+1,2.8,z+1,'#3f8f2f',1]);
+  L.push([x-.6,2.8,z-.6,x+.6,3.4,z+.6,'#4c9a36',1]);
+}
+function tanne(L,x,z){
+  L.push([x-.2,0,z-.2,x+.2,1,z+.2,'#5a3a1a',1]);
+  [[1.2,1,1.8],[.9,1.8,2.6],[.6,2.6,3.4],[.3,3.4,4]].forEach(([w,a,b])=>{
+    L.push([x-w,a,z-w,x+w,b,z+w,'#1f5f3a',1]);
+    L.push([x-w+.05,b,z-w+.05,x+w-.05,b+.1,z+w-.05,'#ffffff',0]); // Schnee obendrauf
+  });
+}
+function wolke(L,x,y,z,w){L.push([x,y,z,x+w,y+.6,z+2,'#ffffff',0])}
+// Eine Figur aus Blöcken. Bewohner tragen ein langes Gewand und einen Hut, der Spieler eine rote Mütze.
+function mensch(L,x,z,hut,kleid,spieler,schritt){
+  const a=Math.max(0,Math.sin(schritt))*.12, b=Math.max(0,-Math.sin(schritt))*.12; // Beine heben beim Laufen
+  const hose=spieler?'#37474f':kleid, hemd=spieler?'#2e7d32':kleid, haut=spieler?'#f1c27d':'#e8b27a';
+  L.push([x-.25,a,z-.12,x-.02,.7+a,z+.12,hose,0],[x+.02,b,z-.12,x+.25,.7+b,z+.12,hose,0]);
+  L.push([x-.3,.7,z-.18,x+.3,1.4,z+.18,hemd,0]);
+  L.push([x-.42,.75,z-.12,x-.3,1.38,z+.12,hemd,0],[x+.3,.75,z-.12,x+.42,1.38,z+.12,hemd,0]);
+  L.push([x-.25,1.4,z-.25,x+.25,1.9,z+.25,haut,0]);
+  L.push([x-.15,1.6,z+.25,x-.07,1.68,z+.27,'#222',0],[x+.07,1.6,z+.25,x+.15,1.68,z+.27,'#222',0]); // Augen
+  if(spieler){
+    L.push([x-.27,1.86,z-.27,x+.27,2.02,z+.27,'#c62828',0],[x-.27,1.86,z+.27,x+.27,1.92,z+.42,'#c62828',0]);
+  }else{
+    L.push([x-.3,1.9,z-.3,x+.3,2,z+.3,hut,0],[x-.18,2,z-.18,x+.18,2.22,z+.18,hut,0]);
+  }
+}
+
+// ---------- Spielzustand ----------
+let welt=0,x=2,richtung=0,ziel=null,pause=true,imSpiel=false,muenzen=0,bewohner=[],deko=[],fackeln=[],schritt=0,zeit=0,hinweisZeit=0;
+const flocken=Array.from({length:70},()=>({x:Math.random(),y:Math.random(),v:.05+Math.random()*.08}));
 
 // ---------- Weltkarte ----------
 function zeigeKarte(){
-  pause=true;
+  pause=true;imSpiel=false;
   $('spiel').classList.add('hidden');$('geschafftFenster').classList.add('hidden');$('frageFenster').classList.add('hidden');
   $('start').classList.remove('hidden');
   $('weltkarte').innerHTML='';
   welten.forEach((w,i)=>{
-    let b=document.createElement('button');b.className='welt';
-    let status = i<fortschritt ? '✅ geschafft' : i===fortschritt ? '▶ Los geht’s' : '🔒 gesperrt';
+    const b=document.createElement('button');b.className='welt';
+    const status = i<fortschritt ? '✅ geschafft' : i===fortschritt ? '▶ Los geht’s' : '🔒 gesperrt';
     b.innerHTML='<span>'+w.name+'</span><span style="font-size:.85rem">'+status+'</span>';
     b.disabled = i>fortschritt;          // Welten nur nacheinander
     if(i===fortschritt) b.classList.add('gruen');
@@ -213,73 +248,116 @@ $('neuBtn').onclick=()=>{if(confirm('Wirklich von vorn beginnen? Alle Welten wer
 
 // ---------- Eine Welt aufbauen ----------
 function starteWelt(i){
-  welt=i; x=5; richtung=0; ziel=null; muenzen=0;
-  let w=welten[i], s=$('szene');
-  s.innerHTML=''; s.style.background=w.himmel;
-  $('weltName').textContent=w.name; $('muenzen').textContent=0;
-  if(w.wolken) [[8,6,12],[40,10,16],[70,5,10]].forEach(([l,t,b])=>{let d=document.createElement('div');d.className='wolke';d.style.left=l+'%';d.style.top=t+'%';d.style.width=b+'%';s.appendChild(d)});
-  if(w.lava) w.lava.forEach(l=>{let d=document.createElement('div');d.className='lavafall';d.style.left=l+'%';s.appendChild(d)});
-  if(w.schnee){let d=document.createElement('div');d.className='schneefall';s.appendChild(d)}
-  // Hintergrund-Bilder (Häuser, Bäume, Fackeln)
-  w.deko.forEach(([zeilen,farben,links,hoehe,unten])=>{
-    let d=document.createElement('div');d.className='deko';d.style.left=links+'%';d.style.height=hoehe+'%';d.style.bottom=(unten||22)+'%';
-    d.innerHTML='<img alt="" src="'+bild(zeilen,farben)+'">';s.appendChild(d);
-  });
-  // Boden aus Blöcken: oben eine Reihe Gras/Schnee/Stein, darunter Erde mit Fugen
-  let boden=document.createElement('div');boden.className='boden';
-  boden.style.background='linear-gradient(90deg,rgba(0,0,0,.2) 3px,transparent 3px) 0 0/56px 56px,linear-gradient(rgba(0,0,0,.2) 3px,transparent 3px) 0 0/56px 56px,linear-gradient('+w.oben+' 0 16px,'+w.unten+' 16px)';
-  s.appendChild(boden);
-  // Dorfbewohner
-  bewohner=BEWOHNER_X.map((bx,n)=>{
-    let el=figur(bewohnerBilder[n],'❓ '+w.leute[n],bx);
-    return {x:bx,fertig:false,el,name:w.leute[n],bild:bewohnerBilder[n],nr:n};
-  });
-  // Tor am Ende
-  torEl=document.createElement('div');torEl.className='figur';torEl.style.left=TOR_X+'%';torEl.style.height='min(30%,16vw)';
-  // Schild unter dem Tor, damit es nicht über dem Namen des letzten Bewohners liegt
-  torEl.innerHTML='<div class="schild" style="bottom:auto;top:100%;margin:4px 0 0">🔒 0/5 🪙</div><img alt="Tor" src="'+torZu+'">';
-  s.appendChild(torEl);torSchild=torEl.querySelector('.schild');
-  // Spieler
-  spielerEl=figur(spielerBild,'Du',x);spielerEl.id='spieler';
-  let h=document.createElement('div');h.id='hinweis';h.className='hidden';s.appendChild(h);
+  welt=i;x=2;richtung=0;ziel=null;muenzen=0;kam.x=6;
+  const w=welten[i];
+  $('weltName').textContent=w.name;$('muenzen').textContent=0;
+  // Deko für diese Welt
+  deko=[];fackeln=[];
+  if(w.art==='dorf'){
+    haus(deko,9.5,-4,'#c8a165','#7b4a2a');haus(deko,19.5,-5,'#d9b98a','#9c3d2a');haus(deko,29,-4,'#c8a165','#7b4a2a');
+    [[4,-3],[14,-4],[24.5,-3],[35,-5],[-2,-4],[40,-3]].forEach(([a,b])=>baum(deko,a,b));
+    wolke(deko,0,5.5,-18,6);wolke(deko,14,6.5,-20,8);wolke(deko,30,5.5,-18,5);wolke(deko,44,6.5,-20,7);
+  }
+  if(w.art==='schnee'){
+    [[-2,-3],[4,-4],[9,-3],[14,-6],[19,-3],[24,-5],[29,-3],[35,-4],[2,-8],[12,-9],[22,-8],[31,-9],[40,-5]].forEach(([a,b])=>tanne(deko,a,b));
+    wolke(deko,4,5.5,-18,6);wolke(deko,22,6.5,-20,8);wolke(deko,38,5.5,-18,5);
+  }
+  if(w.art==='hoehle'){
+    [4,11,18,25,31,38].forEach(a=>{deko.push([a-.08,2,-5,a+.08,2.8,-4.84,'#6d4c2f',0],[a-.12,2.8,-5,a+.12,3.05,-4.8,'#ffcc33',0]);fackeln.push(a)});
+    [[2,-4],[9.5,-4.3],[15,-3.8],[20,-4.4],[26,-4],[34,-4.2]].forEach(([a,b],n)=>deko.push([a-.4,0,b-.4,a+.4,.5+(n%3)*.3,b+.4,'#777777',1]));
+  }
+  if(w.art==='lava'){
+    [6,18,30,42].forEach(a=>deko.push([a-.75,0,-13,a+.75,14,-12,'#ff8a1a',0]));        // Lavafälle hinten
+    [[2,-5,2],[13,-6,3.5],[24,-4,2.5],[35,-6,4]].forEach(([a,b,h])=>deko.push([a-.6,0,b-.6,a+.6,h,b+.6,'#3a2a2a',1])); // Steinsäulen
+  }
+  bewohner=BEWOHNER_X.map((bx,n)=>({x:bx,fertig:false,name:w.leute[n],nr:n,farbe:bewohnerFarben[n]}));
   $('start').classList.add('hidden');$('geschafftFenster').classList.add('hidden');$('spiel').classList.remove('hidden');
+  groesse();
+  imSpiel=true;pause=false;
   zeigeHinweis('Lauf zu den Dorfbewohnern und beantworte ihre Fragen!');
-  pause=false;
 }
-function figur(src,text,links){
-  let d=document.createElement('div');d.className='figur';d.style.left=links+'%';
-  d.innerHTML='<div class="schild">'+text+'</div><img alt="" src="'+src+'">';
-  $('szene').appendChild(d);return d;
+function zeigeHinweis(t){const h=$('hinweis');h.textContent=t;h.classList.remove('hidden');hinweisZeit=performance.now()+2500}
+
+// ---------- Ein Bild malen ----------
+function schild(t,px,py,pz){
+  const q=pr(px,py,pz);ctx.font='bold 14px "Courier New",monospace';ctx.textAlign='center';ctx.textBaseline='middle';
+  const w=ctx.measureText(t).width+12;ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(q[0]-w/2,q[1]-22,w,22);
+  ctx.fillStyle='#fff';ctx.fillText(t,q[0],q[1]-11);
 }
-function zeigeHinweis(t){let h=$('hinweis');h.textContent=t;h.classList.remove('hidden');hinweisZeit=performance.now()+2500}
+function zeichne(){
+  const w=welten[welt];
+  // Himmel
+  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,w.himmel[0]);g.addColorStop(1,w.himmel[1]);
+  ctx.fillStyle=g;ctx.fillRect(0,0,B,H);
+  const i0=Math.floor(kam.x-22),i1=Math.ceil(kam.x+22);
+  // Höhlenwand hinten
+  if(w.art==='hoehle') for(let i=i0;i<i1;i++) for(let y=0;y<9;y++)
+    flaeche(pr(i,y,-5),pr(i+1,y,-5),pr(i+1,y+1,-5),pr(i,y+1,-5),ton('#5a5a5a',.75+((i*7+y*13)%5+5)%5*.05),true);
+  // Boden: Oberseiten von hinten nach vorne
+  const lavaHell=.85+.15*Math.sin(zeit*3);
+  for(let k=w.tiefe;k<=2;k++) for(let i=i0;i<i1;i++){
+    const lava=w.art==='lava'&&k<=-4&&k>=-9&&((i%11)+11)%11<4;
+    flaeche(pr(i,0,k),pr(i+1,0,k),pr(i+1,0,k+1),pr(i,0,k+1),lava?ton('#ff7a1a',lavaHell):w.oben,true);
+  }
+  // Boden: Vorderseite (Erde)
+  flaeche(pr(i0,-3,3),pr(i1,-3,3),pr(i1,-40,3),pr(i0,-40,3),ton(w.unten,.55),false);
+  for(let i=i0;i<i1;i++){
+    for(let y=0;y>-3;y--) flaeche(pr(i,y-1,3),pr(i+1,y-1,3),pr(i+1,y,3),pr(i,y,3),ton(w.unten,.86),true);
+    flaeche(pr(i,-.2,3),pr(i+1,-.2,3),pr(i+1,0,3),pr(i,0,3),ton(w.oben,.8),false);
+  }
+  // Alle Quader sammeln: Deko, Tor, Bewohner, Spieler
+  const L=deko.filter(q=>q[3]>i0-2&&q[0]<i1+2);
+  const offen=muenzen>=5;
+  L.push([TOR_X-1,0,-.25,TOR_X-.6,3,.25,'#c9a227',1],[TOR_X+.6,0,-.25,TOR_X+1,3,.25,'#c9a227',1],[TOR_X-1,3,-.25,TOR_X+1,3.4,.25,'#c9a227',1]);
+  L.push([TOR_X-.6,0,-.1,TOR_X+.6,3,-.06,offen?'#4dd0e1':'#2a2a2a',0]);
+  if(!offen) [-.35,0,.35].forEach(d=>L.push([TOR_X+d-.05,0,-.05,TOR_X+d+.05,3,.05,'#888888',0]));
+  bewohner.forEach(b=>mensch(L,b.x,0,b.farbe[0],b.farbe[1],false,0));
+  mensch(L,x,SPIELER_Z,'','',true,schritt);
+  // Weiter entfernte Quader zuerst malen, nähere danach (sie decken die hinteren ab)
+  L.map(q=>[pr((q[0]+q[3])/2,(q[1]+q[4])/2,(q[2]+q[5])/2)[2],q]).sort((a,b)=>b[0]-a[0]).forEach(e=>quader(e[1]));
+  // Leuchten der Fackeln
+  fackeln.forEach(a=>{const q=pr(a,2.9,-4.8);const r=F*0.12;const gl=ctx.createRadialGradient(q[0],q[1],0,q[0],q[1],r);
+    gl.addColorStop(0,'rgba(255,200,80,.55)');gl.addColorStop(1,'rgba(255,200,80,0)');ctx.fillStyle=gl;ctx.fillRect(q[0]-r,q[1]-r,2*r,2*r)});
+  // Schneeflocken
+  if(w.art==='schnee'){ctx.fillStyle='#fff';flocken.forEach(f=>{ctx.fillRect(f.x*B,f.y*H,3,3)})}
+  // Namensschilder
+  bewohner.forEach(b=>schild((b.fertig?'✅ ':'❓ ')+b.name,b.x,2.6,0));
+  schild(offen?'✨ Tor offen':'🔒 '+muenzen+'/5 🪙',TOR_X,3.9,0);
+  schild('Du',x,2.45,SPIELER_Z);
+}
 
 // ---------- Laufen ----------
 // Wie weit darf man nach rechts? Ohne 5 Münzen ist das Tor zu.
-function grenzeRechts(){return muenzen>=5 ? TOR_X : TOR_X-5}
+function grenzeRechts(){return muenzen>=5 ? TOR_X : TOR_X-2}
 let letzte=performance.now();
 function schleife(t){
-  let dt=Math.min((t-letzte)/1000,0.05); letzte=t;
-  if(!pause){
-    let d=richtung;
-    if(!d && ziel!==null){ if(Math.abs(ziel-x)<0.8) ziel=null; else d=Math.sign(ziel-x); }
-    if(d){
-      let neu=Math.max(3,Math.min(x+d*TEMPO*dt,grenzeRechts()));
-      if(d>0 && neu===grenzeRechts() && muenzen<5){ziel=null;zeigeHinweis('🔒 Das Tor ist zu. Du brauchst 5 Münzen!')}
-      x=neu; spielerEl.style.left=x+'%';
-      spielerEl.querySelector('img').style.transform= d<0 ? 'scaleX(-1)' : '';
-      pruefen();
+  const dt=Math.min((t-letzte)/1000,0.05);letzte=t;zeit+=dt;
+  if(imSpiel){
+    if(!pause){
+      let d=richtung;
+      if(!d&&ziel!==null){if(Math.abs(ziel-x)<0.15)ziel=null;else d=Math.sign(ziel-x)}
+      if(d){
+        const neu=Math.max(1,Math.min(x+d*TEMPO*dt,grenzeRechts()));
+        if(d>0&&neu===grenzeRechts()&&muenzen<5){ziel=null;zeigeHinweis('🔒 Das Tor ist zu. Du brauchst 5 Münzen!')}
+        x=neu;schritt+=dt*12;
+        pruefen();
+      }else schritt=0;
     }
+    // Kamera folgt dem Spieler weich
+    const kz=Math.max(4,Math.min(x+2,TOR_X-3));kam.x+=(kz-kam.x)*Math.min(1,dt*5);
+    flocken.forEach(f=>{f.y+=f.v*dt;if(f.y>1){f.y=0;f.x=Math.random()}});
+    zeichne();
   }
-  if(hinweisZeit && t>hinweisZeit){hinweisZeit=0;let h=$('hinweis');if(h)h.classList.add('hidden')}
+  if(hinweisZeit&&t>hinweisZeit){hinweisZeit=0;$('hinweis').classList.add('hidden')}
   requestAnimationFrame(schleife);
 }
 requestAnimationFrame(schleife);
 
 // Steht man bei einem Bewohner oder am offenen Tor?
 function pruefen(){
-  let b=bewohner.find(b=>!b.fertig && Math.abs(b.x-x)<2);
-  if(b){ stopp(); zeigeFrage(b); return; }
-  if(muenzen>=5 && x>=TOR_X-0.5){ stopp(); weltGeschafft(); }
+  const b=bewohner.find(b=>!b.fertig&&Math.abs(b.x-x)<0.6);
+  if(b){stopp();zeigeFrage(b);return}
+  if(muenzen>=5&&x>=TOR_X-0.2){stopp();weltGeschafft()}
 }
 function stopp(){pause=true;richtung=0;ziel=null}
 
@@ -290,11 +368,11 @@ function halten(btn,r){
   btn.addEventListener('contextmenu',e=>e.preventDefault());
 }
 halten($('linksBtn'),-1);halten($('rechtsBtn'),1);
-// Auf die Szene tippen: dorthin laufen
-$('szene').addEventListener('pointerdown',e=>{
+// Auf den Boden tippen: dorthin laufen
+cv.addEventListener('pointerdown',e=>{
   if(pause)return;
-  let r=$('szene').getBoundingClientRect();
-  ziel=(e.clientX-r.left)/r.width*100;
+  const r=cv.getBoundingClientRect(),a=pr(x,0,SPIELER_Z),b=pr(x+1,0,SPIELER_Z);
+  ziel=x+(e.clientX-r.left-a[0])/(b[0]-a[0]);
 });
 // Tastatur geht auch (Pfeiltasten oder A/D)
 document.addEventListener('keydown',e=>{if(pause)return;if(e.key==='ArrowLeft'||e.key==='a')richtung=-1;if(e.key==='ArrowRight'||e.key==='d')richtung=1});
@@ -304,17 +382,17 @@ document.addEventListener('keyup',e=>{if(['ArrowLeft','ArrowRight','a','d'].incl
 let aktuell=null;
 function zeigeFrage(b){
   aktuell=b;
-  let f=fragen[welt][b.nr];
-  $('sprecherBild').src=b.bild;
+  const f=fragen[welt][b.nr];
+  $('sprecherKopf').style.borderTopColor=b.farbe[0];
   $('sprecherText').textContent=b.name+': Hallo! Kannst du mir bei dieser Aufgabe helfen?';
   $('frage').innerHTML=bruchHTML(f.q);
   $('meldung').textContent='';
   $('erklaerung').classList.add('hidden');$('weiterBtn').classList.add('hidden');$('nochmalBtn').classList.add('hidden');
+  $('abbrechenBtn').classList.remove('hidden');
   $('antworten').innerHTML='';
   // Antworten mischen, damit die richtige nicht immer an derselben Stelle steht
-  let reihe=f.a.map((_,i)=>i).sort(()=>Math.random()-0.5);
-  reihe.forEach(i=>{
-    let btn=document.createElement('button');btn.innerHTML=bruchHTML(f.a[i]);
+  f.a.map((_,i)=>i).sort(()=>Math.random()-0.5).forEach(i=>{
+    const btn=document.createElement('button');btn.innerHTML=bruchHTML(f.a[i]);
     btn.onclick=()=>antwort(i,btn,f);
     $('antworten').appendChild(btn);
   });
@@ -325,12 +403,10 @@ function antwort(i,btn,f){
   btn.disabled=false; // gewählte Antwort bleibt gut sichtbar
   if(i===f.c){
     btn.classList.add('richtig');
-    muenzen++; $('muenzen').textContent=muenzen;
-    aktuell.fertig=true; aktuell.el.querySelector('.schild').textContent='✅ '+aktuell.name;
+    muenzen++;$('muenzen').textContent=muenzen;
+    aktuell.fertig=true;
     $('meldung').textContent='✅ Richtig! Danke! Hier ist eine Münze für dich 🪙';
-    torSchild.textContent= muenzen>=5 ? '✨ Tor offen' : '🔒 '+muenzen+'/5 🪙';
-    if(muenzen>=5) torEl.querySelector('img').src=torOffen;
-    $('weiterBtn').classList.remove('hidden');
+    $('weiterBtn').classList.remove('hidden');$('abbrechenBtn').classList.add('hidden');
   }else{
     btn.classList.add('falsch');
     $('meldung').textContent='❌ Leider falsch. Lies die Erklärung und versuch es nochmal.';
@@ -344,15 +420,22 @@ $('weiterBtn').onclick=()=>{
   if(muenzen>=5) zeigeHinweis('✨ Das Tor ist offen! Lauf nach rechts hinein.');
   pause=false;
 };
+// Abbrechen: Fenster zu, einen Schritt zurück. Der Bewohner wartet, bis du wiederkommst.
+$('abbrechenBtn').onclick=()=>{
+  $('frageFenster').classList.add('hidden');
+  x=Math.max(1,aktuell.x-1.2);
+  zeigeHinweis('Du kannst später wiederkommen.');
+  pause=false;
+};
 
 // ---------- Welt geschafft ----------
 function weltGeschafft(){
   if(fortschritt<welt+1){fortschritt=welt+1;speichereFortschritt(fortschritt)}
-  let letzte=welt===welten.length-1;
-  $('geschafftTitel').textContent= letzte ? '🏆 Alle Welten geschafft!' : '🎉 '+welten[welt].name+' geschafft!';
-  $('geschafftText').textContent= letzte ? 'Super! Du hast alle Bruch-Fragen gelöst und 20 Münzen gesammelt.'
-                                         : 'Du gehst durch das Tor. Als Nächstes: '+welten[welt+1].name;
-  $('naechsteBtn').classList.toggle('hidden',letzte);
+  const letzteWelt=welt===welten.length-1;
+  $('geschafftTitel').textContent= letzteWelt ? '🏆 Alle Welten geschafft!' : '🎉 '+welten[welt].name+' geschafft!';
+  $('geschafftText').textContent= letzteWelt ? 'Super! Du hast alle Bruch-Fragen gelöst und 20 Münzen gesammelt.'
+                                             : 'Du gehst durch das Tor. Als Nächstes: '+welten[welt+1].name;
+  $('naechsteBtn').classList.toggle('hidden',letzteWelt);
   $('geschafftFenster').classList.remove('hidden');
 }
 $('naechsteBtn').onclick=()=>starteWelt(welt+1);
