@@ -3,8 +3,8 @@
 Projektordner von Gruppe 6.
 
 - **Spielname:** Blick Schule – Brüche lernen
-- **Idee:** Fünf Lernwelten mit je 5 Bruch-Aufgaben, von leicht (Wald) bis schwer (Lava-Welt). Für jede richtige Antwort gibt es 10 Sterne. Die Fragen stehen in `fragen.js`.
-- **Steuerung:** Welt antippen, „Spiel starten“, Antwort antippen. Bei falscher Antwort erscheint eine Erklärung und der Knopf „Weiter“.
+- **Idee:** Im Pixel-Block-Stil läuft man durch 4 Welten: Dorf, Schneewald, Höhle, Lava-Welt (nacheinander). In jeder Welt stellen 5 Dorfbewohner Bruch-Fragen. Jede richtige Antwort gibt eine Münze, mit 5 Münzen öffnet sich das Tor zur nächsten Welt. Die Fragen stehen in `fragen.js`.
+- **Steuerung:** ◀ ▶ gedrückt halten oder auf den Boden tippen. Bei einem Bewohner öffnet sich die Frage; Antwort antippen. Bei Fehlern gibt es eine Erklärung und „Nochmal versuchen“.
 
 Das Spiel startet mit `index.html` in diesem Ordner.
 

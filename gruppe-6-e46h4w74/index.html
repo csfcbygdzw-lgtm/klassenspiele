@@ -2,69 +2,363 @@
 <html lang="de"><head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Blick Schule – Brüche lernen</title>
 <style>
-:root{--green:#4caf50;--dark:#17251c;--light:#f4f7ed;--gold:#ffd34e;--red:#d9534f}
-*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(135deg,#8bc34a,#1976d2);color:var(--dark);min-height:100vh}
-.app{max-width:900px;margin:auto;padding:18px}.card{background:rgba(255,255,255,.94);border:4px solid #263238;border-radius:14px;box-shadow:0 8px 0 rgba(0,0,0,.25);padding:22px;margin:12px 0}h1{font-size:clamp(2rem,6vw,4rem);margin:5px 0;text-shadow:3px 3px #b7d889}h2{margin-top:0}.subtitle{font-size:1.1rem}.top{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}.stats{display:flex;gap:10px;flex-wrap:wrap}.badge{background:#263238;color:white;padding:9px 13px;border-radius:8px;font-weight:bold}.worlds{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}.world{border:3px solid #455a64;border-radius:10px;padding:17px 10px;text-align:center;background:#dcedc8;cursor:pointer;font-size:1.05rem;font-weight:bold}.world:hover,.world.active{background:#ffe082;transform:translateY(-2px)}button{border:0;border-radius:8px;padding:12px 17px;font-size:1rem;font-weight:bold;cursor:pointer;background:var(--green);color:white;box-shadow:0 4px 0 #2e7d32}button:active{transform:translateY(3px);box-shadow:0 1px 0 #2e7d32}button.secondary{background:#607d8b;box-shadow:0 4px 0 #37474f}.answers{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:18px 0}.answer{background:#fff;color:#263238;border:3px solid #607d8b;box-shadow:0 4px 0 #90a4ae}.answer:hover{background:#e3f2fd}.answer.correct{background:#81c784;border-color:#2e7d32}.answer.wrong{background:#ef9a9a;border-color:#b71c1c}.question{font-size:clamp(2rem,8vw,4rem);text-align:center;margin:25px 0;font-weight:bold}.feedback{text-align:center;font-size:1.2rem;font-weight:bold;min-height:32px}.bar{height:18px;background:#cfd8dc;border-radius:10px;overflow:hidden}.fill{height:100%;background:var(--gold);width:0%;transition:width .3s}.hidden{display:none}.small{font-size:.9rem;color:#455a64}.npc{font-size:3rem;text-align:center}.danger{background:#ffecb3;border-left:6px solid #f9a825;padding:10px;border-radius:5px}
-/* iPad: Knöpfe mindestens 44 px hoch */
-button{min-height:48px}
-.erklaerung{background:#fff8e1;border-left:6px solid #f9a825;padding:10px 14px;border-radius:6px;margin:10px 0;font-size:1.1rem}
-#weiterBtn{display:block;margin:10px auto}
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%}
+body{font-family:"Courier New",Courier,monospace;font-weight:bold;background:#2b2b2b;color:#fff;overflow:hidden}
+.hidden{display:none!important}
+
+/* Kasten im Pixel-Block-Stil: heller Rand oben links, dunkler Rand unten rechts */
+.block{background:#c6c6c6;color:#222;border:4px solid #111;box-shadow:inset -5px -5px 0 #555,inset 5px 5px 0 #fff;padding:20px}
+button{font:inherit;font-size:1.1rem;min-height:52px;min-width:52px;padding:10px 18px;color:#fff;background:#6d6d6d;border:4px solid #111;border-radius:0;
+  box-shadow:inset -4px -4px 0 #3a3a3a,inset 4px 4px 0 #a8a8a8;text-shadow:2px 2px 0 #222;cursor:pointer;touch-action:manipulation}
+button:active{box-shadow:inset 4px 4px 0 #3a3a3a,inset -4px -4px 0 #a8a8a8}
+button.gruen{background:#3f8f2f;box-shadow:inset -4px -4px 0 #24561b,inset 4px 4px 0 #7cc96a}
+button:disabled{opacity:.45}
+
+/* Startbildschirm mit Weltkarte */
+#start{height:100%;overflow:auto;display:flex;align-items:center;justify-content:center;padding:16px;
+  background:linear-gradient(#7ec8ff,#bfe6ff 62%,#5fa83a 62%,#5fa83a 66%,#8a5a35 66%)}
+#start .block{max-width:760px;width:100%;text-align:center}
+h1{font-size:clamp(2rem,7vw,3.6rem);margin:0 0 6px;color:#fff;text-shadow:4px 4px 0 #3a3a3a;letter-spacing:2px}
+.weltkarte{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+.welt{min-height:90px;font-size:1.15rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+
+/* Spielbildschirm */
+#spiel{height:100%;display:flex;flex-direction:column}
+.leiste{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;background:#3a3a3a;border-bottom:4px solid #111;flex-wrap:wrap}
+.leiste .info{display:flex;gap:14px;align-items:center;font-size:1.25rem;text-shadow:2px 2px 0 #111}
+#szene{position:relative;flex:1;overflow:hidden;min-height:260px;touch-action:none}
+.boden{position:absolute;left:0;right:0;bottom:0;height:22%;z-index:2}
+.deko{position:absolute;transform:translateX(-50%);z-index:1}
+.deko img{height:100%;display:block}
+/* Figuren: höchstens 18 % der Szene hoch, im Hochformat schmaler, damit sie nicht aneinanderstoßen */
+.figur{position:absolute;bottom:22%;height:min(18%,14vw);transform:translateX(-50%);z-index:3}
+.figur img{height:100%;display:block}
+.schild{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);margin-bottom:4px;white-space:nowrap;
+  background:rgba(0,0,0,.65);color:#fff;padding:2px 6px;font-size:.8rem}
+#spieler{z-index:4}
+#hinweis{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:5;background:rgba(0,0,0,.75);padding:8px 14px;
+  font-size:1.05rem;text-align:center;max-width:90%}
+.wolke{position:absolute;background:#fff;height:5%;z-index:0}
+.schneefall{position:absolute;left:0;right:0;top:0;bottom:22%;z-index:1;pointer-events:none;
+  background:radial-gradient(#fff 2px,transparent 3px) 0 0/60px 60px,radial-gradient(#fff 2px,transparent 3px) 30px 30px/60px 60px;
+  animation:schnee 4s linear infinite}
+@keyframes schnee{to{background-position:0 60px,30px 90px}}
+.lavafall{position:absolute;top:0;bottom:22%;width:5%;z-index:0;background:linear-gradient(#ffcc33,#ff6a00);box-shadow:0 0 30px #ff6a00}
+.steuerung{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#3a3a3a;border-top:4px solid #111;gap:10px}
+.steuerung button{min-width:96px;min-height:72px;font-size:2rem}
+.tipp{font-size:.95rem;text-align:center;flex:1}
+
+/* Fenster für Fragen und Meldungen */
+.fenster{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:14px;z-index:10}
+.fenster .block{max-width:640px;width:100%;max-height:100%;overflow:auto}
+.sprecher{display:flex;align-items:center;gap:12px;font-size:1.15rem}
+.sprecher img{height:72px}
+.frage{font-size:clamp(1.6rem,5vw,2.4rem);text-align:center;margin:16px 0}
+.antworten{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.antworten button{font-size:1.6rem;min-height:84px;background:#8b8b8b}
+.antworten button.falsch{background:#b33}
+.antworten button.richtig{background:#3f8f2f}
+.erklaerung{background:#fff3c4;border:3px solid #111;padding:10px;margin-top:12px;font-size:1.15rem}
+.meldung{text-align:center;font-size:1.25rem;margin-top:12px;min-height:1.5em}
+.knopfreihe{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+
+/* Brüche untereinander: Zähler oben, Strich, Nenner unten */
+.bruch{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.1;margin:0 .1em;font-size:.9em}
+.bruch>span:first-child{border-bottom:.1em solid currentColor;padding:0 .2em}
 </style>
 </head>
 <body>
-<div class="app">
-  <section class="card" id="start">
-    <div class="npc">👩‍🏫 🧑‍🌾 👩‍🌾</div>
-    <h1>Blick Schule</h1>
-    <p class="subtitle">Eine Lern-App im Pixel-Block-Stil für die 6. Klasse</p>
-    <p>Übe Brüche, sammle Sterne und entdecke fünf Lernwelten – ganz ohne Monster und ohne Internet.</p>
-    <h2>Wähle deine Welt</h2>
-    <div class="worlds" id="worlds"></div>
-    <button id="startBtn">Spiel starten</button>
-  </section>
 
-  <section class="card hidden" id="game">
-    <div class="top"><h2 id="worldTitle">🌳 Wald</h2><div class="stats"><span class="badge">⭐ <span id="score">0</span></span><span class="badge">Level <span id="level">1</span>/5</span></div></div>
-    <div class="bar"><div class="fill" id="progress"></div></div>
-    <p id="hint" class="small">Wähle die richtige Antwort.</p>
-    <div class="question" id="question"></div>
-    <div class="answers" id="answers"></div>
-    <div class="feedback" id="feedback"></div>
-    <!-- Erklärung bei falscher Antwort, mit Weiter-Knopf -->
+<!-- Startbildschirm -->
+<section id="start">
+  <div class="block">
+    <h1>Blick Schule</h1>
+    <p>Brüche lernen im Pixel-Block-Stil</p>
+    <p>Laufe durch die Welten und hilf den Dorfbewohnern bei ihren Bruch-Fragen.
+      Für jede richtige Antwort bekommst du eine Münze 🪙. Mit 5 Münzen öffnet sich das Tor zur nächsten Welt.</p>
+    <div class="weltkarte" id="weltkarte"></div>
+    <button id="neuBtn">Von vorn beginnen</button>
+  </div>
+</section>
+
+<!-- Spielbildschirm -->
+<section id="spiel" class="hidden">
+  <div class="leiste">
+    <div class="info"><span id="weltName"></span><span>🪙 <span id="muenzen">0</span>/5</span></div>
+    <button id="karteBtn">🗺️ Karte</button>
+  </div>
+  <div id="szene"></div>
+  <div class="steuerung">
+    <button id="linksBtn" aria-label="nach links">◀</button>
+    <div class="tipp">Halte ◀ ▶ gedrückt oder tippe auf den Boden, um zu laufen.</div>
+    <button id="rechtsBtn" aria-label="nach rechts">▶</button>
+  </div>
+</section>
+
+<!-- Fenster für eine Frage -->
+<div class="fenster hidden" id="frageFenster">
+  <div class="block">
+    <div class="sprecher"><img id="sprecherBild" alt=""><span id="sprecherText"></span></div>
+    <div class="frage" id="frage"></div>
+    <div class="antworten" id="antworten"></div>
+    <div class="meldung" id="meldung"></div>
     <div class="erklaerung hidden" id="erklaerung"></div>
-    <button class="hidden" id="weiterBtn">Weiter ➜</button>
-    <button class="secondary" id="backBtn">Zurück zur Weltkarte</button>
-  </section>
+    <div class="knopfreihe"><button class="gruen hidden" id="weiterBtn">Weiter ➜</button><button class="hidden" id="nochmalBtn">Nochmal versuchen</button></div>
+  </div>
 </div>
+
+<!-- Fenster: Welt geschafft -->
+<div class="fenster hidden" id="geschafftFenster">
+  <div class="block" style="text-align:center">
+    <h2 id="geschafftTitel"></h2>
+    <p id="geschafftText"></p>
+    <div class="knopfreihe"><button class="gruen" id="naechsteBtn">Nächste Welt ➜</button><button id="zurKarteBtn">🗺️ Zur Karte</button></div>
+  </div>
+</div>
+
 <!-- Die Fragen stehen in fragen.js, damit man sie leicht ändern kann -->
 <script src="fragen.js"></script>
 <script>
-const worlds=[
- {name:'🌳 Wald',color:'#dcedc8'},
- {name:'🏘️ Dorf',color:'#ffe0b2'},
- {name:'🏫 Schule',color:'#bbdefb'},
- {name:'🕳️ Höhle',color:'#d1c4e9'},
- {name:'🌋 Lava-Welt',color:'#ffcdd2'}
-];
-// tasks = die 5 Fragen der gewählten Welt (kommen aus fragen.js)
-let tasks=fragen[0];
-let selected=0,score=0,level=0,locked=false;
-const $=id=>document.getElementById(id);
-worlds.forEach((w,i)=>{let b=document.createElement('button');b.className='world'+(i===0?' active':'');b.textContent=w.name;b.style.background=w.color;b.onclick=()=>{selected=i;document.querySelectorAll('.world').forEach(x=>x.classList.remove('active'));b.classList.add('active')};$('worlds').appendChild(b)});
-$('startBtn').onclick=()=>{score=0;level=0;$('start').classList.add('hidden');$('game').classList.remove('hidden');$('worldTitle').textContent=worlds[selected].name;tasks=fragen[selected];showTask()};
-function showTask(){locked=false;let t=tasks[level];$('level').textContent=level+1;$('score').textContent=score;$('progress').style.width=(level/5*100)+'%';$('question').textContent=t.q;$('feedback').textContent='';$('erklaerung').classList.add('hidden');$('weiterBtn').classList.add('hidden');$('answers').innerHTML='';
- // Antworten mischen, damit die richtige nicht immer an derselben Stelle steht
- let reihe=t.a.map((x,i)=>i).sort(()=>Math.random()-0.5);
- reihe.forEach(i=>{let b=document.createElement('button');b.className='answer';b.textContent=t.a[i];b.dataset.nr=i;b.onclick=()=>answer(i,b);$('answers').appendChild(b)})}
-function answer(i,b){if(locked)return;locked=true;let t=tasks[level];if(i===t.c){score+=10;b.classList.add('correct');$('feedback').textContent='✅ Richtig! Du bekommst 10 Sterne.';$('score').textContent=score;setTimeout(next,1200)}else{
- // Falsch: richtige Antwort grün zeigen, Erklärung einblenden und auf „Weiter“ warten
- b.classList.add('wrong');document.querySelector('.answer[data-nr="'+t.c+'"]').classList.add('correct');$('feedback').textContent='💡 Fast! Die grüne Antwort ist richtig.';$('erklaerung').textContent=t.e;$('erklaerung').classList.remove('hidden');$('weiterBtn').classList.remove('hidden')}}
-function next(){if(level<tasks.length-1){level++;showTask()}else{$('erklaerung').classList.add('hidden');$('weiterBtn').classList.add('hidden');$('progress').style.width='100%';$('question').textContent='🎉 Level geschafft!';$('answers').innerHTML='<p style="text-align:center">Du hast '+score+' Sterne gesammelt.</p>';$('feedback').textContent='Wähle eine andere Welt oder spiele noch einmal.'}}
-$('weiterBtn').onclick=next;
-$('backBtn').onclick=()=>{$('game').classList.add('hidden');$('start').classList.remove('hidden')};
-</script>
+// ---------- Pixel-Bilder ----------
+// Jede Textzeile ist eine Reihe Pixel. Jeder Buchstabe steht für eine Farbe, "." ist durchsichtig.
+function bild(zeilen,farben){
+  let r='';
+  zeilen.forEach((z,y)=>[...z].forEach((c,x)=>{if(c!=='.')r+='<rect x="'+x+'" y="'+y+'" width="1" height="1" fill="'+farben[c]+'"/>'}));
+  let w=zeilen[0].length,h=zeilen.length;
+  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="'+w*8+'" height="'+h*8+'" viewBox="0 0 '+w+' '+h+'" shape-rendering="crispEdges">'+r+'</svg>');
+}
+const MENSCH_SPIELER=[
+ '..rrrr..','.rrrrrr.','.hsssss.','.sesses.','.ssssss.','..ssss..','.gggggg.',
+ 'sggggggs','sggggggs','.gggggg.','.bbbbbb.','.bb..bb.','.bb..bb.','.kk..kk.'];
+const MENSCH_BEWOHNER=[
+ '..tttt..','.tttttt.','tttttttt','.ssssss.','.sesses.','.ssssss.','..ssss..',
+ '.cccccc.','sccccccs','sccddccs','.cccccc.','.cccccc.','.cccccc.','.kk..kk.'];
+const BAUM=[
+ '..gggggg..','.gggggggg.','gggggggggg','gggggggggg','.gggggggg.','....bb....','....bb....','....bb....'];
+const TANNE=[
+ '....ww....','...wggw...','..gggggg..','...wwww...','..wggggw..','.gggggggg.','..wwwwww..','.wggggggw.',
+ 'gggggggggg','....bb....','....bb....'];
+const HAUS=[
+ '......rrrr......','....rrrrrrrr....','..rrrrrrrrrrrr..','rrrrrrrrrrrrrrrr','.wwwwwwwwwwwwww.',
+ '.wffwwwwwwwwffw.','.wffwwwddwwwffw.','.wwwwwwddwwwwww.','.wwwwwwddwwwwww.','.wwwwwwddwwwwww.'];
+const FACKEL=['.y.','yoy','.o.','.b.','.b.','.b.'];
+const TOR=['ffffffffffff','fppppppppppf','fpgpgpgpgppf','fppppppppppf','fpgpgpgpgppf','fppppppppppf','fpgpgpgpgppf',
+ 'fppppppppppf','fpgpgpgpgppf','fppppppppppf','fpgpgpgpgppf','fppppppppppf','fpgpgpgpgppf','fppppppppppf','ffffffffffff'];
 
+const spielerBild=bild(MENSCH_SPIELER,{r:'#c62828',h:'#4a2f1b',s:'#f1c27d',e:'#222',g:'#2e7d32',b:'#37474f',k:'#222'});
+// Jeder Bewohner hat eigene Farben für Hut (t) und Kleidung (c)
+const bewohnerFarben=[['#8e24aa','#ba68c8'],['#1565c0','#64b5f6'],['#ef6c00','#ffb74d'],['#00838f','#4dd0e1'],['#6d4c41','#a1887f']];
+const bewohnerBilder=bewohnerFarben.map(f=>bild(MENSCH_BEWOHNER,{t:f[0],c:f[1],s:'#e0ac69',e:'#222',d:'#3e2723',k:'#222'}));
+const torZu=bild(TOR,{f:'#c9a227',p:'#2a2a2a',g:'#777'});
+const torOffen=bild(TOR,{f:'#c9a227',p:'#4dd0e1',g:'#b2ebf2'});
+
+// ---------- Die vier Welten (in dieser Reihenfolge) ----------
+const welten=[
+ {name:'🏘️ Dorf', leute:['Bäckerin','Schmied','Hirtin','Fischer','Müllerin'],
+  himmel:'linear-gradient(#7ec8ff,#cdeeff)', oben:'#5fa83a', unten:'#8a5a35',
+  deko:[[HAUS,{r:'#7b4a2a',w:'#c8a165',f:'#7ec8ff',d:'#5a3a1a'},27,30],[HAUS,{r:'#9c3d2a',w:'#d9b98a',f:'#7ec8ff',d:'#5a3a1a'},58,26],
+        [BAUM,{g:'#3f8f2f',b:'#6d4c2f'},9,30],[BAUM,{g:'#4c9a36',b:'#6d4c2f'},43,26],[BAUM,{g:'#3f8f2f',b:'#6d4c2f'},75,32]], wolken:true},
+ {name:'🌲 Schneewald', leute:['Försterin','Holzfäller','Eisfischer','Skiläuferin','Waldhüter'],
+  himmel:'linear-gradient(#b8d8f0,#eef6fb)', oben:'#f4f8fb', unten:'#8a5a35',
+  deko:[[TANNE,{w:'#fff',g:'#1f5f3a',b:'#5a3a1a'},7,38],[TANNE,{w:'#fff',g:'#2a6e45',b:'#5a3a1a'},27,32],[TANNE,{w:'#fff',g:'#1f5f3a',b:'#5a3a1a'},43,40],
+        [TANNE,{w:'#fff',g:'#2a6e45',b:'#5a3a1a'},58,34],[TANNE,{w:'#fff',g:'#1f5f3a',b:'#5a3a1a'},74,38]], schnee:true, wolken:true},
+ {name:'🕳️ Höhle', leute:['Bergmann','Steinmetzin','Sammlerin','Forscher','Lampenwart'],
+  himmel:'linear-gradient(90deg,rgba(0,0,0,.25) 3px,transparent 3px) 0 0/56px 56px,linear-gradient(rgba(0,0,0,.25) 3px,transparent 3px) 0 0/56px 56px,#4a4a4a',
+  oben:'#7a7a7a', unten:'#555',
+  deko:[[FACKEL,{y:'#ffeb3b',o:'#ff9800',b:'#6d4c2f'},12,9,48],[FACKEL,{y:'#ffeb3b',o:'#ff9800',b:'#6d4c2f'},42,9,48],[FACKEL,{y:'#ffeb3b',o:'#ff9800',b:'#6d4c2f'},72,9,48]]},
+ {name:'🌋 Lava-Welt', leute:['Glasbläser','Schmiedin','Forscherin','Töpferin','Wächter'],
+  himmel:'linear-gradient(#3a0d0d,#8a2a10)', oben:'#5a3a3a', unten:'#2e1d1d', deko:[], lava:[27,57,88]}
+];
+const BEWOHNER_X=[20,35,50,65,80]; // wo die Bewohner stehen (Prozent von links)
+const TOR_X=92;                     // wo das Tor steht
+const TEMPO=18;                     // Prozent der Breite pro Sekunde
+
+// ---------- Fortschritt (nur in diesem Browser gespeichert) ----------
+function ladeFortschritt(){try{return +localStorage.getItem('g6-blick-fortschritt')||0}catch(e){return 0}}
+function speichereFortschritt(n){try{localStorage.setItem('g6-blick-fortschritt',n)}catch(e){}}
+let fortschritt=ladeFortschritt(); // so viele Welten sind geschafft
+
+// ---------- Brüche untereinander schreiben ----------
+// Macht aus "3/4" einen Bruch mit Zähler oben und Nenner unten, aus "1 3/4" eine gemischte Zahl.
+function bruchHTML(text){
+  return text.replace(/(\d+) ([\d?]+)\/(\d+)|([\d?]+)\/(\d+)/g,(m,ganz,z1,n1,z2,n2)=>
+    ganz ? ganz+'<span class="bruch"><span>'+z1+'</span><span>'+n1+'</span></span>'
+         : '<span class="bruch"><span>'+z2+'</span><span>'+n2+'</span></span>');
+}
+
+const $=id=>document.getElementById(id);
+let welt=0, x=5, richtung=0, ziel=null, pause=true, muenzen=0, bewohner=[], spielerEl, torEl, torSchild, hinweisZeit=0;
+
+// ---------- Weltkarte ----------
+function zeigeKarte(){
+  pause=true;
+  $('spiel').classList.add('hidden');$('geschafftFenster').classList.add('hidden');$('frageFenster').classList.add('hidden');
+  $('start').classList.remove('hidden');
+  $('weltkarte').innerHTML='';
+  welten.forEach((w,i)=>{
+    let b=document.createElement('button');b.className='welt';
+    let status = i<fortschritt ? '✅ geschafft' : i===fortschritt ? '▶ Los geht’s' : '🔒 gesperrt';
+    b.innerHTML='<span>'+w.name+'</span><span style="font-size:.85rem">'+status+'</span>';
+    b.disabled = i>fortschritt;          // Welten nur nacheinander
+    if(i===fortschritt) b.classList.add('gruen');
+    b.onclick=()=>starteWelt(i);
+    $('weltkarte').appendChild(b);
+  });
+}
+$('neuBtn').onclick=()=>{if(confirm('Wirklich von vorn beginnen? Alle Welten werden wieder gesperrt.')){fortschritt=0;speichereFortschritt(0);zeigeKarte()}};
+
+// ---------- Eine Welt aufbauen ----------
+function starteWelt(i){
+  welt=i; x=5; richtung=0; ziel=null; muenzen=0;
+  let w=welten[i], s=$('szene');
+  s.innerHTML=''; s.style.background=w.himmel;
+  $('weltName').textContent=w.name; $('muenzen').textContent=0;
+  if(w.wolken) [[8,6,12],[40,10,16],[70,5,10]].forEach(([l,t,b])=>{let d=document.createElement('div');d.className='wolke';d.style.left=l+'%';d.style.top=t+'%';d.style.width=b+'%';s.appendChild(d)});
+  if(w.lava) w.lava.forEach(l=>{let d=document.createElement('div');d.className='lavafall';d.style.left=l+'%';s.appendChild(d)});
+  if(w.schnee){let d=document.createElement('div');d.className='schneefall';s.appendChild(d)}
+  // Hintergrund-Bilder (Häuser, Bäume, Fackeln)
+  w.deko.forEach(([zeilen,farben,links,hoehe,unten])=>{
+    let d=document.createElement('div');d.className='deko';d.style.left=links+'%';d.style.height=hoehe+'%';d.style.bottom=(unten||22)+'%';
+    d.innerHTML='<img alt="" src="'+bild(zeilen,farben)+'">';s.appendChild(d);
+  });
+  // Boden aus Blöcken: oben eine Reihe Gras/Schnee/Stein, darunter Erde mit Fugen
+  let boden=document.createElement('div');boden.className='boden';
+  boden.style.background='linear-gradient(90deg,rgba(0,0,0,.2) 3px,transparent 3px) 0 0/56px 56px,linear-gradient(rgba(0,0,0,.2) 3px,transparent 3px) 0 0/56px 56px,linear-gradient('+w.oben+' 0 16px,'+w.unten+' 16px)';
+  s.appendChild(boden);
+  // Dorfbewohner
+  bewohner=BEWOHNER_X.map((bx,n)=>{
+    let el=figur(bewohnerBilder[n],'❓ '+w.leute[n],bx);
+    return {x:bx,fertig:false,el,name:w.leute[n],bild:bewohnerBilder[n],nr:n};
+  });
+  // Tor am Ende
+  torEl=document.createElement('div');torEl.className='figur';torEl.style.left=TOR_X+'%';torEl.style.height='min(30%,16vw)';
+  // Schild unter dem Tor, damit es nicht über dem Namen des letzten Bewohners liegt
+  torEl.innerHTML='<div class="schild" style="bottom:auto;top:100%;margin:4px 0 0">🔒 0/5 🪙</div><img alt="Tor" src="'+torZu+'">';
+  s.appendChild(torEl);torSchild=torEl.querySelector('.schild');
+  // Spieler
+  spielerEl=figur(spielerBild,'Du',x);spielerEl.id='spieler';
+  let h=document.createElement('div');h.id='hinweis';h.className='hidden';s.appendChild(h);
+  $('start').classList.add('hidden');$('geschafftFenster').classList.add('hidden');$('spiel').classList.remove('hidden');
+  zeigeHinweis('Lauf zu den Dorfbewohnern und beantworte ihre Fragen!');
+  pause=false;
+}
+function figur(src,text,links){
+  let d=document.createElement('div');d.className='figur';d.style.left=links+'%';
+  d.innerHTML='<div class="schild">'+text+'</div><img alt="" src="'+src+'">';
+  $('szene').appendChild(d);return d;
+}
+function zeigeHinweis(t){let h=$('hinweis');h.textContent=t;h.classList.remove('hidden');hinweisZeit=performance.now()+2500}
+
+// ---------- Laufen ----------
+// Wie weit darf man nach rechts? Ohne 5 Münzen ist das Tor zu.
+function grenzeRechts(){return muenzen>=5 ? TOR_X : TOR_X-5}
+let letzte=performance.now();
+function schleife(t){
+  let dt=Math.min((t-letzte)/1000,0.05); letzte=t;
+  if(!pause){
+    let d=richtung;
+    if(!d && ziel!==null){ if(Math.abs(ziel-x)<0.8) ziel=null; else d=Math.sign(ziel-x); }
+    if(d){
+      let neu=Math.max(3,Math.min(x+d*TEMPO*dt,grenzeRechts()));
+      if(d>0 && neu===grenzeRechts() && muenzen<5){ziel=null;zeigeHinweis('🔒 Das Tor ist zu. Du brauchst 5 Münzen!')}
+      x=neu; spielerEl.style.left=x+'%';
+      spielerEl.querySelector('img').style.transform= d<0 ? 'scaleX(-1)' : '';
+      pruefen();
+    }
+  }
+  if(hinweisZeit && t>hinweisZeit){hinweisZeit=0;let h=$('hinweis');if(h)h.classList.add('hidden')}
+  requestAnimationFrame(schleife);
+}
+requestAnimationFrame(schleife);
+
+// Steht man bei einem Bewohner oder am offenen Tor?
+function pruefen(){
+  let b=bewohner.find(b=>!b.fertig && Math.abs(b.x-x)<2);
+  if(b){ stopp(); zeigeFrage(b); return; }
+  if(muenzen>=5 && x>=TOR_X-0.5){ stopp(); weltGeschafft(); }
+}
+function stopp(){pause=true;richtung=0;ziel=null}
+
+// Knöpfe gedrückt halten
+function halten(btn,r){
+  btn.addEventListener('pointerdown',e=>{e.preventDefault();ziel=null;richtung=r});
+  ['pointerup','pointerleave','pointercancel'].forEach(ev=>btn.addEventListener(ev,()=>{if(richtung===r)richtung=0}));
+  btn.addEventListener('contextmenu',e=>e.preventDefault());
+}
+halten($('linksBtn'),-1);halten($('rechtsBtn'),1);
+// Auf die Szene tippen: dorthin laufen
+$('szene').addEventListener('pointerdown',e=>{
+  if(pause)return;
+  let r=$('szene').getBoundingClientRect();
+  ziel=(e.clientX-r.left)/r.width*100;
+});
+// Tastatur geht auch (Pfeiltasten oder A/D)
+document.addEventListener('keydown',e=>{if(pause)return;if(e.key==='ArrowLeft'||e.key==='a')richtung=-1;if(e.key==='ArrowRight'||e.key==='d')richtung=1});
+document.addEventListener('keyup',e=>{if(['ArrowLeft','ArrowRight','a','d'].includes(e.key))richtung=0});
+
+// ---------- Fragen der Dorfbewohner ----------
+let aktuell=null;
+function zeigeFrage(b){
+  aktuell=b;
+  let f=fragen[welt][b.nr];
+  $('sprecherBild').src=b.bild;
+  $('sprecherText').textContent=b.name+': Hallo! Kannst du mir bei dieser Aufgabe helfen?';
+  $('frage').innerHTML=bruchHTML(f.q);
+  $('meldung').textContent='';
+  $('erklaerung').classList.add('hidden');$('weiterBtn').classList.add('hidden');$('nochmalBtn').classList.add('hidden');
+  $('antworten').innerHTML='';
+  // Antworten mischen, damit die richtige nicht immer an derselben Stelle steht
+  let reihe=f.a.map((_,i)=>i).sort(()=>Math.random()-0.5);
+  reihe.forEach(i=>{
+    let btn=document.createElement('button');btn.innerHTML=bruchHTML(f.a[i]);
+    btn.onclick=()=>antwort(i,btn,f);
+    $('antworten').appendChild(btn);
+  });
+  $('frageFenster').classList.remove('hidden');
+}
+function antwort(i,btn,f){
+  $('antworten').querySelectorAll('button').forEach(b=>b.disabled=true);
+  btn.disabled=false; // gewählte Antwort bleibt gut sichtbar
+  if(i===f.c){
+    btn.classList.add('richtig');
+    muenzen++; $('muenzen').textContent=muenzen;
+    aktuell.fertig=true; aktuell.el.querySelector('.schild').textContent='✅ '+aktuell.name;
+    $('meldung').textContent='✅ Richtig! Danke! Hier ist eine Münze für dich 🪙';
+    torSchild.textContent= muenzen>=5 ? '✨ Tor offen' : '🔒 '+muenzen+'/5 🪙';
+    if(muenzen>=5) torEl.querySelector('img').src=torOffen;
+    $('weiterBtn').classList.remove('hidden');
+  }else{
+    btn.classList.add('falsch');
+    $('meldung').textContent='❌ Leider falsch. Lies die Erklärung und versuch es nochmal.';
+    $('erklaerung').innerHTML='💡 '+bruchHTML(f.e);$('erklaerung').classList.remove('hidden');
+    $('nochmalBtn').classList.remove('hidden');
+  }
+}
+$('nochmalBtn').onclick=()=>zeigeFrage(aktuell);
+$('weiterBtn').onclick=()=>{
+  $('frageFenster').classList.add('hidden');
+  if(muenzen>=5) zeigeHinweis('✨ Das Tor ist offen! Lauf nach rechts hinein.');
+  pause=false;
+};
+
+// ---------- Welt geschafft ----------
+function weltGeschafft(){
+  if(fortschritt<welt+1){fortschritt=welt+1;speichereFortschritt(fortschritt)}
+  let letzte=welt===welten.length-1;
+  $('geschafftTitel').textContent= letzte ? '🏆 Alle Welten geschafft!' : '🎉 '+welten[welt].name+' geschafft!';
+  $('geschafftText').textContent= letzte ? 'Super! Du hast alle Bruch-Fragen gelöst und 20 Münzen gesammelt.'
+                                         : 'Du gehst durch das Tor. Als Nächstes: '+welten[welt+1].name;
+  $('naechsteBtn').classList.toggle('hidden',letzte);
+  $('geschafftFenster').classList.remove('hidden');
+}
+$('naechsteBtn').onclick=()=>starteWelt(welt+1);
+$('zurKarteBtn').onclick=zeigeKarte;
+$('karteBtn').onclick=zeigeKarte;
+
+zeigeKarte();
+</script>
 </body></html>
