@@ -36,7 +36,7 @@ Fragen immer als Text in die App schreiben, keine eingescannten Arbeitsblätter 
 - `gemeinsam/qr-seite.js` – Logik der QR-Seiten.
 - Ein Projektordner pro Gruppe, mit schwer erratbarem Namen:
   `gruppe-1-8v41fl7n/`, `gruppe-2-iiowtawi/`, `gruppe-3-e0puac2h/`, `gruppe-4-wnwvvg8j/`, `gruppe-5-f3og9847/`,
-  `gruppe-6-e46h4w74/`, `gruppe-7-26lml7us/`.
+  `gruppe-6-e46h4w74/`, `gruppe-7-26lml7us/`, `gruppe-8-52qcurlo/`.
   Einstieg ist `index.html`, der QR-Code für genau dieses Spiel kommt aus `qr.html` im selben Ordner.
 
 ## Zugriff nur auf das eigene Spiel
