@@ -31,6 +31,7 @@
       font-size: 18px;
     }
 
+    /* Das Fenster, durch das man auf die Spielwelt schaut */
     #spielbereich {
       position: relative;
       width: 800px;
@@ -51,6 +52,16 @@
       font-size: 65px;
     }
 
+    /* Die ganze Spielwelt ist viel breiter als das Fenster.
+       Sie wird nach links geschoben, wenn Luna nach rechts läuft. */
+    #welt {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 2400px;
+      height: 100%;
+    }
+
     .boden {
       position: absolute;
       bottom: 0;
@@ -60,16 +71,52 @@
       background: #166534;
     }
 
+    .wolke {
+      position: absolute;
+      font-size: 50px;
+      opacity: 0.9;
+    }
+
     #luna {
       position: absolute;
-      left: 50px;
-      bottom: 35px;
-      width: 50px;
-      height: 60px;
-      font-size: 48px;
-      transition: left 0.1s, bottom 0.1s;
+      width: 44px;
+      height: 78px;
       z-index: 2;
     }
+
+    #luna svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    /* Läuft Luna nach links, wird das Bild gespiegelt */
+    #luna.links svg {
+      transform: scaleX(-1);
+    }
+
+    /* Arme und Beine drehen sich am oberen Ende (Schulter, Hüfte) */
+    .bein, .arm {
+      transform-box: fill-box;
+      transform-origin: top center;
+    }
+
+    /* Beim Laufen schwingen Arme und Beine hin und her */
+    #luna.laeuft .bein-l, #luna.laeuft .arm-r {
+      animation: schwingen 0.3s infinite alternate ease-in-out;
+    }
+    #luna.laeuft .bein-r, #luna.laeuft .arm-l {
+      animation: schwingen 0.3s infinite alternate-reverse ease-in-out;
+    }
+    @keyframes schwingen {
+      from { transform: rotate(-28deg); }
+      to { transform: rotate(28deg); }
+    }
+
+    /* In der Luft: Beine angewinkelt, Arme hoch */
+    #luna.springt .bein-l { transform: rotate(-30deg); }
+    #luna.springt .bein-r { transform: rotate(20deg); }
+    #luna.springt .arm { transform: rotate(150deg); }
 
     .buchstabe {
       position: absolute;
@@ -86,38 +133,20 @@
       box-shadow: 0 0 12px #fff;
     }
 
-    #buchstabe1 {
-      left: 220px;
-      bottom: 80px;
-    }
-
-    #buchstabe2 {
-      left: 440px;
-      bottom: 160px;
-    }
-
-    #buchstabe3 {
-      left: 650px;
-      bottom: 90px;
-    }
-
+    /* Kisten: darüber muss man springen */
     .hindernis {
       position: absolute;
-      bottom: 35px;
-      width: 45px;
-      height: 55px;
       background: #7c2d12;
       border: 4px solid #431407;
       border-radius: 8px;
     }
 
-    #hindernis1 {
-      left: 330px;
-    }
-
-    #hindernis2 {
-      left: 550px;
-      height: 75px;
+    /* Plattformen: Holzbretter mit Gras, auf denen man stehen kann */
+    .plattform {
+      position: absolute;
+      background: #92400e;
+      border-top: 7px solid #22c55e;
+      border-radius: 6px;
     }
 
     #informationen {
@@ -192,9 +221,14 @@
       color: white;
     }
 
+    /* Links die Lauf-Knöpfe, rechts der Sprung-Knopf */
     .steuerung {
-      margin: 15px auto;
-      max-width: 300px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 800px;
+      max-width: 95%;
+      margin: 10px auto;
       /* Beim langen Drücken keinen Text markieren */
       -webkit-user-select: none;
       user-select: none;
@@ -202,20 +236,21 @@
     }
 
     .steuerung button {
-      width: 70px;
-      height: 56px;
+      width: 90px;
+      height: 70px;
       padding: 5px;
       margin: 3px;
-      font-size: 22px;
+      font-size: 28px;
+    }
+
+    .steuerung .sprung {
+      width: 150px;
+      font-size: 20px;
     }
 
     @media (max-width: 600px) {
       #spielbereich {
         height: 360px;
-      }
-
-      #luna {
-        font-size: 40px;
       }
 
       .buchstabe {
@@ -236,8 +271,9 @@
     </p>
 
     <p>
-      Steuere Luna mit den Pfeil-Knöpfen unter dem Spielfeld (gedrückt halten zum Laufen).
-      Sammle alle Buchstaben und lerne dabei wichtige Dinge über Medien.
+      Laufe mit ◀ und ▶ (gedrückt halten) und springe mit dem Sprung-Knopf
+      über Kisten und auf Plattformen. Sammle alle Buchstaben und lerne dabei
+      wichtige Dinge über Medien.
     </p>
 
     <button onclick="spielStarten()">Spiel starten</button>
@@ -246,16 +282,45 @@
   <div id="spielbereich">
     <div class="mond">🌙</div>
 
-    <div id="luna">👧🏻</div>
+    <div id="welt">
+      <div class="boden"></div>
 
-    <div id="buchstabe1" class="buchstabe">M</div>
-    <div id="buchstabe2" class="buchstabe">E</div>
-    <div id="buchstabe3" class="buchstabe">D</div>
-
-    <div id="hindernis1" class="hindernis"></div>
-    <div id="hindernis2" class="hindernis"></div>
-
-    <div class="boden"></div>
+      <!-- Luna: eine Figur aus einfachen Formen (Kreis, Rechtecke) -->
+      <div id="luna">
+        <svg viewBox="0 0 36 64" aria-label="Luna">
+          <!-- Pferdeschwanz -->
+          <path d="M8 12 Q0 16 3 30 Q8 24 10 16 Z" fill="#5b3415"/>
+          <!-- hinterer Arm -->
+          <g class="arm arm-l">
+            <rect x="7" y="27" width="5" height="15" rx="2.5" fill="#db2777"/>
+            <circle cx="9.5" cy="42" r="2.6" fill="#f6d3b3"/>
+          </g>
+          <!-- Beine mit Hose und Schuhen -->
+          <g class="bein bein-l">
+            <rect x="12" y="44" width="6" height="15" rx="2" fill="#1e3a8a"/>
+            <rect x="11" y="57" width="9" height="5" rx="2" fill="#111827"/>
+          </g>
+          <g class="bein bein-r">
+            <rect x="19" y="44" width="6" height="15" rx="2" fill="#1e40af"/>
+            <rect x="18" y="57" width="9" height="5" rx="2" fill="#111827"/>
+          </g>
+          <!-- Hals und T-Shirt -->
+          <rect x="15" y="22" width="6" height="6" fill="#f6d3b3"/>
+          <rect x="10" y="26" width="17" height="20" rx="5" fill="#ec4899"/>
+          <!-- Kopf, Haare, Gesicht -->
+          <circle cx="18" cy="14" r="10" fill="#f6d3b3"/>
+          <path d="M8 14 Q8 3 18 3 Q28 3 28 11 Q22 8 14 10 Q10 11 9 16 Z" fill="#5b3415"/>
+          <circle cx="21" cy="14" r="1.4" fill="#1f2937"/>
+          <circle cx="26" cy="14" r="1.4" fill="#1f2937"/>
+          <path d="M21 19 Q23.5 21 26 19" stroke="#9f1239" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+          <!-- vorderer Arm -->
+          <g class="arm arm-r">
+            <rect x="20" y="27" width="5" height="15" rx="2.5" fill="#f472b6"/>
+            <circle cx="22.5" cy="42" r="2.6" fill="#f6d3b3"/>
+          </g>
+        </svg>
+      </div>
+    </div>
   </div>
 
   <div id="informationen">
@@ -263,12 +328,13 @@
     <strong id="zaehler">0</strong> / 3
   </div>
 
-  <!-- data-richtung sagt, in welche Richtung der Knopf Luna bewegt -->
+  <!-- data-taste sagt, was der Knopf macht -->
   <div class="steuerung">
-    <button data-richtung="oben">▲</button><br>
-    <button data-richtung="links">◀</button>
-    <button data-richtung="unten">▼</button>
-    <button data-richtung="rechts">▶</button>
+    <div>
+      <button data-taste="links">◀</button>
+      <button data-taste="rechts">▶</button>
+    </div>
+    <button class="sprung" data-taste="springen">⤒ Springen</button>
   </div>
 
   <div id="fragebereich">
@@ -290,13 +356,77 @@
 
   <script>
     const luna = document.getElementById("luna");
+    const welt = document.getElementById("welt");
+    const spielfeld = document.getElementById("spielbereich");
     const zaehler = document.getElementById("zaehler");
     const startbildschirm = document.getElementById("startbildschirm");
     const fragebereich = document.getElementById("fragebereich");
     const ende = document.getElementById("ende");
 
-    let x = 50;
-    let y = 35;
+    // ---------- Das Level ----------
+    // Alle Angaben in Pixeln. y wird von unten gemessen, der Boden ist bei 35.
+    const WELT_BREITE = 2400;
+    const BODEN = 35;
+
+    // Feste Klötze: Luna kann darauf stehen, aber nicht hindurchlaufen.
+    const bloecke = [
+      { x: 330,  y: BODEN, b: 45,  h: 55, art: "hindernis" },
+      { x: 550,  y: BODEN, b: 45,  h: 75, art: "hindernis" },
+      { x: 700,  y: 140,   b: 160, h: 24, art: "plattform" },
+      { x: 950,  y: 220,   b: 140, h: 24, art: "plattform" },
+      { x: 1250, y: BODEN, b: 50,  h: 90, art: "hindernis" },
+      { x: 1450, y: 150,   b: 200, h: 24, art: "plattform" },
+      { x: 1750, y: BODEN, b: 45,  h: 60, art: "hindernis" },
+      { x: 1900, y: 190,   b: 160, h: 24, art: "plattform" }
+    ];
+
+    // Die Buchstaben, die man einsammelt. Jeder bringt eine Frage.
+    const buchstaben = [
+      { x: 220,  y: 80,  text: "M" },
+      { x: 1000, y: 260, text: "E" },
+      { x: 1960, y: 230, text: "D" }
+    ];
+
+    // Ein paar Wolken als Hintergrund, damit man sieht, dass sich die Welt bewegt
+    [150, 800, 1400, 2050].forEach(function(wx, i) {
+      const wolke = document.createElement("div");
+      wolke.className = "wolke";
+      wolke.textContent = "☁️";
+      wolke.style.left = wx + "px";
+      wolke.style.top = (30 + (i % 2) * 40) + "px";
+      welt.appendChild(wolke);
+    });
+
+    // Klötze und Buchstaben als Elemente in die Welt setzen
+    bloecke.forEach(function(k) {
+      const el = document.createElement("div");
+      el.className = k.art;
+      el.style.left = k.x + "px";
+      el.style.bottom = k.y + "px";
+      el.style.width = k.b + "px";
+      el.style.height = k.h + "px";
+      welt.appendChild(el);
+    });
+    buchstaben.forEach(function(bu) {
+      bu.el = document.createElement("div");
+      bu.el.className = "buchstabe";
+      bu.el.textContent = bu.text;
+      bu.el.style.left = bu.x + "px";
+      bu.el.style.bottom = bu.y + "px";
+      welt.appendChild(bu.el);
+    });
+
+    // ---------- Luna ----------
+    const LUNA_B = 44, LUNA_H = 78;   // so groß ist Luna (Breite, Höhe)
+    const TEMPO = 260;        // Laufgeschwindigkeit (Pixel pro Sekunde)
+    const SPRUNGKRAFT = 760;  // wie schnell Luna beim Absprung nach oben fliegt
+    const SCHWERKRAFT = 1900; // zieht Luna jede Sekunde stärker nach unten
+
+    let x = 50, y = BODEN;    // Position
+    let vy = 0;               // Geschwindigkeit nach oben (+) oder unten (-)
+    let amBoden = true;
+    const tasten = { links: false, rechts: false };
+
     let gesammelteBuchstaben = 0;
     let frageNummer = 0;
     let spielAktiv = false;
@@ -304,81 +434,113 @@
     function spielStarten() {
       startbildschirm.style.display = "none";
       spielAktiv = true;
-      document.body.focus();
     }
 
-    function bewegen(richtung) {
-      if (!spielAktiv) return;
+    function springen() {
+      // Springen geht nur, wenn Luna auf etwas steht
+      if (spielAktiv && amBoden) {
+        vy = SPRUNGKRAFT;
+        amBoden = false;
+      }
+    }
 
-      const spielfeld = document.getElementById("spielbereich");
-      const maxX = spielfeld.clientWidth - 65;
-      const maxY = spielfeld.clientHeight - 100;
+    // Überlappt Luna gerade einen Klotz?
+    function trifft(k) {
+      return x < k.x + k.b && x + LUNA_B > k.x &&
+             y < k.y + k.h && y + LUNA_H > k.y;
+    }
 
-      if (richtung === "links") x -= 15;
-      if (richtung === "rechts") x += 15;
-      if (richtung === "oben") y += 15;
-      if (richtung === "unten") y -= 15;
+    // Ein Schritt der Spiel-Physik. dt = vergangene Zeit in Sekunden.
+    function bewegen(dt) {
+      // 1. Seitwärts laufen und an Klötzen anhalten
+      let vx = 0;
+      if (tasten.links) vx -= TEMPO;
+      if (tasten.rechts) vx += TEMPO;
+      x += vx * dt;
+      x = Math.max(0, Math.min(x, WELT_BREITE - LUNA_B));
+      bloecke.forEach(function(k) {
+        if (trifft(k)) {
+          if (vx > 0) x = k.x - LUNA_B;
+          if (vx < 0) x = k.x + k.b;
+        }
+      });
 
-      x = Math.max(0, Math.min(x, maxX));
-      y = Math.max(35, Math.min(y, maxY));
+      // 2. Schwerkraft: nach oben fliegen, dann wieder fallen
+      vy -= SCHWERKRAFT * dt;
+      y += vy * dt;
+      amBoden = false;
+      if (y <= BODEN) {
+        y = BODEN; vy = 0; amBoden = true;
+      }
+      bloecke.forEach(function(k) {
+        if (trifft(k)) {
+          if (vy < 0) { y = k.y + k.h; vy = 0; amBoden = true; } // landet oben drauf
+          else if (vy > 0) { y = k.y - LUNA_H; vy = 0; }        // Kopf stößt unten an
+        }
+      });
 
-      luna.style.left = x + "px";
-      luna.style.bottom = y + "px";
+      // 3. Bild anpassen: Richtung, Lauf- und Sprung-Haltung
+      if (vx < 0) luna.classList.add("links");
+      if (vx > 0) luna.classList.remove("links");
+      luna.classList.toggle("laeuft", vx !== 0 && amBoden);
+      luna.classList.toggle("springt", !amBoden);
 
       pruefeBuchstaben();
     }
 
-    // Pfeil-Knöpfe: Solange man den Finger draufhält, läuft Luna weiter.
-    let laufTimer = null;
-    function stoppeLaufen() {
-      clearInterval(laufTimer);
-      laufTimer = null;
+    function zeichnen() {
+      luna.style.left = x + "px";
+      luna.style.bottom = y + "px";
+      // Kamera: die Welt so verschieben, dass Luna im linken Drittel bleibt
+      const breite = spielfeld.clientWidth;
+      const kamera = Math.max(0, Math.min(x - breite / 3, WELT_BREITE - breite));
+      welt.style.transform = "translateX(" + (-kamera) + "px)";
     }
+
+    // Die Spiel-Schleife läuft etwa 60-mal pro Sekunde
+    let letzteZeit = performance.now();
+    function schleife(jetzt) {
+      const dt = Math.min((jetzt - letzteZeit) / 1000, 0.033);
+      letzteZeit = jetzt;
+      if (spielAktiv) bewegen(dt);
+      zeichnen();
+      requestAnimationFrame(schleife);
+    }
+    requestAnimationFrame(schleife);
+
+    // Knöpfe: Solange man den Finger auf ◀ oder ▶ hält, läuft Luna.
     document.querySelectorAll(".steuerung button").forEach(function(knopf) {
+      const taste = knopf.dataset.taste;
       knopf.addEventListener("pointerdown", function(event) {
         event.preventDefault();
-        stoppeLaufen();
-        bewegen(knopf.dataset.richtung);
-        // alle 80 Millisekunden einen Schritt weiter
-        laufTimer = setInterval(function() {
-          bewegen(knopf.dataset.richtung);
-        }, 80);
+        if (taste === "springen") springen();
+        else tasten[taste] = true;
       });
-      knopf.addEventListener("pointerup", stoppeLaufen);
-      knopf.addEventListener("pointerleave", stoppeLaufen);
-      knopf.addEventListener("pointercancel", stoppeLaufen);
+      function loslassen() {
+        if (taste !== "springen") tasten[taste] = false;
+      }
+      knopf.addEventListener("pointerup", loslassen);
+      knopf.addEventListener("pointerleave", loslassen);
+      knopf.addEventListener("pointercancel", loslassen);
     });
 
+    // Mit Tastatur geht es auch: Pfeile zum Laufen, Pfeil hoch oder Leertaste zum Springen
     document.addEventListener("keydown", function(event) {
-      if (!spielAktiv) return;
-
-      if (event.key === "ArrowLeft") bewegen("links");
-      if (event.key === "ArrowRight") bewegen("rechts");
-      if (event.key === "ArrowUp") bewegen("oben");
-      if (event.key === "ArrowDown") bewegen("unten");
+      if (event.key === "ArrowLeft") tasten.links = true;
+      if (event.key === "ArrowRight") tasten.rechts = true;
+      if (event.key === "ArrowUp" || event.key === " ") springen();
+    });
+    document.addEventListener("keyup", function(event) {
+      if (event.key === "ArrowLeft") tasten.links = false;
+      if (event.key === "ArrowRight") tasten.rechts = false;
     });
 
     function pruefeBuchstaben() {
-      const buchstaben = document.querySelectorAll(".buchstabe");
-      const spielfeld = document.getElementById("spielbereich");
-
-      buchstaben.forEach(function(buchstabe) {
-        if (buchstabe.style.display === "none") return;
-
-        const lunaRechte = x + 50;
-        const lunaOben = y + 60;
-
-        const buchstabeX = buchstabe.offsetLeft;
-        // Abstand des Buchstabens vom unteren Rand (wie bei Luna von unten gemessen)
-        const buchstabeUnten = spielfeld.clientHeight - buchstabe.offsetTop - buchstabe.offsetHeight;
-
-        if (
-          lunaRechte > buchstabeX &&
-          x < buchstabeX + 45 &&
-          lunaOben > buchstabeUnten &&
-          y < buchstabeUnten + 45
-        ) {
-          buchstabe.style.display = "none";
+      buchstaben.forEach(function(bu) {
+        if (bu.geholt) return;
+        if (x < bu.x + 45 && x + LUNA_B > bu.x && y < bu.y + 45 && y + LUNA_H > bu.y) {
+          bu.geholt = true;
+          bu.el.style.display = "none";
           gesammelteBuchstaben++;
           zaehler.textContent = gesammelteBuchstaben;
           zeigeFrage();
@@ -388,7 +550,8 @@
 
     function zeigeFrage() {
       spielAktiv = false;
-      stoppeLaufen();
+      tasten.links = tasten.rechts = false;
+      luna.classList.remove("laeuft");
       fragebereich.style.display = "block";
 
       const aktuelleFrage = fragen[frageNummer];
